@@ -62,6 +62,7 @@ import { OnlineUI } from './app/online';
 import { ReplaysUI } from './app/replays';
 import { ScriptingUI } from './app/scripting';
 import { CosmosUI } from './app/cosmos';
+import { WormholeUI } from './app/wormhole';
 import { GalaxyMapUI } from './app/galaxyMap';
 import { ShipUI } from './app/ship';
 import { BodyPanelUI } from './app/bodyPanel';
@@ -94,6 +95,7 @@ export class App {
   readonly replaysUI = new ReplaysUI(this);
   readonly scriptingUI = new ScriptingUI(this);
   readonly cosmosUI = new CosmosUI(this);
+  readonly wormholeUI = new WormholeUI(this);
   readonly galaxyMapUI = new GalaxyMapUI(this);
   readonly shipUI = new ShipUI(this);
   readonly bodyPanelUI = new BodyPanelUI(this);
@@ -538,6 +540,10 @@ export class App {
       if (!this.transitioning && this.system.cameraDistance > this.exitDistance) void this.exitToGalaxy();
     } else if (this.view === 'sky') {
       this.skyUI.tickSky(dt);
+    } else if (this.view === 'cosmos' && this.wormholeUI.active) {
+      // Inside the wormhole view (app/wormhole.ts) the Universe map waits behind it.
+      this.wormholeUI.tick(dt);
+      this.wormholeUI.render();
     } else if (this.view === 'cosmos') {
       this.travelUI.tickTrip(dt);
       this.cosmos.update(dt);
@@ -679,6 +685,7 @@ export class App {
   setView(view: ViewName): void {
     if (view === 'galaxy' && !this.galaxyBuilt) this.galaxyMapUI.buildGalaxy(this.galaxySeed);
     this.view = view;
+    if (view !== 'cosmos') this.wormholeUI.close();
     this.system.controls.enabled = view === 'system';
     this.galaxy.controls.enabled = view === 'galaxy';
     this.cosmos.controls.enabled = view === 'cosmos';

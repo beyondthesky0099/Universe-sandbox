@@ -17,7 +17,7 @@ import { $, escapeHtml, toast } from '../ui/dom';
 import { CHALLENGES } from '../game/challenges';
 import { LESSONS } from '../game/lessons';
 import { SearchIndex, type SearchEntry } from '../ui/search';
-import { activityEntries, clusterEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, starEntries, structureEntries } from '../ui/searchSources';
+import { activityEntries, clusterEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
 import { kindLabel } from './shared';
 import type { App } from '../app';
 
@@ -74,6 +74,7 @@ export class SearchUI {
         ),
       );
       index.add(structureEntries());
+      index.add([wormholeEntry()]);
       index.add(activityEntries({ presets: PRESETS, lessons: LESSONS, challenges: CHALLENGES, gw, flybys, voyager, eclipses }));
       return index;
     })();
@@ -166,6 +167,12 @@ export class SearchUI {
         if (a.body) this.app.skyPicked = a.body;
         this.app.skyUI.renderSkyList();
         toast(alt !== undefined && alt < 0 ? `${r.name} is below the horizon from here right now (change the place or time in the panel).` : `Turning to ${r.name}`);
+        break;
+      }
+      case 'wormhole': {
+        if (this.app.view !== 'cosmos') await this.app.cosmosUI.openCosmos(this.app.view === 'galaxy');
+        const i = this.app.cosmos.indexOf(a.galaxy);
+        if (i >= 0) await this.app.wormholeUI.open(i);
         break;
       }
       case 'galaxy':

@@ -118,6 +118,18 @@ export function inSkyAction(a: SearchAction, star: boolean): SearchAction {
  * The Easter egg: a hidden Sun-like star named for Bhanu Prakash, who made Astrarium. It is in no
  * catalogue and no list; it appears only when the search starts with "bhanu" or "prakash".
  */
+/** The wormhole (app/wormhole.ts): to Andromeda from search; to any galaxy from its card. */
+export function wormholeEntry(): SearchEntry {
+  return {
+    name: 'Wormhole',
+    aliases: ['wormhole to Andromeda', 'Einstein–Rosen bridge', 'Interstellar wormhole'],
+    kind: 'Experience',
+    detail: 'Fly through a wormhole to Andromeda (open one to any galaxy from its card in the Universe tab)',
+    rank: 90,
+    action: { type: 'wormhole', galaxy: 'MESSIER031' },
+  };
+}
+
 export function secretStarEntry(query: string): SearchEntry | undefined {
   const q = normalize(query);
   if (!/^(bhanu|prakash)/.test(q)) return undefined;

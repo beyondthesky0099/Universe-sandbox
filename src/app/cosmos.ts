@@ -198,6 +198,7 @@ export class CosmosUI {
     $('btn-cosmos-visit').classList.toggle('hidden', !visit);
     $('btn-cosmos-fly').classList.add('hidden');
     $('btn-cosmos-nucleus').classList.add('hidden');
+    $('btn-cosmos-wormhole').classList.add('hidden');
     $('cosmos-galaxy-panel').classList.remove('hidden');
   }
 
@@ -246,6 +247,7 @@ export class CosmosUI {
     $('btn-cosmos-visit').textContent = g.name === 'Milky Way' ? 'Back to the Milky Way →' : g.kind === 'cluster' ? 'Enter the cluster →' : g.kind === 'quasar' || g.kind === 'seyfert' || g.kind === 'blazar' ? 'Visit host galaxy →' : 'Visit galaxy →';
     $('btn-cosmos-visit').classList.toggle('hidden', !!g.noVisit);
     $('btn-cosmos-nucleus').classList.toggle('hidden', !isActiveGalaxy(g));
+    $('btn-cosmos-wormhole').classList.toggle('hidden', g.name === 'Milky Way');
     panel.classList.remove('hidden');
   }
 

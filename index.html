@@ -162,7 +162,30 @@
           <button id="btn-cosmos-visit" class="primary">Visit galaxy →</button>
         </div>
         <div class="row buttons">
+          <button id="btn-cosmos-wormhole" title="Open a wormhole from the Solar System to here, and fly through it (light bent as by the wormhole in the film Interstellar)">🕳️ Wormhole here</button>
           <button id="btn-cosmos-nucleus" class="hidden" title="Zoom in on the black hole at its heart: the disc, the broad-line clouds, the dusty torus and the jets, all to scale">Visit the nucleus →</button>
+        </div>
+      </aside>
+
+      <aside id="wormhole-panel" class="panel right hidden" data-view="cosmos">
+        <div class="panel-head"><h2 id="wormhole-title">Wormhole</h2><button id="wormhole-close" class="icon close" title="Close (Esc)" aria-label="Close">✕</button></div>
+        <p class="muted small">Light bent by a real wormhole shape: the one designed for the film <i>Interstellar</i> (James, von Tunzelmann, Franklin &amp; Thorne 2015). Through it, the sky at the other end; behind you, ours. No wormhole is known to exist: general relativity allows them only if exotic matter holds them open. Drag to look around.</p>
+        <p id="wormhole-where" class="small"></p>
+        <label class="row slider">
+          <span>Where you are</span>
+          <input id="wormhole-pos" type="range" min="-100" max="100" step="0.1" value="45" aria-label="Distance from the throat: our side to the right, the far side to the left" />
+        </label>
+        <label class="row slider" title="How gradually space curves into the throat: wider bends light over a larger area">
+          <span>Lensing width</span>
+          <input id="wormhole-lens" type="range" min="1" max="100" value="5" />
+        </label>
+        <label class="row slider" title="The length of the throat's tunnel: longer shows more images of each sky">
+          <span>Throat length</span>
+          <input id="wormhole-length" type="range" min="0" max="100" value="0" />
+        </label>
+        <div class="row buttons">
+          <button id="wormhole-fly" class="primary">Fly through →</button>
+          <button id="wormhole-out" class="hidden">Step out →</button>
         </div>
       </aside>
 

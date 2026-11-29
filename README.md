@@ -1152,6 +1152,8 @@ push and pull request.
 - The Huge-LQG's 73 quasars: the SDSS DR7 quasar catalogue (Schneider et al. 2010, AJ 139, 2360;
   VizieR VII/260), linked friends-of-friends at 100 Mpc as by Clowes et al. 2013 (MNRAS 429,
   2910) (rebuild with `node scripts/build-huge-lqg.mjs`).
+- The wormhole: the shape and the ray equations of the wormhole in the film Interstellar (James,
+  von Tunzelmann, Franklin & Thorne 2015, Am. J. Phys. 83, 486). No wormhole is known to exist.
 - Structure shapes: the Sloan Great Wall (Gott et al. 2005; Einasto et al. 2011), the
   Horologium–Reticulum Supercluster (Fleenor et al. 2005) and the South Pole Wall (Pomarède et al.
   2020) traced by their Abell clusters; void sizes from Hoffman et al. 2017, Keenan, Barger &

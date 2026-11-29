@@ -208,6 +208,22 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### BO. Fly through a wormhole
+- [x] `sim/wormhole.ts`: the Interstellar ("Dneg") wormhole of James, von Tunzelmann, Franklin & Thorne
+  2015 (Am. J. Phys. 83, 486): r(ℓ) with throat radius 1, half-length a and lensing width M.
+  `traceRay` integrates the null geodesics (RK4) and `rayTable` gives, for each angle ψ from the
+  outward axis, the side a ray ends on and its angle φ. Tests in `tests/wormhole.test.ts`.
+- [x] `sim/wormholeWorker.ts` computes the tables off the main thread (35–60 ms each at 1,024 rays).
+- [x] `render/wormholeView.ts`: a full-screen shader bends each pixel by the table between two cube
+  maps. The home sky is the real bright stars plus a soft Milky Way band; the far sky is
+  `CosmosView.captureSky` from beside the galaxy, with labels and drawn outlines hidden.
+- [x] `app/wormhole.ts`:
+  - "🕳️ Wormhole here" on any galaxy card; search "wormhole" goes to Andromeda.
+  - The camera stays on the axis. Crossing the throat swaps the skies and turns the camera half
+    around, so forward stays forward.
+  - Sliders for position, lensing width and throat length; "Step out" puts the Universe camera
+    beside the galaxy.
+
 ### BN. Visit everything, part 1: stars up close
 - [x] `sim/starSize.ts`: `estimateStar(V, B−V, pc)` gives temperature (Ballesteros), luminosity
   (Flower 1996 bolometric correction with the Torres 2010 coefficients), radius (Stefan–Boltzmann),

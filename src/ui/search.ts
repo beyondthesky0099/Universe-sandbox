@@ -18,6 +18,8 @@ export type SearchAction =
   | { type: 'sky'; v: [number, number, number]; radiusDeg?: number; body?: string }
   /** A galaxy in the Universe tab, by name. */
   | { type: 'galaxy'; name: string }
+  /** Open a wormhole from the Solar System to a galaxy in the Universe tab, by name. */
+  | { type: 'wormhole'; galaxy: string }
   /** A point in the Universe tab: galactic l, b and distance (Mpc). */
   | { type: 'cosmos'; l: number; b: number; dMpc: number; viewMpc?: number }
   /** A body in the current scene, by id. */

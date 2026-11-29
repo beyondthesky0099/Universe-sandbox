@@ -545,6 +545,52 @@ export class CosmosView {
   }
 
   /** Animate the camera to a point, stopping `distance` from it on the side it's looking from. */
+  /**
+   * The whole sky as seen from `at`, looking toward `toward`, as a cube map (for the wormhole
+   * view): the map is set up as it would be with the camera there, captured with the labels
+   * hidden, and the camera put back.
+   */
+  captureSky(renderer: THREE.WebGLRenderer, at: THREE.Vector3, toward: THREE.Vector3, size = 1024): THREE.WebGLCubeRenderTarget {
+    const saved = { pos: this.camera.position.clone(), target: this.controls.target.clone(), anim: this.anim };
+    this.anim = undefined;
+    this.controls.target.copy(toward);
+    this.camera.position.copy(at);
+    this.update(0);
+    const hidden: THREE.Object3D[] = [];
+    // Only what is there: no labels, and none of the drawn outlines (voids, walls, flows, halo).
+    for (const o of [this.cosmicShapes.group, this.nearMilkyWay.group, this.bullet.group, this.laniakea?.group, this.marker])
+      if (o?.visible) {
+        o.visible = false;
+        hidden.push(o);
+      }
+    this.scene.traverse((o) => {
+      if (o instanceof THREE.Sprite && o.visible) {
+        o.visible = false;
+        hidden.push(o);
+      }
+    });
+    const target = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType });
+    const cube = new THREE.CubeCamera(Math.max(1e-6, at.distanceTo(toward) * 1e-4), 1e5, target);
+    cube.position.copy(at);
+    this.scene.add(cube);
+    cube.update(renderer, this.scene);
+    this.scene.remove(cube);
+    for (const o of hidden) o.visible = true;
+    this.camera.position.copy(saved.pos);
+    this.controls.target.copy(saved.target);
+    this.anim = saved.anim;
+    this.update(0);
+    return target;
+  }
+
+  /** Put the camera at `at`, looking at `toward` (stepping out of a wormhole). */
+  placeCamera(at: THREE.Vector3, toward: THREE.Vector3): void {
+    this.anim = undefined;
+    this.controls.target.copy(toward);
+    this.camera.position.copy(at);
+    this.controls.update();
+  }
+
   flyToPoint(to: THREE.Vector3, distance: number, speed = 0.8): void {
     let dir = this.camera.position.clone().sub(this.controls.target).normalize();
     // Far structures are seen from our side (as they appear from Earth), so the camera never ends

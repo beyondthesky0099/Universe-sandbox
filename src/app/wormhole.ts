@@ -99,10 +99,10 @@ export class WormholeUI {
 
   /** Leave the wormhole view, back to the Universe map as it was. */
   close(): void {
+    $('wormhole-panel').classList.add('hidden');
     if (!this.active) return;
     this.active = false;
     this.flight = undefined;
-    $('wormhole-panel').classList.add('hidden');
     this.app.cosmos.controls.enabled = this.app.view === 'cosmos';
   }
 
@@ -120,6 +120,7 @@ export class WormholeUI {
 
   /** Fly along the axis to the other side (or back home if already through). */
   flyThrough(): void {
+    if (!this.active) return;
     const to = this.l > 0 ? -8 : 8;
     this.flight = { from: this.l, to, t: 0, seconds: 9 };
     // Face the throat.
@@ -190,8 +191,8 @@ export class WormholeUI {
     return w;
   }
 
-  /** The panel's controls and dragging to look around (once). */
-  private wire(): void {
+  /** The panel's controls and dragging to look around (once; also called at start-up by app/input.ts). */
+  wire(): void {
     if (this.wired) return;
     this.wired = true;
     $('wormhole-close').addEventListener('click', () => this.close());

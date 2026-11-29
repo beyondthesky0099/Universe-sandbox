@@ -370,6 +370,7 @@ export class InputUI {
       if (this.app.cosmosUI.structureAction) void this.app.cosmosUI.structureAction();
       else if (this.app.cosmos.selected !== -1) void this.app.cosmosUI.visitCosmosGalaxy(this.app.cosmos.selected);
     });
+    this.app.wormholeUI.wire();
     $('btn-cosmos-wormhole').addEventListener('click', () => this.app.cosmos.selected !== -1 && void this.app.wormholeUI.open(this.app.cosmos.selected));
     $('btn-cosmos-nucleus').addEventListener('click', () => this.app.cosmos.selected !== -1 && void this.app.cosmosUI.visitNucleus(this.app.cosmos.selected));
     $('btn-cosmos-home').addEventListener('click', () => {

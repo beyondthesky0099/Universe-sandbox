@@ -102,6 +102,9 @@ export class WormholeView {
   /** Point the camera (yaw about the vertical, pitch up) and size it to the screen. */
   aim(yaw: number, pitch: number, aspect: number): void {
     this.camera.aspect = aspect;
+    // On a tall (phone) screen the panel covers the lower part: centre the view higher up.
+    if (aspect < 1) this.camera.setViewOffset(1000 * aspect, 1000, 0, 180, 1000 * aspect, 1000);
+    else this.camera.clearViewOffset();
     this.camera.rotation.set(pitch, yaw, 0);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();

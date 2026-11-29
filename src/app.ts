@@ -63,6 +63,7 @@ import { ReplaysUI } from './app/replays';
 import { ScriptingUI } from './app/scripting';
 import { CosmosUI } from './app/cosmos';
 import { WormholeUI } from './app/wormhole';
+import { LegalUI } from './app/legal';
 import { GalaxyMapUI } from './app/galaxyMap';
 import { ShipUI } from './app/ship';
 import { BodyPanelUI } from './app/bodyPanel';
@@ -96,6 +97,7 @@ export class App {
   readonly scriptingUI = new ScriptingUI(this);
   readonly cosmosUI = new CosmosUI(this);
   readonly wormholeUI = new WormholeUI(this);
+  readonly legalUI = new LegalUI();
   readonly galaxyMapUI = new GalaxyMapUI(this);
   readonly shipUI = new ShipUI(this);
   readonly bodyPanelUI = new BodyPanelUI(this);

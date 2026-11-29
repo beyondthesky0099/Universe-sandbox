@@ -2,6 +2,8 @@
   "name": "astrarium",
   "private": true,
   "version": "0.1.0",
+  "author": "Bhanu Prakash",
+  "license": "UNLICENSED",
   "description": "A browser-based universe sandbox: N-body gravity, collisions and a procedurally generated galaxy to explore.",
   "type": "module",
   "scripts": {

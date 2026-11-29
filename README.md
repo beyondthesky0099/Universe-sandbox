@@ -980,6 +980,15 @@ push and pull request.
   shaders were validated, but the headless browser can't present WebGPU frames), VR headsets,
   sound output, and video recording on real hardware.
 
+## Licence
+
+Astrarium is © 2026 Bhanu Prakash. All rights reserved: see [LICENSE](LICENSE). The app may be used
+free of charge for personal, educational and non-commercial purposes; copying, modifying or
+redistributing it needs written permission. The third-party software, data and images it uses keep
+their own licences, collected in `public/THIRD-PARTY-NOTICES.txt` (in the app: ⋯ → Legal). Rebuild
+the notices with `node scripts/build-notices.mjs` whenever the credits below or the dependencies
+change; a test checks they are current.
+
 ## Data credits
 
 - *This research has made use of the NASA Exoplanet Archive, which is operated by the

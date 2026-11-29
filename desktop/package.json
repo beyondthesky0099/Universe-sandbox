@@ -3,10 +3,13 @@
   "productName": "Astrarium",
   "version": "0.3.0",
   "description": "Astrarium, the universe sandbox, as a desktop app that uses your full GPU.",
-  "author": "beyondthesky0099",
+  "author": "Bhanu Prakash",
   "license": "UNLICENSED",
   "private": true,
-  "repository": { "type": "git", "url": "https://github.com/beyondthesky0099/Universe-sandbox.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/beyondthesky0099/Universe-sandbox.git"
+  },
   "homepage": "https://beyondthesky0099.github.io/Universe-sandbox/",
   "main": "main.cjs",
   "scripts": {
@@ -22,8 +25,15 @@
   "build": {
     "appId": "io.github.beyondthesky0099.astrarium",
     "productName": "Astrarium",
-    "files": ["main.cjs", "server.cjs", "icon.png", "web/**/*"],
-    "directories": { "output": "release" },
+    "files": [
+      "main.cjs",
+      "server.cjs",
+      "icon.png",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
     "win": {
       "target": [
         "nsis",
@@ -37,7 +47,13 @@
       "createDesktopShortcut": true,
       "artifactName": "Astrarium-Setup-${version}-${arch}.${ext}"
     },
-    "portable": { "artifactName": "Astrarium-Portable-${version}-${arch}.${ext}" },
-    "linux": { "icon": "icon.png", "category": "Education" }
+    "portable": {
+      "artifactName": "Astrarium-Portable-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "icon.png",
+      "category": "Education"
+    },
+    "copyright": "Copyright © 2026 Bhanu Prakash. All rights reserved."
   }
 }

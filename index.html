@@ -46,6 +46,7 @@
           <button id="btn-challenges" class="icon menu-item" data-label="Challenges" title="Challenges & daily puzzle" aria-label="Challenges">🏆</button>
           <button id="btn-sound" class="icon menu-item" data-label="Sound" title="Sound on / off" aria-label="Toggle sound">🔇</button>
           <button id="btn-help" class="icon menu-item" data-label="Tutorial" title="Tutorial (?)" aria-label="Show tutorial">?</button>
+          <button id="btn-legal" class="icon menu-item" data-label="Legal & credits" title="Copyright, licence, privacy and credits" aria-label="Legal and credits">⚖️</button>
           </div>
         </div>
       </header>
@@ -742,6 +743,58 @@
         </div>
         <ul id="plugin-list" class="list"></ul>
         <pre id="console-log"></pre>
+      </div>
+
+      <div id="legal-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+        <div class="modal-card wide legal">
+          <div class="row">
+            <h2 id="legal-title" style="flex: 1">⚖️ Legal &amp; credits</h2>
+            <button id="legal-close" class="icon" aria-label="Close">✕</button>
+          </div>
+          <h3>Copyright</h3>
+          <p>Astrarium © 2026 Bhanu Prakash. All rights reserved.</p>
+          <p>You may use this app free of charge for personal, educational and non-commercial purposes,
+            including teaching in schools and at outreach events. Copying, modifying, redistributing or
+            reusing its code, artwork or name needs written permission: write to
+            <a href="mailto:bhanuastro2427@gmail.com">bhanuastro2427@gmail.com</a>.</p>
+          <h3>Disclaimer</h3>
+          <p>Astrarium is an educational simulation. Its physics is simplified, and some of what it shows
+            is illustrative, as the app says where it is (procedural galaxies and star systems, the
+            wormhole, and the like). It is provided as is, without warranty, and is not for navigation,
+            safety, or professional or scientific work. Never look at the Sun through a telescope or
+            binoculars without a proper solar filter.</p>
+          <p>Astrarium is not affiliated with or endorsed by NASA, ESA, JPL, any observatory or data
+            provider, Anthropic, or the makers of any film or game it mentions. Names of missions,
+            catalogues and products belong to their owners.</p>
+          <h3>Privacy</h3>
+          <ul>
+            <li>No accounts, no ads, no analytics, no cookies.</li>
+            <li>Your settings, saved places and the place you choose for the Sky tab are kept in your
+              browser's storage on this device. They are never sent anywhere. Clearing your browser's
+              site data removes them.</li>
+            <li>Your location is used only if you press "Use my location" or point your phone at the sky,
+              and only on this device, to draw your sky.</li>
+            <li>The phone-pointing sky uses your device's motion sensors on this device only. Photos you
+              take are saved to your device.</li>
+            <li>Online features are off unless you connect to a server: scenes you publish to the
+              community gallery are public, with the name you give; multiplayer shares the scene with
+              people in your room; the AI scene builder sends the text you type to Anthropic's Claude
+              API to build the scene.</li>
+            <li>Loading the app fetches its fonts from Google Fonts, and the website is hosted on GitHub
+              Pages; like any web server, these see your IP address.</li>
+          </ul>
+          <h3>Credits</h3>
+          <p>Astrarium is built on real science: data from NASA, JPL, ESA's Gaia mission, the CDS
+            (VizieR and SIMBAD), the NASA Exoplanet Archive, the HYG database, OpenNGC, the Sloan Digital
+            Sky Survey and many published papers, each credited where it is used; images from NASA, ESA,
+            ESO, ESA/Hubble, NOIRLab and the Digitized Sky Survey; and the three.js library. They remain
+            under their own licences (several Creative Commons), listed in full in the notices.</p>
+          <div class="row buttons">
+            <button id="legal-show-license">Full licence</button>
+            <button id="legal-show-notices">Third-party notices</button>
+          </div>
+          <pre id="legal-full" class="hidden"></pre>
+        </div>
       </div>
 
       <div id="gallery-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-title">

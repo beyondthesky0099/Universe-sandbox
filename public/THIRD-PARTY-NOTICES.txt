@@ -1,0 +1,631 @@
+ASTRARIUM: THIRD-PARTY NOTICES
+
+Astrarium is copyright (c) 2026 Bhanu Prakash. All rights reserved (see LICENSE).
+
+Astrarium includes or loads the third-party software, data and images below. Each remains under
+its own licence, and nothing in Astrarium's licence limits the rights those licences give you.
+Datasets that Astrarium adapted from sources under a ShareAlike licence (such as CC BY-SA 4.0) are
+offered under that same licence, as it requires.
+
+==============================================================================
+1. SOFTWARE IN THE APP
+==============================================================================
+
+------------------------------------------------------------------------------
+three 0.187.0 (MIT)
+------------------------------------------------------------------------------
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+The fonts Space Grotesk, Inter and IBM Plex Mono are loaded from Google Fonts and are licensed
+under the SIL Open Font License 1.1.
+
+==============================================================================
+2. SOFTWARE IN THE WINDOWS APP (in addition to the above)
+==============================================================================
+
+The Windows app runs on Electron (MIT licence), which includes Chromium and other open-source
+components; their licences are installed with the app as LICENSE.electron.txt and
+LICENSES.chromium.html. Its built-in companion server bundles:
+
+------------------------------------------------------------------------------
+@anthropic-ai/sdk 1.3.0 (Apache-2.0)
+------------------------------------------------------------------------------
+
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2023 Anthropic, PBC.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+------------------------------------------------------------------------------
+ws 8.22.1 (MIT)
+------------------------------------------------------------------------------
+
+Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
+Copyright (c) 2013 Arnout Kazemier and contributors
+Copyright (c) 2016 Luigi Pinca and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+zod 4.6.7 (MIT)
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2025 Colin McDonnell
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+3. DATA AND IMAGES
+==============================================================================
+
+- *This research has made use of the NASA Exoplanet Archive, which is operated by the
+  California Institute of Technology, under contract with the National Aeronautics and Space
+  Administration under the Exoplanet Exploration Program.* The catalogue in
+  `public/data/exoplanets.json` comes from the `pscomppars` table. Rebuild it with
+  `node scripts/build-exoplanets.mjs`.
+- Planet surface maps are NASA mission imagery: Visible Earth Blue Marble, the SVS CGI Moon
+  Kit, Cassini PIA07782, and USGS Astrogeology global mosaics (public domain). Each source and
+  processing step is listed in `public/textures/CREDITS.md`. Rebuild them with
+  `node scripts/build-planet-textures.mjs`.
+- Saturn's ring radii, optical depths and albedos come from the NASA Saturnian Rings Fact
+  Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html). Rebuild them with
+  `node scripts/build-saturn-rings.mjs`.
+- Gravitational-wave events: masses and distances from the LIGO/Virgo/KAGRA discovery papers.
+  `node scripts/build-gw-events.mjs` checks every number against the paper's arXiv abstract.
+  The GWOSC catalogue API was unreachable from the build environment because of a TLS
+  certificate-chain error.
+- Asteroid flybys: the JPL Close-Approach Data API with JPL Horizons starting states (rebuild
+  with `node scripts/build-flybys.mjs`).
+- X-ray binaries: the Galactic HMXB catalogue (Fortin, García, Chaty & Coleiro 2023, A&A 671,
+  A149; VizieR J/A+A/671/A149) with Gaia EDR3 distances (Bailer-Jones et al. 2021), and the
+  Galactic LMXB catalogue (Fortin, Kalsi, García, Simaz-Bunzel & Chaty 2024, A&A 684, A124;
+  VizieR J/A+A/684/A124). Wolf–Rayet stars: the VIIth Catalogue of Galactic Wolf–Rayet Stars
+  (van der Hucht 2001, New Astron. Rev. 45, 135; VizieR III/215), photometric distances.
+  Rebuild with `node scripts/build-galactic-objects.mjs`. Every one with a distance is on the
+  Galaxy Map, and each opens in the Sandbox as its real pair; masses or periods the catalogue
+  lacks take typical values, and the scene says so.
+- Novae: Schaefer 2022, MNRAS 517, 6150 (VizieR J/MNRAS/517/6150), the best distance of every known
+  Galactic nova. Cataclysmic variables: Canbay, Bilir, Özdönmez & Ak 2023, AJ 165, 163 (VizieR
+  J/AJ/165/163), Gaia DR3 distances, with subtypes, masses and eclipses from the Ritter & Kolb
+  catalogue (B/cb, 7.24). Cepheids: Skowron et al. 2019, Science 365, 478 (VizieR
+  J/other/Sci/365.478), mid-infrared period–luminosity distances; Polaris's distance from Bond et
+  al. 2018. Masers: Reid et al. 2019, ApJ 885, 131 (VizieR J/ApJ/885/131), VLBI parallaxes. Same
+  build script. Cepheid luminosities use the Benedict et al. (2007) period–luminosity relation,
+  radii the Gieren et al. (1998) period–radius relation, and donor masses the Knigge et al. (2011)
+  donor sequence.
+- Outbursts and eruptions (`src/sim/binaryCycles.ts`): the disc-instability picture of dwarf
+  novae (Osaki 1996, PASP 108, 39; Lasota 2001, New Astron. Rev. 45, 449), typical recurrence
+  times by subtype from Warner 1995 (*Cataclysmic Variable Stars*), amplitudes from the
+  Kukarkin–Parenago relation; nova ignition at a base pressure of 2 × 10¹⁹ dyn/cm² (Fujimoto
+  1982, ApJ 257, 767; Truran & Livio 1986) with Nauenberg's (1972) white-dwarf radii; eruption
+  peaks, t₃ and line widths from Schaefer 2022. Light curves treat each part as a blackbody in the
+  V band and the donor as a sphere, so eclipses come out a little deep. The disc's recovery
+  after a nova and the cycle times are typical values, and the scenes say so.
+- Mass transfer (`src/sim/massTransfer.ts`): Roche lobes from Eggleton 1983, ApJ 268, 368; the
+  stream's path after Lubow & Shu 1975, ApJ 198, 383; disc tidal radius after Paczyński 1977,
+  ApJ 216, 822; circularization radius, wind (Bondi–Hoyle) capture and disc temperatures from
+  Frank, King & Raine, *Accretion Power in Astrophysics* (3rd ed.) and Shakura & Sunyaev 1973;
+  magnetic braking from Rappaport, Verbunt & Joss 1983, ApJ 275, 713; rates checked against
+  Knigge, Baraffe & Patterson 2011, ApJS 194, 28; supergiant winds after Castor, Abbott & Klein
+  1975 and Lamers, Snow & Lindholm 1995. HMXB classes (supergiant, Be, SFXT) and companion
+  spectral types from Fortin et al. 2023; Cyg X-1's donor filling 0.98 of its lobe from
+  Miller-Jones et al. 2021, Science 371, 1046. Rates for evolved donors and Be outbursts, the
+  supergiant wind's strength, polar field geometry and where the field takes the stream are
+  typical values, and the scene says so.
+- Active nuclei up close: luminosity from the V magnitude and distance with L_bol ≈ 9 λL_λ(5100 Å)
+  (Kaspi et al. 2000); broad-line radius from Bentz et al. (2013); dust sublimation radius from
+  Nenkova et al. (2008); Eddington ratios and viewing angles by type from the unified model
+  (Antonucci 1993, Urry & Padovani 1995). The torus shape, jets and nuclear cluster are
+  illustrative, and the scene says so.
+- NGC 4258's maser disc: the base model of Humphreys et al. 2013, ApJ 775, 13 (Table 3; maser
+  velocity ranges from Table 1); systemic-maser radius and bolometric luminosity from Herrnstein
+  et al. 2005, ApJ 629, 719.
+- Radio lobes (`node scripts/build-radio-lobes.mjs`): galaxies from the 3CRR catalogue (Laing,
+  Riley & Longair 1983, MNRAS 204, 151; VizieR J/MNRAS/204/151) plus six famous southern and
+  bright ones via SIMBAD; pictures from NASA's SkyView: the NRAO VLA Sky Survey (Condon et al.
+  1998, AJ 115, 1693), the Sydney University Molonglo Sky Survey (Mauch et al. 2003, MNRAS 342,
+  1117), GLEAM (Hurley-Walker et al. 2017, MNRAS 464, 1146) and WENSS (Rengelink et al. 1997,
+  A&AS 124, 259). Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
+  1974 (DA 240, 3C 236), Waggett, Warner & Baldwin 1977 (NGC 6251), Ekers et al. 1983 (Fornax A),
+  Junkes et al. 1993 (Centaurus A).
+- Black holes and pulsars: positions from SIMBAD; masses and distances from the discovery papers,
+  verified against their arXiv abstracts by `node scripts/build-compact-objects.mjs`.
+- Pulsars: the ATNF Pulsar Catalogue v2.6.1 (Manchester, Hobbs, Teoh & Hobbs 2005, AJ 129, 1993;
+  https://www.atnf.csiro.au/research/pulsar/psrcat/), rebuilt with
+  `node scripts/build-pulsars.mjs`. The PSR B1257+12 planets' orbits come from its timing
+  solution there (Konacki & Wolszczan 2003).
+- Neutron stars: light bending from Beloborodov (2002), beam widths from Rankin (1993), the
+  newborn-pulsar population from Faucher-Giguère & Kaspi (2006). The binary orbits of visited
+  pulsars come from the ATNF catalogue too.
+- Hulse–Taylor binary pulsar: Weisberg & Huang (2016, ApJ 829, 55); orbital decay from Peters &
+  Mathews (1963) and the time to merge from Peters (1964).
+- Saturn's ring gaps: the IAU ring nomenclature table in the USGS Gazetteer of Planetary
+  Nomenclature (https://planetarynames.wr.usgs.gov/Page/Rings), rebuilt with
+  `node scripts/build-saturn-rings.mjs`.
+- Earth at night: NASA Earth Observatory "Black Marble 2016" (credits in
+  `public/textures/CREDITS.md`).
+- Io: the USGS Galileo SSI / Voyager colour-merged global mosaic (credits in
+  `public/textures/CREDITS.md`).
+- Cosmic microwave background: the NASA WMAP 9-year ILC map from LAMBDA (public domain),
+  reprojected from HEALPix by `python3 -I scripts/build-cmb.py` (needs numpy and ImageMagick).
+- Spacecraft trajectories: NASA/JPL Horizons, state vectors every 10 days (rebuild with
+  `node scripts/build-spacecraft.mjs`).
+- Nearby-star distances and motions: ESA **Gaia DR3** (Gaia Collaboration, Vallenari et al.
+  2023), from the Gaia archive TAP service, cross-matched to HYG by `node scripts/build-stars.mjs`.
+  This work has made use of data from the European Space Agency (ESA) mission Gaia, processed
+  by the Gaia Data Processing and Analysis Consortium (DPAC).
+- Halley's 2061 return: NASA/JPL Horizons (rebuild with `node scripts/build-halley.mjs`).
+- Nebulae: the WISE Catalog of Galactic HII Regions (Anderson et al. 2014, ApJS 212, 1), the
+  Strasbourg-ESO Catalogue of Galactic Planetary Nebulae (Acker et al. 1992), Gaia EDR3 distances
+  of planetary-nebula central stars (Gonzalez-Santamaria et al. 2021, A&A 656, A51), statistical
+  distances (Stanghellini & Haywood 2010, ApJ 714, 1096), Green's catalogue of Galactic
+  supernova remnants (Green 2019) with distances from Ranasinghe & Leahy (2023, ApJS 265, 53),
+  Lynds' Catalogue of Dark Nebulae (1962), Barnard's dark objects (1927) with molecular-cloud
+  distances from Zucker et al. (2020, A&A 633, A51), and van den Bergh's
+  reflection nebulae (1966), via VizieR (CDS), placed at the distances of their illuminating stars
+  (parallaxes from SIMBAD's TAP service, mostly Gaia EDR3). Familiar names resolved with SIMBAD (rebuild
+  with `node scripts/build-nebulae.mjs`).
+- Nebula photographs: the Digitized Sky Survey, produced at the Space Telescope Science Institute
+  under U.S. Government grant NAG W-2166, from photographic data of the Oschin Schmidt Telescope
+  (Palomar) and the UK Schmidt Telescope (POSS-I, POSS-II, SERC surveys), retrieved through NASA's
+  SkyView (rebuild with `node scripts/build-nebula-images.mjs`).
+- Nebula observatory photographs (CC BY 4.0), from the image archives of ESO (eso.org), ESA/Hubble
+  (esahubble.org), ESA/Webb (esawebb.org) and NSF NOIRLab (noirlab.edu), reprojected with the
+  coordinates the archives give (rebuild with `node scripts/build-nebula-photos.mjs`, after
+  `build-nebula-images.mjs`). Credits:
+  - Lagoon Nebula (M8): ESO/VPHAS+ team.
+  - Trifid Nebula (M20): NSF–DOE Vera C. Rubin Observatory/NOIRLab/SLAC/AURA.
+  - Omega Nebula (M17): ESO/INAF-VST/OmegaCAM. Acknowledgement: OmegaCen/Astro-WISE/Kapteyn Institute.
+  - Eagle Nebula (M16): ESO.
+  - North America Nebula: KPNO/NOIRLab/NSF/AURA/Adam Block.
+  - Bubble Nebula: T.A. Rector (University of Alaska Anchorage), WIYN ODI team & WIYN/NOIRLab/NSF/AURA.
+  - Pacman Nebula: T.A. Rector/University of Alaska Anchorage and WIYN/AURA/NSF.
+  - Flaming Star Nebula: T.A.Rector and B.A.Wolpa/NOIRLab/NSF/AURA.
+  - Cone Nebula: T.A. Rector (NRAO/AUI/NSF and NOIRLab/NSF/AURA) and B.A. Wolpa (NOIRLab/NSF/AURA).
+  - Rosette Nebula: CTIO/NOIRLab/DOE/NSF/AURA; Image Processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), D. de Martin & M. Zamani (NSF NOIRLab).
+  - Orion Nebula (M42): NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team.
+  - Carina Nebula: ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit.
+  - Running Chicken Nebula: ESO/VPHAS+ team. Acknowledgement: CASU.
+  - Cat's Paw Nebula: ESO.
+  - Helix Nebula: ESO.
+  - Dumbbell Nebula (M27): ESO/I. Appenzeller, W. Seifert, O. Stahl, M. Zamani.
+  - Ring Nebula (M57): NASA, ESA, and C. Robert O’Dell (Vanderbilt University).
+  - Cat's Eye Nebula: ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA).
+  - Little Dumbbell (M76): NASA, ESA, STScI, A. Pagan (STScI).
+  - Owl Nebula (M97): International Gemini Observatory/NOIRLab/NSF/AURA/Émilie Storer (Collège Charlemagne, QUE)/André-Nicolas Chené (HIA/NRCof Canada)/T. Rector (U.Alaska, Anchorage).
+  - Southern Ring Nebula: NASA, ESA, CSA, STScI, and the Webb ERO Production Team.
+  - Butterfly Nebula: International Gemini Observatory/NOIRLab/NSF/AURA Image Processing: J. Miller & M. Rodriguez (International Gemini Observatory/NSF NOIRLab), T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), M. Zamani (NSF NOIRLab).
+  - Cygnus Loop (Veil Nebula): NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and the Digitized Sky Survey 2. Acknowledgment: J. Hester (Arizona State University) and Davide De Martin (ESA/Hubble).
+  - Cassiopeia A: NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: Robert A. Fesen (Dartmouth College, USA) and James Long (ESA/Hubble).
+  - Crab Nebula (M1): NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble).
+  - Jellyfish Nebula (IC 443): KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block.
+  - Horsehead Nebula (B33): ESO.
+  - M78: ESO/Igor Chekalin.
+- Stars within 100 pc: ESA Gaia DR3 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
+  with names and the brightest stars from HYG v4.1.
+- Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,673
+  stars), ESA Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023) via the Gaia archive, with the
+  Lindegren et al. (2021) parallax zero-point (rebuild with `node scripts/build-gaia-bright.mjs`).
+- Famous objects the catalogues miss (`public/data/famous-objects.json`, rebuild with
+  `node scripts/build-famous-objects.mjs`): record-breaking and strange stars (UY Scuti,
+  Stephenson 2-18, Tabby's Star, Przybylski's Star, WISE 0855−0714, Scholz's Star, the magnetar
+  SGR 1806−20, …), M24, M40, M73, the Smith Cloud, large nebulae (Barnard's Loop, the Gum Nebula,
+  …), oddball galaxies (Hoag's Object, Malin 1, IC 1101, Dragonfly 44, the Cartwheel, Stephan's
+  Quintet, Crater II, Antlia II), the Virgo Messier galaxies the redshift survey misplaces, El
+  Gordo, the Phoenix Cluster, the Einstein Cross and Earendel. A second pass added Eta Carinae,
+  the Pistol Star, WR 104, Westerlund 1, the Arches and Quintuplet clusters and other stars;
+  about 20 more nebulae (Flame, Pelican, California, Boomerang, Red Rectangle, …) and familiar
+  names for 9 catalogue nebulae, matched by position (Thor's Helmet, the Red Spider, the Ant, …);
+  the asterisms Kemble's Cascade and the Coathanger in the Sky tab; and Mayall's Object,
+  I Zwicky 18, Markarian 421, Hercules A, MACS0647-JD, CR7, Abell S1063 and MACS J0717.
+  Large-scale structures (the Saraswati Supercluster, the Dipole Repeller, the KBC Void, the
+  South Pole Wall, the Eridanus Supervoid, the Huge-LQG) are labelled from their discovery papers. Positions from SIMBAD (Wenger et
+  al. 2000), except Stephenson 2-18, Dragonfly 44 and Earendel, whose discovery papers give them;
+  distances and notes from the paper cited with each object, or from Gaia DR3 parallaxes.
+- The Saraswati Supercluster's galaxy clusters: the WHL catalogue (Wen, Han & Liu 2012, ApJS 199,
+  34; VizieR J/ApJS/199/34), chosen as Bagchi et al. 2017 (ApJ 844, 25) chose them: within 90 Mpc
+  of Abell 2631 in SDSS Stripe 82 (rebuild with `node scripts/build-saraswati.mjs`).
+- The Huge-LQG's 73 quasars: the SDSS DR7 quasar catalogue (Schneider et al. 2010, AJ 139, 2360;
+  VizieR VII/260), linked friends-of-friends at 100 Mpc as by Clowes et al. 2013 (MNRAS 429,
+  2910) (rebuild with `node scripts/build-huge-lqg.mjs`).
+- The wormhole: the shape and the ray equations of the wormhole in the film Interstellar (James,
+  von Tunzelmann, Franklin & Thorne 2015, Am. J. Phys. 83, 486). No wormhole is known to exist.
+- Structure shapes: the Sloan Great Wall (Gott et al. 2005; Einasto et al. 2011), the
+  Horologium–Reticulum Supercluster (Fleenor et al. 2005) and the South Pole Wall (Pomarède et al.
+  2020) traced by their Abell clusters; void sizes from Hoffman et al. 2017, Keenan, Barger &
+  Cowie 2013 and Szapudi et al. 2015; the CMB Cold Spot from Cruz et al. 2005; the Sagittarius
+  Stream from Majewski et al. 2003 and Belokurov et al. 2014; R136 from Crowther et al. 2016;
+  R136a1 from Crowther et al. 2010, Brands et al. 2022 and Kalari et al. 2022; WOH G64 from
+  Ohnaka et al. 2024 and Levesque et al. 2009.
+- Star clusters: Hunt & Reffert 2023 ("Improving the open cluster census. II.", A&A 673, A114),
+  based on ESA Gaia DR3, and the Harris catalogue of Milky Way globular clusters (VII/202), via
+  VizieR (CDS); familiar names resolved with SIMBAD (rebuild with `node scripts/build-clusters.mjs`).
+- Voyager encounters: NASA/JPL Horizons planetocentric states of Voyager 1 and 2, the moons and
+  the Sun (rebuild with `node scripts/build-voyager.mjs`).
+- Solar eclipses: the list and reference values from NASA's Five Millennium Canon of Solar
+  Eclipses (Espenak & Meeus, eclipse.gsfc.nasa.gov), with JPL Horizons apparent Sun and Moon
+  positions (rebuild with `node scripts/build-eclipses.mjs`).
+- Planetarium checks: JPL Horizons topocentric positions in `tests/fixtures/sky-reference.json`
+  (rebuild with `node scripts/build-sky-reference.mjs`). The Moon's theory is from Meeus,
+  *Astronomical Algorithms* (2nd ed., ch. 47).
+- Galaxies: the **Updated Nearby Galaxy Catalog** (Karachentsev, Makarov & Kaisina 2013, AJ
+  145, 101) and the **2MASS Redshift Survey** (Huchra et al. 2012, ApJS 199, 26), retrieved
+  from VizieR (CDS). Rebuild them with `node scripts/build-galaxies.mjs`. Survey distances use
+  Hubble's law (H0 = 67.66 km/s/Mpc, Planck 2018), so clusters appear stretched along the line of sight
+  ("fingers of God"). Cluster labels use approximate published positions. Each galaxy's
+  position angle on the sky comes from **HyperLEDA** (Paturel et al. 2003, A&A 412, 45;
+  VizieR VII/237), matched by position (when HyperLEDA is unreachable, a rebuild keeps the last
+  build's angles); the Universe view draws galaxies at that angle and
+  the catalogue's inclination. A 2MRS galaxy listed only by its 2MASS number, or under another
+  catalogue, takes the name of an OpenNGC galaxy within 1′ (the Antennae, the Coma Cluster's
+  NGC 4889 and NGC 4874: 4,284 galaxies), and Messier galaxies carry their M number. Every 2MRS galaxy with a catalogue name (NGC, IC, UGC, ESO,
+  MCG, Markarian…) is a named, clickable entry; the NGC/IC ones take their position angles,
+  optical axis ratios and common names from **OpenNGC** (Mattia Verga,
+  https://github.com/mattiaverga/OpenNGC, **CC BY-SA 4.0**).
+- Deep universe (`node scripts/build-deep-universe.mjs`): rich galaxy clusters from the
+  **Abell catalogue** (Abell, Corwin & Olowin 1989, ApJS 70, 1; VizieR VII/110A) with the
+  redshifts of Struble & Rood (1987); active galactic nuclei from the **Véron-Cetty & Véron**
+  catalogue, 13th edition (2010, A&A 518, A10; VizieR VII/258), the brightest (V < 17.5) and every
+  quasar beyond redshift 5, split by its class into quasars, Seyfert galaxies and LINERs, and BL
+  Lac objects, with its spectrum codes and 5 GHz fluxes. A nucleus within 1.5′ of a named galaxy
+  becomes that galaxy's nucleus (M77, M87, Centaurus A, Circinus…). Black-hole masses of famous
+  nuclei are entered by hand from the papers named in each panel (EHT 2019, Humphreys et al.
+  2013, Greenhill et al. 1996 and 2003, Bentz et al. 2006, Peterson et al. 2004, Valtonen et al.
+  2008…);
+  and record holders (JADES-GS-z14-0, GN-z11, J0313−1806, ULAS J1120+0641, TON 618, 3C 273)
+  entered by hand from the papers cited in `public/data/universe-objects.json`. They sit at the
+  comoving distance for their redshift in a flat ΛCDM cosmology with the Planck 2018
+  parameters (Planck Collaboration 2020, A&A 641, A6: H0 = 67.66 km/s/Mpc, Ωm = 0.3111, plus
+  radiation; `src/sim/cosmology.ts`). The universe is 13.79 billion years old, the microwave
+  background's last-scattering surface is 13,880 Mpc (45.3 billion light-years) away, and the
+  observable universe's edge (the particle horizon) 46.2 billion light-years. Supercluster, wall and void labels use approximate published
+  positions.
+- Interstellar objects (`node scripts/build-interstellar.mjs`): ʻOumuamua, 2I/Borisov and 3I/ATLAS
+  with their hyperbolic orbits from the **NASA/JPL Small-Body Database API**; discovery facts from
+  Meech et al. 2017 (Nature 552, 378), Micheli et al. 2018 (Nature 559, 223), Bodewits et al.
+  2020 (Nature Astronomy 4, 867) and Seligman et al. 2025.
+- Beyond the galaxy (drawn from published measurements; shapes approximate where noted):
+  the Fermi bubbles (Su, Slatyer & Finkbeiner 2010, ApJ 724, 1044) and eROSITA bubbles (Predehl
+  et al. 2020, Nature 588, 227); the Milky Way's dark-matter halo as an NFW profile (Navarro,
+  Frenk & White 1997) with M200 = 1.08 × 10¹² M☉ (Cautun et al. 2020, MNRAS 494, 4291); the
+  Bullet Cluster's mass and gas after Clowe et al. 2006 (ApJ 648, L109) and Markevitch et al.
+  2004; the Magellanic Stream along the Magellanic coordinate system (Nidever, Majewski & Butler
+  Burton 2008, ApJ 679, 432; Nidever et al. 2010, ApJ 723, 1618), its distance from models
+  (Besla et al. 2012, MNRAS 421, 2109); the Zone of Avoidance (Kraan-Korteweg & Lahav 2000); the
+  Quipu superstructure (Böhringer et al. 2025, A&A 695, A59); the claimed Giant Arc (Lopez, Clowes
+  & Williger 2022, MNRAS 516, 1557) and Big Ring (Lopez et al. 2024, JCAP 07, 055), positions read
+  off their figures; and the claimed Hercules–Corona Borealis Great Wall (Horváth, Hakkila &
+  Bagoly 2014, A&A 561, L12).
+- The Milky Way extras (`python3 -I scripts/build-galactic-extras.py`, needs numpy): the S-stars'
+  orbits round Sgr A* (Gillessen et al. 2017, ApJ 837, 30; VizieR J/ApJ/837/30) for the
+  "Sgr A* and the S-stars" scene; hypervelocity stars (Brown et al. 2012, ApJ 751, 55; VizieR
+  J/ApJ/751/55) and S5-HVS1 (Koposov et al. 2020, MNRAS 491, 2465); the Radcliffe Wave's best-fit
+  model (Konietzka et al. 2024, Nature 628, 62; Harvard Dataverse doi:10.7910/DVN/F98QHY, CC0);
+  and the Local Bubble's shell (Pelgrims et al. 2020, A&A 636, L17; doi:10.7910/DVN/RHPVNC, CC0).
+  The 68 NANOGrav 15-year pulsars are from Agazie et al. 2023 (ApJL 951, L9, table 5).
+- Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
+  Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
+  (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).
+- Planet Nine's hypothetical orbit: Brown & Batygin 2021 (AJ 162, 219). The zodiacal cloud: the
+  fan model's r^−1.3 density (Kelsall et al. 1998, ApJ 508, 44). Chicxulub: Collins et al. 2020
+  (Nature Communications 11, 1480). The Hubble Ultra Deep Field: Beckwith et al. 2006 (AJ 132, 1729).
+- The Boötes Void: found by Kirshner, Oemler, Schechter & Shectman 1981 (ApJ 248, L57) at RA 14h50m,
+  Dec +46°, 15,500 km/s; radius 3,100 km/s from Wegner, Salzer, Taylor & Hirschauer 2019 (ApJ 883,
+  29). Its emptiness is measured in the map's 2MASS galaxies: in its near half (the survey ends at
+  15,000 km/s) 8 galaxies where the same distances elsewhere average 33, about a quarter.
+- Gamma-ray bursts (`node scripts/build-grbs.mjs`): the 620 bursts with measured redshifts in
+  Jochen Greiner's table of localized GRBs (MPE, https://www.mpe.mpg.de/~jcg/grbgen.html), drawn at
+  their comoving distances. They reproduce the excess behind the Hercules–Corona Borealis Great
+  Wall: 14 bursts at redshift 1.6–2.1 within 45° of RA 255°, Dec +27.75° among those known by
+  2012 (chance: about 6), 20 of 83 today (chance: about 12).
+- Laniakea (`python3 -I scripts/build-laniakea.py`, needs numpy): the **CosmicFlows-4** density
+  and peculiar-velocity grids of Courtois, Dupuy, Guinet, Baulieu, Ruppin & Brenas 2023, "Gravity
+  in the local Universe: density and velocity fields using CosmicFlows-4", A&A 670, L15
+  (https://doi.org/10.1051/0004-6361/202245331), from Zenodo record 20653238
+  (https://zenodo.org/records/20653238), licensed **CC BY 4.0**. From them the script traces
+  3,000 flow lines and finds Laniakea as the basin of attraction holding the Milky Way, following
+  Dupuy et al. 2019 and Dupuy & Courtois 2023, "Dynamic cosmography of the local Universe:
+  Laniakea and five more watershed superclusters", A&A 678, A176. Our basin: 1.95 × 10⁶ (h⁻¹ Mpc)³
+  (theirs 1.9 × 10⁶); it holds Virgo, Fornax, Centaurus, Hydra, Norma and Pavo and not Coma,
+  Perseus, Shapley or Hercules. Laniakea was discovered by Tully, Courtois, Hoffman & Pomarède
+  2014, Nature 513, 71, whose famous map this view follows.
+- Star data: **HYG database v4.1** by David Nash (astronexus), licensed **CC BY-SA 4.0**
+  (https://codeberg.org/astronexus/hyg). The derived files `public/data/stars-near.json` and
+  `public/data/stars-bright.json` are also CC BY-SA 4.0 (the named bright stars carry their HYG
+  distances, so search flies to them on the galaxy map). Rebuild them with
+  `node scripts/build-stars.mjs`.
+- Real double stars in the Sandbox (`src/sim/realBinaries.ts`): Sirius A and B (Bond et al. 2017,
+  ApJ 840, 70), Alpha Centauri A and B (Pourbaix & Boffin 2016, A&A 586, A90) with Proxima
+  (Kervella, Thévenin & Lovis 2017, A&A 598, L7), and Procyon A and B (Bond et al. 2015, ApJ 813,
+  106), each started where it is on its orbit today.
+- Planet positions use E. M. Standish, *Keplerian Elements for Approximate Positions of the
+  Major Planets* (JPL Solar System Dynamics).
+- Dwarf planets, asteroids, comets and moons come from NASA/JPL Horizons
+  (ssd.jpl.nasa.gov/horizons). The 4,000 small bodies come from the JPL Small-Body Database
+  Query API. Rebuild them with `node scripts/build-solar-system.mjs` and
+  `node scripts/build-small-bodies.mjs`.
+- Horizons has no mass or size for Eris, Haumea or Makemake, so those values come from
+  published papers, cited in the build script. The Makemake mass is an estimate. Masses of
+  comets and the smallest moons are estimated from their size and an assumed density, and
+  marked as estimates in the data.
+
+==============================================================================
+4. PLANET TEXTURES
+==============================================================================
+
+All maps here are NASA mission imagery, some processed into global mosaics by the USGS
+Astrogeology Science Center. NASA imagery is generally not subject to copyright in the United
+States (https://www.nasa.gov/nasa-brand-center/images-and-media/), and USGS-produced data are
+in the U.S. public domain
+(https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). They were
+resized and recompressed (and, where noted, converted to greyscale or desaturated) by
+`scripts/build-planet-textures.mjs`.
+
+| File | Credit | Source |
+| --- | --- | --- |
+| earth.jpg | NASA Visible Earth, "The Blue Marble: Land Surface, Shallow Water, and Shaded Topography" (NASA Goddard Space Flight Center) | https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57752/land_shallow_topo_2048.jpg |
+| earth-clouds.jpg | NASA Visible Earth, "The Blue Marble: Clouds" (NASA Goddard Space Flight Center) | https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_2048.jpg |
+| earth-night.jpg | NASA Earth Observatory, "Black Marble 2016" night lights (Suomi NPP VIIRS; NASA Goddard / Miguel Román) | https://eoimages.gsfc.nasa.gov/images/imagerecords/144000/144898/BlackMarble_2016_01deg.jpg |
+| moon.jpg | NASA Scientific Visualization Studio, CGI Moon Kit (Lunar Reconnaissance Orbiter Camera colour map) | https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_1k.jpg |
+| jupiter.jpg | NASA/JPL/Space Science Institute, Cassini map of Jupiter (PIA07782) | https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.jpg |
+| mercury.jpg | NASA/JHUAPL/Carnegie Institution, MESSENGER MDIS global colour mosaic, via USGS Astrogeology (saturation reduced here: the mosaic is tinted, Mercury looks grey) | https://astrogeology.usgs.gov/ckan/dataset/b8ad92a0-5cb2-4db9-ae66-d0ef3a747bb7/resource/4f5968f1-cae7-4b6a-9967-d576c10f9475/download/mercury_messenger_clrmosaic_global_1024.jpg |
+| mars.jpg | NASA Viking Orbiter global colour mosaic, via USGS Astrogeology | https://astrogeology.usgs.gov/ckan/dataset/dfdc2242-52dc-4126-bc89-03af8253ae79/resource/0d7b31dc-0b2e-4ca6-89dc-e3c1404c0232/download/mars_viking_clrmosaic_global_1024.jpg |
+| phobos.jpg | NASA Viking Orbiter global mosaic of Phobos (DLR control), via USGS Astrogeology | https://astrogeology.usgs.gov/ckan/dataset/85290c2c-7524-44ba-9251-61ea69fcd9dd/resource/876ae3aa-ac7b-434c-86f4-a2e50cc9826d/download/phobos_viking_mosaic_dlrcontrol_1024.jpg |
+| europa.jpg | NASA Voyager and Galileo SSI global mosaic of Europa, via USGS Astrogeology | https://astrogeology.usgs.gov/ckan/dataset/4080036f-afc5-422e-abe9-1c0c8e4f98ea/resource/3647e7b3-425e-4dcf-951b-cc4a22fb0129/download/europa_voyager_galileossi_global_mosaic_500m_1024.jpg |
+| ganymede.jpg | NASA Voyager and Galileo global mosaic of Ganymede, via USGS Astrogeology | https://astrogeology.usgs.gov/ckan/dataset/b2d0bf2c-1335-424b-a952-da3d8374723b/resource/19e807a2-9eee-4f24-9965-5e25f0bcb9fc/download/full.jpg |
+| rhea.jpg | NASA Cassini and Voyager global mosaic of Rhea, via USGS Astrogeology | https://astrogeology.usgs.gov/ckan/dataset/22bc1015-d9c9-4212-86c3-e42061b204d4/resource/77fa77f8-6d6b-4072-9360-17138caa6e7d/download/full.jpg |
+| iapetus.jpg | NASA Cassini and Voyager global mosaic of Iapetus, via USGS Astrogeology | https://astrogeology.usgs.gov/ckan/dataset/6ac8ecfb-36e7-4113-8d16-c92ba857c3d7/resource/141c2d1e-aa01-4e2f-969a-e46a581db4b9/download/full.jpg |
+| io.jpg | NASA Galileo SSI / Voyager colour-merged global mosaic of Io, via USGS Astrogeology (saturation reduced here: the true colours are more muted) | https://astrogeology.usgs.gov/ckan/dataset/f6924861-ce9c-490d-8a4b-7812a20f2de5/resource/a9fab679-8081-4144-9f58-45848836c8f5/download/full.jpg |
+| vesta.jpg | NASA Dawn Framing Camera HAMO global mosaic of Vesta, via USGS Astrogeology | https://astrogeology.usgs.gov/ckan/dataset/ec63e420-a8bd-4a90-9341-a5754b551574/resource/9306febf-0c7a-49ee-b7b0-a1f043297bf7/download/vesta_dawn_fc_hamo_mosaic_global_1024.jpg |
+| cmb.jpg | NASA/WMAP Science Team, WMAP 9-year Internal Linear Combination map, reprojected from HEALPix by `scripts/build-cmb.py` (public domain) | https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/ilc/wmap_ilc_9yr_v5.fits |

@@ -708,7 +708,8 @@ export class App {
     document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => {
       const match = el.dataset.view === view;
       if (el.id === 'star-panel') el.classList.toggle('hidden', !match || this.galaxy.selected === -1);
-      else if (el.id === 'cosmos-galaxy-panel') el.classList.toggle('hidden', !match || this.cosmos.selected === -1);
+      else if (el.id === 'cosmos-galaxy-panel') el.classList.toggle('hidden', !match || this.cosmos.selected === -1 || this.wormholeUI.active);
+      else if (el.id === 'wormhole-panel') el.classList.toggle('hidden', !match || !this.wormholeUI.active);
       else if (el.id === 'exo-panel') el.classList.toggle('hidden', !match || !this.exoOpen);
       else if (el.id === 'graph-panel') el.classList.toggle('hidden', !match || !this.graphOpen);
       else if (el.id === 'nebula-credit') el.classList.toggle('hidden', !match || !el.textContent);

@@ -726,6 +726,13 @@ input[type='date'] {
   text-align: left;
 }
 
+/* On phones the wormhole panel keeps only its controls, so the view stays visible above it. */
+@media (max-width: 700px) {
+  #wormhole-panel .wormhole-about {
+    display: none;
+  }
+}
+
 .modal-card.legal h3 {
   margin: 16px 0 6px;
 }

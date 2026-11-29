@@ -243,6 +243,14 @@ export class InputUI {
         else this.app.placesUI.closePlaces();
         return;
       }
+      if (key === 'escape' && this.app.legalUI.isOpen) {
+        this.app.legalUI.close();
+        return;
+      }
+      if (key === 'escape' && this.app.wormholeUI.active) {
+        this.app.wormholeUI.close();
+        return;
+      }
       if (key === 'escape' && !$('places-overlay').classList.contains('hidden')) {
         this.app.placesUI.closePlaces();
         return;
@@ -442,6 +450,11 @@ export class InputUI {
       $('gpu-pause').textContent = this.app.mega.paused ? 'Resume' : 'Pause';
     });
     $('btn-help').addEventListener('click', () => this.app.tutorialUI.openTutorial());
+    $('btn-legal').addEventListener('click', () => this.app.legalUI.open());
+    $('legal-close').addEventListener('click', () => this.app.legalUI.close());
+    $('legal-modal').addEventListener('click', (e) => e.target === e.currentTarget && this.app.legalUI.close());
+    $('legal-show-license').addEventListener('click', () => void this.app.legalUI.show('LICENSE.txt'));
+    $('legal-show-notices').addEventListener('click', () => void this.app.legalUI.show('THIRD-PARTY-NOTICES.txt'));
     $('btn-menu').addEventListener('click', () => document.body.classList.toggle('panels-hidden'));
     $<HTMLSelectElement>('quality').addEventListener('change', (e) => {
       prefs.set('qualityChosen', true);

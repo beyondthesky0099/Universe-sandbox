@@ -1,0 +1,58 @@
+Astrarium
+Copyright (c) 2026 Bhanu Prakash. All rights reserved.
+
+Astrarium, including its source code, documentation, artwork, and the Astrarium name and logo
+(together, "the Software"), is the property of Bhanu Prakash and is protected by copyright law.
+
+1. Using the app
+
+   You may use the published Astrarium app, on stargazinghyderabad.com and in the official
+   Windows builds, free of charge for personal, educational and non-commercial purposes,
+   including teaching in schools and at public outreach events.
+
+2. What needs permission
+
+   Except as allowed by Section 4 or by applicable law, you may not, without prior written
+   permission from Bhanu Prakash:
+
+   a. copy, publish, host, distribute, sublicense or sell the Software or its source code, in
+      whole or in part;
+   b. modify the Software or create works based on it;
+   c. use the Software or its source code in another product or service, whether commercial or
+      not;
+   d. remove or change any copyright, licence or attribution notice in the Software.
+
+   Being able to view the source code (for example on GitHub) does not by itself give you any of
+   these rights. GitHub's Terms of Service allow viewing and forking a public repository within
+   GitHub; no other right is given.
+
+3. Asking for permission
+
+   Write to bhanuastro2427@gmail.com.
+
+4. Third-party material
+
+   The Software includes and loads third-party software, data and images, listed with their
+   licences in public/THIRD-PARTY-NOTICES.txt (in the app: ⋯ → Legal). Each remains under its own
+   licence, and nothing in this licence limits the rights those licences give you. Datasets that
+   Astrarium adapted from sources under a ShareAlike licence (such as CC BY-SA 4.0) are offered
+   under that same licence, as it requires.
+
+5. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+   BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NON-INFRINGEMENT. Astrarium is an educational simulation: its physics is simplified, and some
+   of what it shows is illustrative, as the app says where it is. Do not rely on it for
+   navigation, safety, or professional or scientific work.
+
+6. Limitation of liability
+
+   TO THE FULLEST EXTENT PERMITTED BY LAW, IN NO EVENT SHALL BHANU PRAKASH BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+7. Governing law
+
+   This licence is governed by the laws of India. The courts at Hyderabad, Telangana, have
+   jurisdiction over any dispute about it.

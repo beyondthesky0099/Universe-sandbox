@@ -1,6 +1,8 @@
 {
   "name": "astrarium-server",
   "version": "1.0.0",
+  "author": "Bhanu Prakash",
+  "license": "UNLICENSED",
   "description": "Astrarium companion server: gallery, multiplayer rooms and the Claude scene builder",
   "scripts": {
     "test": "node --test test/*.test.ts",

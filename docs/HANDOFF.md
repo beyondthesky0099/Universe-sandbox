@@ -208,6 +208,19 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### BP. Licence, copyright and legal
+- [x] `LICENSE`: © 2026 Bhanu Prakash, all rights reserved. Free personal, educational and
+  non-commercial use of the published app; anything else needs written permission. No warranty,
+  limitation of liability, Indian law. Third-party material keeps its own licences, and
+  ShareAlike-derived datasets stay ShareAlike.
+- [x] `scripts/build-notices.mjs` writes `public/THIRD-PARTY-NOTICES.txt` (package licence texts,
+  README data credits, texture credits) and copies LICENSE to `public/LICENSE.txt`.
+  `tests/legal.test.ts` fails if either is stale.
+- [x] ⋯ → ⚖️ Legal (`app/legal.ts`): copyright, disclaimer, privacy (what stays on the device,
+  what the optional online features send), credits, and the full licence and notices on demand.
+- [x] package.json files: author Bhanu Prakash, license UNLICENSED; the desktop build sets the
+  copyright. The website has a matching legal page (stargazinghyderabad.com/legal/).
+
 ### BO. Fly through a wormhole
 - [x] `sim/wormhole.ts`: the Interstellar ("Dneg") wormhole of James, von Tunzelmann, Franklin & Thorne
   2015 (Am. J. Phys. 83, 486): r(ℓ) with throat radius 1, half-length a and lensing width M.

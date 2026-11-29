@@ -726,6 +726,33 @@ input[type='date'] {
   text-align: left;
 }
 
+.modal-card.legal h3 {
+  margin: 16px 0 6px;
+}
+
+.modal-card.legal p,
+.modal-card.legal li {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.modal-card.legal ul {
+  padding-left: 18px;
+}
+
+.modal-card.legal pre {
+  margin-top: 12px;
+  padding: 12px;
+  max-height: 50vh;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

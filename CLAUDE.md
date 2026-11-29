@@ -73,6 +73,8 @@ Before every commit, run the typecheck, the app tests, the build and the server 
 - Physics changes need a test in `tests/`. Challenges have solvability tests, and real data
   is checked against JPL Horizons values.
 - Bundled data must have a reproducible build script in `scripts/` and a credit in the README.
+  Then rerun `node scripts/build-notices.mjs` (a test fails if the notices are stale).
+- Astrarium is proprietary (LICENSE, © Bhanu Prakash): keep `"license": "UNLICENSED"`.
 - Don't recreate any specific existing commercial game. Astrarium is its own thing.
 - Headless browser checks (Playwright, SwiftShader) are slow: use `#tour=0`, low quality and
   postfx off. WebGPU can't present frames headlessly.

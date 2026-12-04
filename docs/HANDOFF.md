@@ -32,8 +32,8 @@ unchecked item."*
 The user asked for *"all real astronomical data"*.
 
 **Status (2026-11-01):** A, B and C are mostly done and pushed. Real data now covers:
-- the Solar System: planets, dwarf planets, asteroids, comets, 4,000 small bodies, and 28
-  moons in true-scale moon systems
+- the Solar System: planets, dwarf planets, asteroids, comets, 4,000 small bodies, and all 460
+  known moons in true-scale moon systems (section BQ)
 - the nearby stars and the night sky (HYG)
 - exoplanets (NASA)
 - the Milky Way's structure and its named clusters and nebulae
@@ -207,6 +207,44 @@ Plan, in priority order:
     test.
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
+
+### BQ. Every known moon
+- [x] `scripts/build-moons.mjs` → `public/data/moons.json`: the 432 moons in JPL Horizons that aren't
+  in `solar-system.json` (460 in all: Jupiter 115, Saturn 292, Uranus 29, Neptune 16, Pluto 5).
+  - List: Horizons `COMMAND='MB'`, satellite ids 301–998 plus the provisional 5xxxx–9xxxx ids that a
+    numbered moon doesn't alias. "S2023_S60" becomes "S/2023 S 60" (zero padding dropped).
+  - Orbits: mean elements fitted as in `build-solar-system.mjs`. Two fixes were needed:
+    - On near-circular orbits (e < 0.05) the periapsis can soak up the whole orbital motion
+      (S/2009 S 2 came out with n ≈ 0). If its rate exceeds 5% of the mean longitude's, it is
+      held fixed. Eccentric irregulars really do precess fast under the Sun, so they keep theirs.
+    - Daphnis's Horizons ephemeris ends on 2018-01-17: elements from the last covered day, with
+      a `note` shown in the body panel. Neptune's three ~25-year moons keep osculating elements.
+  - Kerberos and Styx are relative to the Pluto–Charon barycentre (`500@9`, `barycentric`), like
+    Nix and Hydra.
+  - Sizes: JPL's satellite physical-parameter table (46 measured moons), otherwise Wikipedia's
+    "Moons of …" tables (diameter, group, discovery year; `radiusEstimated` unless the cell shows
+    ± or ×). Names match on a normalised key (footnote marks, zero padding, split words).
+    S/2009 S 2 has no size. Masses are estimated at 1.3 g/cm³.
+  - Horizons responses are cached in `node_modules/.cache/horizons`. A cold run takes about an
+    hour (the 20-year sample queries are slow).
+- [x] `parseSolarData(…, moons)` merges them into `SolarData.bodies`, so `loadMoonSystem` gets every
+  moon. Unlisted colours: light grey for measured moons, dark for brightness-sized ones.
+- [x] `Simulation.testMass` (saved with the scene): lighter bodies are test bodies. They feel heavy
+  bodies but pull on nothing, not on each other, and not on particles. The tree/direct choice
+  counts heavy bodies only.
+  - Moon systems use 1e-12 M☉, which keeps every large moon plus Himalia, Puck, Sycorax, Proteus,
+    Larissa and Galatea.
+  - Without it, Saturn's 294 bodies switched to the tree code, whose step (radius ÷ acceleration)
+    crawled with kilometre-sized moons: 0.25 days took 55 s. With it, about 1.4 simulated days per
+    second, against the 0.08 the scene needs.
+- [x] Search (`moonEntries`): every moon by name, designation or IAU label ("JLVII"), "moons of
+  Uranus" lists them biggest first. It opens the planet's system following the moon.
+- [x] Body panel:
+  - "Radius (from brightness)", group, discovery year, and the orbit note.
+  - Real moons are labelled "Moon", not "Asteroid" (`isRealMoon`).
+  - Provisional moons link to the Wikipedia list.
+- Tests: `tests/moons.test.ts`.
+- Still to do for the Solar System: every numbered asteroid above 10 km.
 
 ### BP. Licence, copyright and legal
 - [x] `LICENSE`: © 2026 Bhanu Prakash, all rights reserved. Free personal, educational and
@@ -910,7 +948,7 @@ and the 62,000 Gaia stars (sections F–J). Ideas for the next rounds are at the
   lobes beyond the jets, a warped maser disc for NGC 4258, the lensed disc image when zoomed in.
 - Universe: the 2MRS galaxies without names could still be clickable (type and redshift only);
   galaxy groups (Tully 2015); SDSS large-scale structure beyond 2MRS is too big for the repo.
-- Solar System: every numbered asteroid above 10 km, and the 290 known moons (Horizons).
+- Solar System: every numbered asteroid above 10 km. (All the known moons: done, section BQ.)
 
 ### AK. Realism pass: galaxies drawn in the Universe view
 - [x] HyperLEDA position angles (scripts/build-galaxies.mjs, VizieR VII/237 via the Harvard

@@ -11,6 +11,7 @@ import { starTemperature } from '../sim/color';
 import { forecast, type Forecast } from '../sim/forecast';
 import { EARTH_MASS, fmt, formatDistance, formatKm, formatMass, formatSpeed, formatTime, setDisplayUnits } from '../sim/units';
 import { $, escapeHtml, setFacts, toast } from '../ui/dom';
+import { moonGroup } from '../ui/searchSources';
 import { applyNudge, KMS } from '../game/challenges';
 import { burnDirections, planHohmann } from '../game/transfer';
 import { kindLabel, formatAge, capitalize } from './shared';
@@ -96,9 +97,13 @@ export class BodyPanelUI {
     });
     const me = body.mass / EARTH_MASS;
     const rows: [string, string][] = [
-      [f.radiusEstimated ? 'Radius (from mass)' : 'Radius', `${f.radiusEstimated ? '≈ ' : ''}${Math.round(f.radiusKm).toLocaleString('en-US')} km (${fmt(f.radiusKm / 6371)} R⊕)`],
-      ['Surface gravity', `${f.gravity.toFixed(f.gravity < 1 ? 2 : 1)} m/s² (${fmt(f.gravity / 9.80665)} g)`],
-      ['Escape velocity', `${f.escapeKms.toFixed(f.escapeKms < 1 ? 2 : 1)} km/s`],
+      [
+        f.radiusEstimated ? 'Radius (from mass)' : real?.radiusEstimated ? 'Radius (from brightness)' : 'Radius',
+        `${f.radiusEstimated || real?.radiusEstimated ? '≈ ' : ''}${f.radiusKm < 10 ? +f.radiusKm.toPrecision(2) : Math.round(f.radiusKm).toLocaleString('en-US')} km (${fmt(f.radiusKm / 6371)} R⊕)`,
+      ],
+      // Kilometre-sized moons: two significant figures, and escape speeds in m/s.
+      ['Surface gravity', `${f.gravity < 0.01 ? +f.gravity.toPrecision(2) : f.gravity.toFixed(f.gravity < 1 ? 2 : 1)} m/s² (${fmt(f.gravity / 9.80665)} g)`],
+      ['Escape velocity', f.escapeKms < 0.01 ? `${+(f.escapeKms * 1000).toPrecision(2)} m/s` : `${f.escapeKms.toFixed(f.escapeKms < 1 ? 2 : 1)} km/s`],
       ['Mean density', `${f.density.toFixed(2)} g/cm³`],
     ];
     if (exoReal?.massEstimated) rows.push(['Mass', `${fmt(me)} Earth masses (estimated from its radius)`]);
@@ -112,6 +117,10 @@ export class BodyPanelUI {
     if (f.insolation > 1e-6) rows.push(['Starlight', `${fmt(f.insolation)}× Earth's`], ['Equilibrium temp.', `${Math.round(f.equilibriumK)} K${real?.albedo !== undefined ? ` (albedo ${real.albedo})` : ''}`]);
     if (exoReal?.eqTempK) rows.push(['Measured eq. temp.', `${Math.round(exoReal.eqTempK)} K`]);
     if (exoReal?.year) rows.push(['Discovered', String(exoReal.year)]);
+    if (real?.group) rows.push(['Group', moonGroup(real.group)]);
+    if (real?.discovered) rows.push(['Discovered', String(real.discovered)]);
+    if (real?.massEstimated && real.kind === 'moon') rows.push(['Mass', 'estimated from its size']);
+    if (real?.note && real.kind === 'moon') rows.push(['Orbit', real.note]);
     if (f.hillAU && parent) rows.push([`Hill sphere`, `${formatDistance(f.hillAU)} (moons can orbit within ~⅓ of it)`]);
     setFacts($('body-wiki-facts'), rows);
     const p = f.esiParts;
@@ -119,7 +128,7 @@ export class BodyPanelUI {
     const esiEl = $('body-wiki-esi');
     if (esiEl.innerHTML !== esiHtml) esiEl.innerHTML = esiHtml;
     const links: string[] = [];
-    if (real) links.push(`<a href="${wikipediaUrl(body.name, real.kind === 'moon')}" target="_blank" rel="noopener">Wikipedia ↗</a>`);
+    if (real) links.push(`<a href="${wikipediaUrl(body.name, real.kind === 'moon', real.parent)}" target="_blank" rel="noopener">Wikipedia ↗</a>`);
     if (origin?.kind === 'exo' && exo) links.push(`<a href="${exoplanetArchiveUrl(origin.host.name)}" target="_blank" rel="noopener">NASA Exoplanet Archive ↗</a>`);
     if (!real && !exoReal) links.push('<span class="muted">Modelled values: size from mass, temperature from starlight.</span>');
     const linkHtml = links.join(' · ');

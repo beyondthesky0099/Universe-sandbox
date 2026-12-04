@@ -14,6 +14,7 @@ import { GAS_PALETTE, ROCKY_PALETTE } from '../sim/color';
 import { type SceneSetup } from '../sim/presets';
 import { type ExoHost } from '../sim/exoplanets';
 import { EARTH_MASS, fmt, formatTime, JUPITER_MASS, getDisplayUnits } from '../sim/units';
+import { isRealMoon } from '../sim/solarSystemData';
 
 /** Places to watch the sky from: name, latitude, longitude. */
 export const SKY_PLACES: [string, number, number][] = [
@@ -118,8 +119,11 @@ export function kindLabel(b: Body): string {
   if (b.tag === 'comet') return 'Comet';
   if (b.tag === 'galaxy') return 'Galaxy (all its mass as one point)';
   switch (b.kind) {
-    case 'rocky':
+    case 'rocky': {
+      // A real moon (JPL data), while its mass still matches: Titan isn't an asteroid.
+      if (isRealMoon(b.name, b.mass)) return 'Moon';
       return b.mass < 0.05 * EARTH_MASS ? 'Asteroid' : 'Rocky planet';
+    }
     case 'gas':
       return 'Gas giant';
     case 'star':

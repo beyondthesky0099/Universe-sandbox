@@ -17,7 +17,7 @@ import { $, escapeHtml, toast } from '../ui/dom';
 import { CHALLENGES } from '../game/challenges';
 import { LESSONS } from '../game/lessons';
 import { SearchIndex, type SearchEntry } from '../ui/search';
-import { activityEntries, clusterEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
+import { activityEntries, clusterEntries, moonEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
 import { kindLabel } from './shared';
 import type { App } from '../app';
 
@@ -73,6 +73,7 @@ export class SearchUI {
           }),
         ),
       );
+      if (solar) index.add(moonEntries(solar.bodies.filter((b) => b.kind === 'moon')));
       index.add(structureEntries());
       index.add([wormholeEntry()]);
       index.add(activityEntries({ presets: PRESETS, lessons: LESSONS, challenges: CHALLENGES, gw, flybys, voyager, eclipses }));

@@ -163,6 +163,13 @@ export class Simulation {
   particleCullDistance = PARTICLE_CULL_DISTANCE;
   /** Whether bodies swallow test particles that enter them (off for star fields, where both are stars). */
   absorbParticles = true;
+  /**
+   * Bodies lighter than this (solar masses) are test bodies: they feel every heavier body but pull
+   * on nothing, not on each other and not on test particles. 0 (the default) treats every body in
+   * full. Moon systems set it so that hundreds of tiny irregular moons, whose pull is negligible,
+   * cost little. Only the direct-sum path uses it; the choice of that path counts heavy bodies only.
+   */
+  testMass = 0;
 
   /** Optional helper threads for the particle forces (set by the physics worker when it can). */
   parallel?: ParallelForces;
@@ -451,7 +458,8 @@ export class Simulation {
 
   /** Compute accelerations for bodies and particles, and pick the next timestep. */
   computeForces(): void {
-    const n = this.bodies.length;
+    const light = this.testMass;
+    const n = light > 0 ? this.bodies.reduce((k, b) => k + (b.mass >= light ? 1 : 0), 0) : this.bodies.length;
     this.usingTree = this.gravityMode === 'tree' || (this.gravityMode === 'auto' && n > this.treeThreshold);
     if (this.usingTree) this.computeForcesTree();
     else this.computeForcesDirect();
@@ -522,18 +530,23 @@ export class Simulation {
 
     for (const b of bodies) b.ax = b.ay = b.az = 0;
 
+    // Test bodies (lighter than testMass) neither pull nor are pulled by each other.
+    const light = this.testMass;
     for (let i = 0; i < n; i++) {
       const bi = bodies[i];
+      const iLight = bi.mass < light;
       for (let j = i + 1; j < n; j++) {
         const bj = bodies[j];
+        const jLight = bj.mass < light;
+        if (iLight && jLight) continue;
         const dx = bj.x - bi.x;
         const dy = bj.y - bi.y;
         const dz = bj.z - bi.z;
         const r2 = dx * dx + dy * dy + dz * dz + eps2;
         const r = Math.sqrt(r2);
         const inv3 = g / (r2 * r);
-        const fi = bj.mass * inv3;
-        const fj = bi.mass * inv3;
+        const fi = jLight ? 0 : bj.mass * inv3;
+        const fj = iLight ? 0 : bi.mass * inv3;
         bi.ax += dx * fi;
         bi.ay += dy * fi;
         bi.az += dz * fi;
@@ -567,12 +580,13 @@ export class Simulation {
     absorbed.length = 0;
     if (p.count === 0) return;
     const bodies = this.bodies;
-    const n = bodies.length;
-    if (this.bodyPack.length < n * BODY_FIELDS) this.bodyPack = new Float64Array(Math.max(n, 64) * 2 * BODY_FIELDS);
+    if (this.bodyPack.length < bodies.length * BODY_FIELDS) this.bodyPack = new Float64Array(Math.max(bodies.length, 64) * 2 * BODY_FIELDS);
     const pack = this.bodyPack;
-    for (let j = 0; j < n; j++) {
-      const b = bodies[j];
-      const o = j * BODY_FIELDS;
+    // Test bodies (lighter than testMass) don't act on particles.
+    let n = 0;
+    for (const b of bodies) {
+      if (b.mass < this.testMass) continue;
+      const o = n++ * BODY_FIELDS;
       pack[o] = b.x;
       pack[o + 1] = b.y;
       pack[o + 2] = b.z;

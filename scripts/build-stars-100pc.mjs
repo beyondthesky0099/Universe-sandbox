@@ -6,8 +6,8 @@
  *
  * - Distances are 1 / (parallax − tentative_parallax_bias): DR4 gives each star its own parallax
  *   bias (about −0.05 mas). Stars DR4 flags with unreliable_astrometry are left out.
- * - Binaries whose motion DR4 fits with an orbit or an acceleration have their parallax and proper
- *   motion in the non-single-star tables (gaia_source leaves them empty): they are joined in.
+ * - Binaries whose motion DR4 fits with an acceleration (and some with an orbit) have their
+ *   parallax and proper motion only in the non-single-star tables: they are joined in.
  *
  * - Velocities combine Gaia's proper motions with its radial velocities; the ~10% of stars with
  *   no radial velocity are given only their motion across the sky (flagged).
@@ -19,7 +19,7 @@
  *   node scripts/build-stars-100pc.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { asColumns, dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, parseCsv } from './gaia-tap.mjs';
+import { missingBinaries, dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, parseCsv } from './gaia-tap.mjs';
 
 const MAX_PC = 100;
 const MAX_G = 11;
@@ -42,7 +42,8 @@ const binaries = await gaiaBinaryAstrometry(
   },
   `dr4-within-${MAX_PC}pc-G${MAX_G}-binaries`,
 );
-all.push(...asColumns(binaries, col));
+const added = missingBinaries(binaries, col, all);
+all.push(...added);
 const num = (s) => (s === '' || s === undefined ? undefined : Number(s));
 // The star's own parallax bias where DR4 gives one, else the sample's median.
 const biases = all.map((r) => num(r[col.tentative_parallax_bias])).filter((x) => x !== undefined).sort((x, y) => x - y);
@@ -50,7 +51,7 @@ const MEDIAN_BIAS = biases[biases.length >> 1];
 const plx = (r) => dr4Parallax(num(r[col.parallax]), num(r[col.tentative_parallax_bias]), MEDIAN_BIAS);
 const unreliable = all.filter((r) => r[col.unreliable_astrometry] === 'true').length;
 const rows = all.filter((r) => r[col.unreliable_astrometry] !== 'true' && plx(r) > 1000 / MAX_PC);
-console.log(`Gaia DR4: ${rows.length} stars within ${MAX_PC} pc brighter than G = ${MAX_G}, ${binaries.rows.length} of them with binary astrometry (median parallax bias ${MEDIAN_BIAS.toFixed(4)} mas; ${unreliable} with unreliable astrometry left out)`);
+console.log(`Gaia DR4: ${rows.length} stars within ${MAX_PC} pc brighter than G = ${MAX_G}, ${added.length} of them binaries from the non-single-star tables (median parallax bias ${MEDIAN_BIAS.toFixed(4)} mas; ${unreliable} with unreliable astrometry left out)`);
 
 // --- Colour → temperature, from this sample's own GSP-Phot temperatures -----------------------
 const bins = new Map();

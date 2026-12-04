@@ -6,8 +6,8 @@
  *
  * - Distances are 1 / (parallax − tentative_parallax_bias): DR4 gives each star its own parallax
  *   bias (about −0.05 mas). Stars DR4 flags with unreliable_astrometry are left out.
- * - Binaries whose motion DR4 fits with an orbit or an acceleration have their parallax in the
- *   non-single-star tables (gaia_source leaves it empty): they are joined in.
+ * - Binaries whose motion DR4 fits with an acceleration (and some with an orbit) have their
+ *   parallax only in the non-single-star tables: they are joined in.
  * - Temperatures are DR4's teff where given. Otherwise they come from the star's
  *   BP−RP colour: the median temperature of the stars of the same colour in this sample.
  *
@@ -22,7 +22,7 @@
  *   node scripts/build-gaia-bright.mjs
  */
 import { writeFileSync } from 'node:fs';
-import { asColumns, dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, parseCsv } from './gaia-tap.mjs';
+import { missingBinaries, dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, parseCsv } from './gaia-tap.mjs';
 
 const MAX_G = 8;
 const MIN_POE = 5;
@@ -45,13 +45,14 @@ const binaries = await gaiaBinaryAstrometry(
   `dr4-bright-G${MAX_G}-poe${MIN_POE}-binaries`,
   32,
 );
-all.push(...asColumns(binaries, col));
+const added = missingBinaries(binaries, col, all);
+all.push(...added);
 const num = (s) => (s === '' || s === undefined ? undefined : Number(s));
 const biases = all.map((r) => num(r[col.tentative_parallax_bias])).filter((x) => x !== undefined).sort((x, y) => x - y);
 const MEDIAN_BIAS = biases[biases.length >> 1];
 const unreliable = all.filter((r) => r[col.unreliable_astrometry] === 'true').length;
 const rows = all.filter((r) => r[col.unreliable_astrometry] !== 'true');
-console.log(`Gaia DR4: ${rows.length} stars brighter than G = ${MAX_G} with parallax_over_error > ${MIN_POE}, ${binaries.rows.length} of them with binary astrometry (median parallax bias ${MEDIAN_BIAS.toFixed(4)} mas; ${unreliable} with unreliable astrometry left out)`);
+console.log(`Gaia DR4: ${rows.length} stars brighter than G = ${MAX_G} with parallax_over_error > ${MIN_POE}, ${added.length} of them binaries from the non-single-star tables (median parallax bias ${MEDIAN_BIAS.toFixed(4)} mas; ${unreliable} with unreliable astrometry left out)`);
 
 // Colour → temperature from this sample's own GSP-Phot temperatures (bins of 0.05 mag).
 const bins = new Map();

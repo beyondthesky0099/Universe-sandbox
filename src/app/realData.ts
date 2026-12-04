@@ -83,7 +83,7 @@ export class RealDataUI {
 
   async loadGaia100Scene(): Promise<void> {
     try {
-      toast('Loading 44,500 Gaia stars…');
+      toast('Loading 45,500 Gaia stars…');
       const [data, near] = await Promise.all([loadStars100(), loadNearStars().catch(() => [])]);
       this.app.loadScenario({ name: 'stars within 326 light-years (Gaia)', load: () => loadNeighbourhood100(this.app.sim, data, near), origin: { kind: 'neighbourhood' } });
       this.app.setView('system');

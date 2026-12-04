@@ -521,7 +521,7 @@ The map shows **5,676 real nebulae** from professional catalogues:
 Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the Crab, Cassiopeia A, the Veil, the Horsehead, the Pipe, the Iris and others. The names are matched to the catalogues through the SIMBAD astronomy database, not typed in by hand. The Crescent and Witch Head nebulae, Barnard's Loop, the Gum Nebula, the Lambda Orionis Ring, the Spaghetti Nebula (Simeis 147) and M43 aren't in these catalogues: they're added from `scripts/build-famous-objects.mjs` (below). The California Nebula is still left unlabelled. Toggle the layer with **Real nebulae** in the Galaxy Map panel, or **Nebulae** in the Sky tab.
 
 ### 326 light-years of real stars (Gaia)
-Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 44,500 stars from ESA Gaia DR3.
+Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 45,500 stars from ESA Gaia DR4.
 - **Real positions and motions:** each star sits at its measured position and moves with its real velocity, from Gaia's proper motion plus its radial velocity. About 10% have no radial velocity, so they move only across the sky.
 - **Real structure:** the Hyades show up as a clump 47 parsecs away.
 - **Colours** come from Gaia's temperatures.

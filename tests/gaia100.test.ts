@@ -8,10 +8,11 @@ const read = <T>(f: string): T => JSON.parse(readFileSync(new URL(`../public/dat
 const data = read<Stars100>('stars-100pc.json');
 const near = read<{ stars: NearStar[] }>('stars-near.json').stars;
 
-describe('stars within 100 parsecs (Gaia DR3)', () => {
+describe('stars within 100 parsecs (Gaia DR4)', () => {
   it('has every Gaia star within 100 pc brighter than G = 11', () => {
     const n = data.stars.length / data.stride;
-    expect(n).toBe(44529);
+    // DR4: 42,143 from gaia_source plus 3,338 binaries whose astrometry is only in the NSS tables.
+    expect(n).toBe(45481);
     for (let i = 0; i < n; i += 997) {
       const o = i * data.stride;
       expect(Math.hypot(data.stars[o], data.stars[o + 1], data.stars[o + 2])).toBeLessThanOrEqual(100.01);
@@ -39,7 +40,7 @@ describe('stars within 100 parsecs (Gaia DR3)', () => {
     expect(sim.particles.count + sim.bodies.length).toBeGreaterThan(44500);
     for (const name of ['Sirius', 'Vega', 'Arcturus', 'Alcor']) expect(sim.bodies.some((b) => b.name === name), name).toBe(true);
     const alcor = sim.bodies.find((b) => b.name === 'Alcor')!;
-    // Hipparcos put Alcor at 81.7 light-years; Gaia DR3 at about 80.6.
+    // Hipparcos put Alcor at 81.7 light-years; Gaia at about 80.6.
     const ly = (Math.hypot(alcor.x, alcor.y, alcor.z) / AU_PER_PC) * 3.2616;
     expect(ly).toBeGreaterThan(79.5);
     expect(ly).toBeLessThan(82.5);

@@ -20,7 +20,7 @@
  *   node scripts/build-stars.mjs [path-to-hygdata_v41.csv]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, parseCsv } from './gaia-tap.mjs';
+import { dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, missingBinaries, parseCsv } from './gaia-tap.mjs';
 
 const URL_HYG = 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv';
 const NEAR_PC = 20;
@@ -145,8 +145,10 @@ const binaries = await gaiaBinaryAstrometry(
 );
 const toObjects = ({ col, rows }) =>
   rows.map((c) => Object.fromEntries(Object.entries(col).map(([h, i]) => [h, c[i] === '' || c[i] === undefined ? undefined : h === 'source_id' || h === 'unreliable_astrometry' ? c[i] : Number(c[i])])));
-const gaiaAll = [...toObjects(parseCsv(gaiaCsv)), ...toObjects(binaries)];
-console.log(`Gaia DR4: ${binaries.rows.length} nearby binaries with non-single-star astrometry`);
+const main = parseCsv(gaiaCsv);
+const added = missingBinaries(binaries, main.col, main.rows);
+const gaiaAll = toObjects({ col: main.col, rows: [...main.rows, ...added] });
+console.log(`Gaia DR4: ${added.length} nearby binaries added from the non-single-star tables`);
 const biases = gaiaAll.map((g) => g.tentative_parallax_bias).filter((x) => x !== undefined).sort((x, y) => x - y);
 const MEDIAN_BIAS = biases[biases.length >> 1];
 // DR4 gives each star its own parallax bias (about −0.05 mas); stars it flags as unreliable are skipped.

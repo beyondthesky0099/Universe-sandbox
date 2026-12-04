@@ -107,8 +107,9 @@ export function dr4Parallax(parallax, bias, fallback) {
 const NSS_ASTROMETRY = ['nss_acceleration_astro', 'nss_two_body_orbit', 'nss_multiple_orbits', 'nss_vim_fl'];
 
 /**
- * Stars whose DR4 astrometry comes from a binary (non-single-star) solution: gaia_source leaves
- * their parallax and proper motion empty, and the NSS table that won (astrometry_origin) has them.
+ * Stars whose DR4 astrometry comes from a binary (non-single-star) solution, from the NSS table
+ * that won (astrometry_origin). gaia_source leaves the parallax and proper motion of some of them
+ * empty: see missingBinaries.
  * `select` names gaia_source columns (as s.…); the rows add the solution's parallax,
  * parallax_error, pmra and pmdec under those names. `where` may use s.… and n.… (the solution).
  * A star with several solutions in a table keeps the one with the most precise parallax.
@@ -138,8 +139,13 @@ export async function gaiaBinaryAstrometry({ select, where }, name, slices = 8) 
   return { col, rows: [...best.values()] };
 }
 
-/** Rows of a binary-astrometry result laid out like `col` (the main query's columns). */
-export function asColumns(bin, col) {
+/**
+ * The binaries that `rows` (the main query, columns `col`) lack, laid out like them. gaia_source
+ * copies the parallax of most orbit solutions in, so those stars are already there; it leaves it
+ * empty for acceleration solutions and some orbits.
+ */
+export function missingBinaries(bin, col, rows) {
+  const have = new Set(rows.map((r) => r[col.source_id]));
   const names = Object.keys(col);
-  return bin.rows.map((r) => names.map((h) => (bin.col[h] === undefined ? '' : r[bin.col[h]])));
+  return bin.rows.filter((r) => !have.has(r[bin.col.source_id])).map((r) => names.map((h) => (bin.col[h] === undefined ? '' : r[bin.col[h]])));
 }

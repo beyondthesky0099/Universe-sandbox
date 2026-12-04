@@ -953,6 +953,30 @@
    "b": -69.342
   },
   {
+   "name": "Phoenix A",
+   "aliases": [
+    "Phoenix Cluster central galaxy",
+    "2MASX J23444387−4243124",
+    "Phoenix black hole"
+   ],
+   "kind": "galaxy",
+   "label": "Central galaxy of the Phoenix Cluster",
+   "t": -5,
+   "z": 0.596,
+   "cl": "Q",
+   "sp": "Q2",
+   "bh": {
+    "mass": 100000000000,
+    "method": "a model estimate from the shape of its galaxy’s core, not a measurement",
+    "ref": "Brockamp et al. 2016, A&A 585, A153",
+    "estimate": true
+   },
+   "note": "The giant galaxy at the heart of the Phoenix Cluster and its black hole, Phoenix A. Models of how the black hole reshaped the galaxy’s core suggest it may weigh about 100 billion suns, which would make it the heaviest black hole known, but it has never been weighed directly. Its nucleus is a quasar hidden behind dust (a type 2 quasar).",
+   "ref": "Mass: Brockamp et al. 2016, A&A 585, A153 (“it might have a mass of the order of 10¹¹ M☉”). Type 2 quasar: Ueda et al. 2013, ApJ 778, 33",
+   "l": 339.629,
+   "b": -69.341
+  },
+  {
    "name": "Einstein Cross",
    "aliases": [
     "Q2237+030",

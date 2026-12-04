@@ -467,7 +467,7 @@ SOFTWARE.
   SGR 1806−20, …), M24, M40, M73, the Smith Cloud, large nebulae (Barnard's Loop, the Gum Nebula,
   …), oddball galaxies (Hoag's Object, Malin 1, IC 1101, Dragonfly 44, the Cartwheel, Stephan's
   Quintet, Crater II, Antlia II), the Virgo Messier galaxies the redshift survey misplaces, El
-  Gordo, the Phoenix Cluster, the Einstein Cross and Earendel. A second pass added Eta Carinae,
+  Gordo, the Phoenix Cluster and its central black hole Phoenix A, the Einstein Cross and Earendel. A second pass added Eta Carinae,
   the Pistol Star, WR 104, Westerlund 1, the Arches and Quintuplet clusters and other stars;
   about 20 more nebulae (Flame, Pelican, California, Boomerang, Red Rectangle, …) and familiar
   names for 9 catalogue nebulae, matched by position (Thor's Helmet, the Red Spider, the Ant, …);

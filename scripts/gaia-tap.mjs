@@ -33,7 +33,7 @@ const SOURCE_ID_MAX = 12n * 4n ** 12n * 2n ** 35n;
  * short is split in two (down to 1/4096 of the sky), and finished slices are kept in `name`.parts/
  * so an interrupted run picks up where it stopped.
  */
-export async function gaiaQuery({ select, from, where }, name, slices = 32) {
+export async function gaiaQuery({ select, from, where, idColumn = 'source_id' }, name, slices = 32) {
   mkdirSync(cacheDir, { recursive: true });
   const file = new URL(name, cacheDir);
   if (existsSync(file)) return readFileSync(file, 'utf8');
@@ -48,7 +48,7 @@ export async function gaiaQuery({ select, from, where }, name, slices = 32) {
     if (existsSync(part)) {
       lines = readFileSync(part, 'utf8').trim().split('\n');
     } else {
-      const cond = `(${where}) AND source_id BETWEEN ${lo} AND ${hi}`;
+      const cond = `(${where}) AND ${idColumn} BETWEEN ${lo} AND ${hi}`;
       for (let attempt = 0; ; attempt++) {
         try {
           const text = await runSync(`SELECT ${select} FROM ${from} WHERE ${cond}`);
@@ -101,4 +101,45 @@ export function parseCsv(text) {
  */
 export function dr4Parallax(parallax, bias, fallback) {
   return parallax - (bias ?? fallback);
+}
+
+/** DR4's non-single-star tables that can hold a star's astrometry (gaia_source.astrometry_origin). */
+const NSS_ASTROMETRY = ['nss_acceleration_astro', 'nss_two_body_orbit', 'nss_multiple_orbits', 'nss_vim_fl'];
+
+/**
+ * Stars whose DR4 astrometry comes from a binary (non-single-star) solution: gaia_source leaves
+ * their parallax and proper motion empty, and the NSS table that won (astrometry_origin) has them.
+ * `select` names gaia_source columns (as s.…); the rows add the solution's parallax,
+ * parallax_error, pmra and pmdec under those names. `where` may use s.… and n.… (the solution).
+ * A star with several solutions in a table keeps the one with the most precise parallax.
+ */
+export async function gaiaBinaryAstrometry({ select, where }, name, slices = 8) {
+  let col;
+  const best = new Map();
+  for (const table of NSS_ASTROMETRY) {
+    const csv = await gaiaQuery(
+      {
+        select: `${select}, n.parallax, n.parallax_error, n.pmra, n.pmdec`,
+        from: `gaiadr4.gaia_source AS s JOIN gaiadr4.${table} AS n ON n.source_id = s.source_id`,
+        where: `s.astrometry_origin = '${table}' AND n.parallax IS NOT NULL AND (${where})`,
+        idColumn: 's.source_id',
+      },
+      `${name}-${table}.csv`,
+      slices,
+    );
+    const parsed = parseCsv(csv);
+    col ??= parsed.col;
+    for (const r of parsed.rows) {
+      const id = r[col.source_id];
+      const old = best.get(id);
+      if (!old || Number(r[col.parallax_error]) < Number(old[col.parallax_error])) best.set(id, r);
+    }
+  }
+  return { col, rows: [...best.values()] };
+}
+
+/** Rows of a binary-astrometry result laid out like `col` (the main query's columns). */
+export function asColumns(bin, col) {
+  const names = Object.keys(col);
+  return bin.rows.map((r) => names.map((h) => (bin.col[h] === undefined ? '' : r[bin.col[h]])));
 }

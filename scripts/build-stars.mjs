@@ -20,7 +20,7 @@
  *   node scripts/build-stars.mjs [path-to-hygdata_v41.csv]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dr4Parallax, gaiaQuery } from './gaia-tap.mjs';
+import { dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, parseCsv } from './gaia-tap.mjs';
 
 const URL_HYG = 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv';
 const NEAR_PC = 20;
@@ -135,12 +135,18 @@ const gaiaCsv = await gaiaQuery(
   },
   'dr4-near.csv',
 );
-const gaiaLines = gaiaCsv.trim().split('\n');
-const gh = gaiaLines[0].split(',');
-const gaiaAll = gaiaLines.slice(1).map((l) => {
-  const c = l.split(',');
-  return Object.fromEntries(gh.map((h, i) => [h, c[i] === '' ? undefined : h === 'source_id' || h === 'unreliable_astrometry' ? c[i] : Number(c[i])]));
-});
+// Binaries: DR4 keeps their parallax and proper motion in its non-single-star tables.
+const binaries = await gaiaBinaryAstrometry(
+  {
+    select: 's.source_id, s.ra, s.dec, s.tentative_parallax_bias, s.radial_velocity, s.phot_g_mean_mag, s.unreliable_astrometry',
+    where: `n.parallax > ${(1000 / (NEAR_PC * 1.25)).toFixed(1)} AND n.parallax > 10 * n.parallax_error`,
+  },
+  'dr4-near-binaries',
+);
+const toObjects = ({ col, rows }) =>
+  rows.map((c) => Object.fromEntries(Object.entries(col).map(([h, i]) => [h, c[i] === '' || c[i] === undefined ? undefined : h === 'source_id' || h === 'unreliable_astrometry' ? c[i] : Number(c[i])])));
+const gaiaAll = [...toObjects(parseCsv(gaiaCsv)), ...toObjects(binaries)];
+console.log(`Gaia DR4: ${binaries.rows.length} nearby binaries with non-single-star astrometry`);
 const biases = gaiaAll.map((g) => g.tentative_parallax_bias).filter((x) => x !== undefined).sort((x, y) => x - y);
 const MEDIAN_BIAS = biases[biases.length >> 1];
 // DR4 gives each star its own parallax bias (about −0.05 mas); stars it flags as unreliable are skipped.

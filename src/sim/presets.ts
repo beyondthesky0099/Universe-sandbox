@@ -282,6 +282,37 @@ const empty: Preset = {
   },
 };
 
+/** Nothing at all: build a scene from scratch with the Add tool (B). */
+const voidSpace: Preset = {
+  id: 'void',
+  name: 'Empty space (nothing)',
+  description: 'Nothing at all. Pick Add (B) and click to place real bodies (Earth, the Moon, the Sun…) or any kind of object, then select one and launch something at it (🎯 in its panel).',
+  load() {
+    return {
+      cameraDistance: 0.25,
+      timeScale: 0.003,
+      elevation: 0.9,
+      tip: 'Empty space. Press Add (B), pick Earth or the Moon under "Real bodies" and click to place it (drag to give it a speed). Select a body to launch something at it.',
+    };
+  },
+};
+
+/** Earth alone in empty space, ready for 🎯 Launch something at Earth. */
+const impactLab: Preset = {
+  id: 'impact-lab',
+  name: 'Impact lab (Earth in empty space)',
+  description: 'Earth alone in empty space, with no Sun to pull things off course. Open 🎯 Launch something at Earth in its panel and throw asteroids, comets, planets or stars at it. Add more bodies with Add (B).',
+  load(sim) {
+    sim.addBody({ name: 'Earth', kind: 'rocky', mass: EARTH_MASS, color: 0x3f78c8 });
+    return {
+      cameraDistance: 0.12,
+      timeScale: 0.003,
+      elevation: 0.6,
+      focus: 'Earth',
+      tip: 'Earth alone in empty space. In its panel, open 🎯 Launch something at Earth: pick an impactor, its speed, direction and aim, and launch. Add more bodies with Add (B), under "Real bodies".',
+    };
+  },
+};
 
 const supernova: Preset = {
   id: 'supernova',
@@ -1423,6 +1454,8 @@ export const PRESETS: Preset[] = [
   milkyWayAndromeda,
   galaxyCollision,
   empty,
+  voidSpace,
+  impactLab,
   // Real double stars near the Sun on their measured orbits (sim/realBinaries.ts).
   ...REAL_BINARY_PRESETS,
   // Famous impacts (sim/impacts.ts).

@@ -145,6 +145,36 @@ important ones stay and the rest fade out until you zoom in and there's room for
 ## Features
 
 ### Play
+- **🎯 Launch something at it:** select any body (Earth, Mars, the Sun, a moon, a star…) and open
+  *Launch something at …* in its panel.
+  - **What:** a real-size impactor (the 20 m Chelyabinsk meteor, Tunguska's 60 m asteroid, an
+    Apophis-size rock, 1 km, the 10 km Chicxulub asteroid, a 60 km comet), a Mars-size Theia, an
+    Earth, a Jupiter, a star, a white dwarf, a neutron star or a black hole, or a copy of any body
+    in the scene. Tick *Launch the real one* to send the body itself.
+  - **Speed** in km/s (asteroids hit Earth at 11–30, comets at up to 72), **where it comes from**
+    (head-on, from behind, from the Sun's side, from outside, above or below its orbit), the
+    **aim** (dead centre, off-centre, grazing, a near miss, a fly-by) and **when it arrives**
+    (an hour to a year).
+  - The course is planned in a ghost copy of the scene: the start is corrected until it lands
+    where you aimed, through the Sun's tide and the target's own pull. The dashed line shows it,
+    with the forecast: impact time and speed, energy in megatons (compared with Hiroshima,
+    Chelyabinsk, Tunguska, Tsar Bomba and Chicxulub, and with the energy holding the target
+    together), or the miss distance, a tidal disruption, or a body in the way.
+  - **🚀 Launch** follows the target and sets the clock so it arrives in about 12 seconds. The real
+    simulation flies it: impact, merger, shattering, tidal break-up or a slingshot. Then the
+    panel reports what happened. Asteroids and comets meet planets at their real size, so a
+    near miss can pass inside a planet's enlarged drawing (tick *Real sizes* to see it).
+- **🌌 Build it in empty space:** the *Empty space (nothing)* scene has no bodies at all, and
+  *Impact lab* has Earth alone, with no Sun to pull things off course.
+  - Add (B) has a **Real bodies** group: the Sun, the eight planets, the Moon and Pluto, at their
+    real masses and colours. Mercury, Earth, the Moon, Mars and Jupiter wear their real NASA
+    maps and Saturn its real rings. The first is placed under its own name ("Earth"), later ones
+    are numbered ("Earth 2") and dressed the same.
+  - Click to place one; drag to give it a speed. With *Auto-orbit* on, the Moon placed next to
+    Earth starts on a circular orbit around it.
+  - Then select any of them and launch at it (above). For a body alone in space the directions
+    are the scene's axes (from the +x side, the −z side, above…). There is now a Moon-size body
+    to throw too.
 - **Challenges** (🏆): Bullseye, Save the Earth, Twin Earths, Lord of the Rings, Slingshot,
   Trojan Parking and Black Hole Snack. Each one gives you a limited number of velocity pushes
   (Nudge tool: press on a body and drag, and a dashed line previews the new path). You earn

@@ -141,6 +141,7 @@ export class BodyPanelUI {
     if (!body) return;
     this.app.shipUI.updateShipPanel();
     $('body-name').textContent = body.name;
+    this.app.launchUI.showFor(body);
     // Spacecraft (probes and ships) are test particles: no meaningful mass, size, climate or tides.
     const craft = body.tag === 'ship' || body.tag === 'probe';
     $('btn-mass-down').parentElement!.classList.toggle('hidden', craft);

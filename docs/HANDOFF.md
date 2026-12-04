@@ -238,6 +238,23 @@ Plan, in priority order:
 - Ideas: pick the impact site (latitude/longitude) on the target; a crater and global-effects
   summary for Earth; launch a swarm (a rubble pile or a comet's fragments, like Shoemaker–Levy 9).
 
+### BU. Empty space, real bodies to place, launch at them
+- [x] Presets `void` ("Empty space (nothing)", no bodies at all) and `impact-lab` (Earth alone,
+  focused). The "loads every preset" test allows the empty one.
+- [x] `src/sim/realBodies.ts`: `REAL_SPAWN_BODIES` (Sun at 4.6 Gyr, the planets, the Moon, Pluto;
+  mass, kind, colour) and `freeRealName` ("Earth", then "Earth 2"). `SPAWN_TYPES` (shared.ts)
+  gains them with `real` and a `heading` ("Real bodies", drawn as `.palette-heading` in the
+  Add palette). `commitSpawn` names them with `spawnName` and uses the real colour and age.
+- [x] `realBaseName` (solarSystemData.ts) strips " 2" and " (copy)", and `BodyVisual.lookName`
+  uses it for the NASA maps, night lights, air and Saturn's rings, so copies look real.
+- [x] Launch: a `moon` launchable (0.0123 M⊕, 5 km/s). The direction names follow the target's
+  parent (the scene's ±x/±z for a body alone, updated when a Sun appears). The impact report
+  gives one energy (the plan's), not the merge event's slightly different one as well.
+- Tests: `tests/empty-space.test.ts` (both presets, names, kinds, look names, hits on a lone
+  Earth from three directions, the Moon thrown at Earth at the real touching distance).
+- Ideas: save a built scene as a named preset; a "place at real distance" option (Moon 384,400
+  km from Earth) for the real bodies.
+
 ### BR. Gaia DR4's black holes
 Gaia DR4 came out on 2026-12-02; the archive's TAP service has the `gaiadr4` schema. (The tables
 named `gum_*` and `gaia_source_simulation` are simulations: don't use them.)

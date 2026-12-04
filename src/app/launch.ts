@@ -24,6 +24,8 @@ interface Pending {
  */
 export class LaunchUI {
   private targetId?: number;
+  /** The target's parent the direction labels were written for ('' for none). */
+  private parentKey?: string;
   private plan?: LaunchPlan;
   private planFor?: number;
   private dirty = true;
@@ -62,10 +64,18 @@ export class LaunchUI {
       this.plan = undefined;
       this.dirty = true;
       $('launch-target').textContent = body.name;
-      const parent = this.app.sim.parentOf(body);
-      const fromParent = $<HTMLSelectElement>('launch-from').querySelector('option[value="parent"]')!;
-      fromParent.textContent = parent ? `From ${parent.name}'s side` : 'From the side';
       if (panel.open) this.fillWhat();
+    }
+    // A body alone in space has no orbit to be ahead of or outside: name the directions plainly
+    // (and again if it gains or changes a parent, say a Sun placed next to it).
+    const parent = this.app.sim.parentOf(body);
+    const key = parent ? parent.name : '';
+    if (key !== this.parentKey) {
+      this.parentKey = key;
+      const labels: Record<string, string> = parent
+        ? { ahead: 'Head-on (against its orbit)', behind: 'From behind (catching it up)', parent: `From ${parent.name}'s side`, outside: 'From outside its orbit' }
+        : { ahead: 'From the +x side', behind: 'From the −x side', parent: 'From the +z side', outside: 'From the −z side' };
+      for (const [value, text] of Object.entries(labels)) $<HTMLSelectElement>('launch-from').querySelector(`option[value="${value}"]`)!.textContent = text;
     }
   }
 
@@ -269,7 +279,10 @@ export class LaunchUI {
       if (e.type === 'merge' || e.type === 'shatter') {
         const hitTarget = e.message.includes(p.target);
         const energy = hitTarget && p.plan.hit ? ` It struck at about ${p.plan.impactSpeedKms.toFixed(1)} km/s with ${formatEnergy(p.plan.megatons)}, ${describeImpact(p.plan.megatons, p.targetBody)}.` : '';
-        const what = /[.!?]$/.test(e.message) ? e.message : `${e.message}.`;
+        // The planned figure is worked out at the moment of contact; the step that caught the hit
+        // measures a little differently, so say one number, not two.
+        const message = energy ? e.message.replace(/: [^:]*megatons of TNT$/, '') : e.message;
+        const what = /[.!?]$/.test(message) ? message : `${message}.`;
         toast(`${what}${energy}`, 'collapse', hitTarget ? `💥 Impact on ${p.target}` : '💥 Impact');
         this.report(`Last launch: ${what}${energy}`);
         this.pending = undefined;

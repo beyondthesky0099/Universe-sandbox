@@ -427,6 +427,7 @@ export const LAUNCHABLES: Launchable[] = [
   { id: 'km', label: 'Asteroid, 1 km', group: 'Impactors', kind: 'rocky', mass: rock(1000, 3000), speedKms: 20 },
   { id: 'chicxulub', label: 'Asteroid, 10 km (Chicxulub, dinosaur killer)', group: 'Impactors', kind: 'rocky', mass: rock(10000, 3000), speedKms: 20 },
   { id: 'comet', label: 'Comet, 60 km nucleus (Hale–Bopp-size)', group: 'Impactors', kind: 'rocky', mass: rock(60000, 600), tag: 'comet', speedKms: 50 },
+  { id: 'moon', label: 'Moon-size body', group: 'Planets and stars', kind: 'rocky', mass: 0.0123 * EARTH_MASS, speedKms: 5 },
   { id: 'theia', label: 'Mars-size planet (Theia, the Moon-forming impact)', group: 'Planets and stars', kind: 'rocky', mass: 0.107 * EARTH_MASS, speedKms: 10 },
   { id: 'earth', label: 'Earth-size planet', group: 'Planets and stars', kind: 'rocky', mass: EARTH_MASS, speedKms: 20 },
   { id: 'jupiter', label: 'Jupiter-size gas giant', group: 'Planets and stars', kind: 'gas', mass: JUPITER_MASS, speedKms: 20 },

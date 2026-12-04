@@ -7,7 +7,7 @@ import { predictPath } from '../sim/predict';
 import { G } from '../sim/units';
 import { toast } from '../ui/dom';
 import { KMS } from '../game/challenges';
-import { SpawnDrag } from './shared';
+import { SpawnDrag, spawnName } from './shared';
 import type { App } from '../app';
 
 /** The spawn tool: dragging out new bodies with a velocity. */
@@ -124,10 +124,11 @@ export class SpawnUI {
     let body: Body | undefined;
     const add = () => {
       body = this.app.sim.addBody({
-        name: `${t.label} ${this.app.spawnCounter}`,
+        name: spawnName(t, this.app.spawnCounter, (n) => this.app.sim.bodies.some((b) => b.name === n)),
         kind,
         mass: this.spawnMass(),
-        color: kind === 'rocky' || kind === 'gas' ? pick(rng, kind === 'gas' ? GAS_PALETTE : t.palette ?? ROCKY_PALETTE) : undefined,
+        color: t.real && (kind === 'rocky' || kind === 'gas') ? t.real.color : kind === 'rocky' || kind === 'gas' ? pick(rng, kind === 'gas' ? GAS_PALETTE : t.palette ?? ROCKY_PALETTE) : undefined,
+        ...(t.real?.age ? { age: t.real.age } : {}),
         x: p.x,
         y: p.y,
         z: p.z,
@@ -141,7 +142,7 @@ export class SpawnUI {
       add();
       this.app.host.commit();
     } else {
-      this.app.mutate(`spawning a ${t.label.toLowerCase()}`, add);
+      this.app.mutate(t.real ? `placing ${t.real.name === 'Sun' || t.real.name === 'Moon' ? 'the ' : ''}${t.real.name}` : `spawning a ${t.label.toLowerCase()}`, add);
     }
     this.app.selectBody(body);
   }

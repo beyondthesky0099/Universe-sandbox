@@ -969,6 +969,12 @@ export class InputUI {
     });
     const palette = $('spawn-palette');
     for (const t of SPAWN_TYPES) {
+      if (t.heading) {
+        const h = document.createElement('div');
+        h.className = 'palette-heading';
+        h.textContent = t.heading;
+        palette.appendChild(h);
+      }
       const b = document.createElement('button');
       b.innerHTML = `<span class="swatch" style="background:${t.swatch};color:${t.swatch}"></span>${t.label}`;
       b.dataset.type = t.id;

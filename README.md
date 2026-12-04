@@ -164,6 +164,17 @@ important ones stay and the rest fade out until you zoom in and there's room for
     simulation flies it: impact, merger, shattering, tidal break-up or a slingshot. Then the
     panel reports what happened. Asteroids and comets meet planets at their real size, so a
     near miss can pass inside a planet's enlarged drawing (tick *Real sizes* to see it).
+- **🌌 Build it in empty space:** the *Empty space (nothing)* scene has no bodies at all, and
+  *Impact lab* has Earth alone, with no Sun to pull things off course.
+  - Add (B) has a **Real bodies** group: the Sun, the eight planets, the Moon and Pluto, at their
+    real masses and colours. Mercury, Earth, the Moon, Mars and Jupiter wear their real NASA
+    maps and Saturn its real rings. The first is placed under its own name ("Earth"), later ones
+    are numbered ("Earth 2") and dressed the same.
+  - Click to place one; drag to give it a speed. With *Auto-orbit* on, the Moon placed next to
+    Earth starts on a circular orbit around it.
+  - Then select any of them and launch at it (above). For a body alone in space the directions
+    are the scene's axes (from the +x side, the −z side, above…). There is now a Moon-size body
+    to throw too.
 - **Challenges** (🏆): Bullseye, Save the Earth, Twin Earths, Lord of the Rings, Slingshot,
   Trojan Parking and Black Hole Snack. Each one gives you a limited number of velocity pushes
   (Nudge tool: press on a body and drag, and a dashed line previews the new path). You earn

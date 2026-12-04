@@ -15,6 +15,7 @@ import { type SceneSetup } from '../sim/presets';
 import { type ExoHost } from '../sim/exoplanets';
 import { EARTH_MASS, fmt, formatTime, JUPITER_MASS, getDisplayUnits } from '../sim/units';
 import { isRealMoon } from '../sim/solarSystemData';
+import { freeRealName, REAL_SPAWN_BODIES } from '../sim/realBodies';
 
 /** Places to watch the sky from: name, latitude, longitude. */
 export const SKY_PLACES: [string, number, number][] = [
@@ -55,6 +56,10 @@ export interface SpawnType {
   palette?: number[];
   /** Spawns a cloud of particles instead of a body. */
   particles?: number;
+  /** A real body: placed with its own name (the first one exactly, then "Earth 2"…), colour and age. */
+  real?: { name: string; color: number; age?: number };
+  /** The palette heading this type starts. */
+  heading?: string;
 }
 
 export const SPAWN_TYPES: SpawnType[] = [
@@ -70,7 +75,22 @@ export const SPAWN_TYPES: SpawnType[] = [
   { id: 'blackhole', label: 'Black hole', kind: 'blackhole', mass: 10, swatch: '#b07cff' },
   { id: 'cloud', label: 'Dust cloud', mass: 0, swatch: '#c8a27a', particles: 500 },
   { id: 'probe', label: 'Probe', kind: 'rocky', mass: 1e-15, swatch: '#7fdcff' },
+  // Real Solar System bodies, under their own names, colours and masses.
+  ...REAL_SPAWN_BODIES.map((r, i): SpawnType => ({
+    id: `real-${r.name.toLowerCase()}`,
+    label: r.name,
+    kind: r.kind,
+    mass: r.earthMasses * EARTH_MASS,
+    swatch: `#${r.color.toString(16).padStart(6, '0')}`,
+    real: { name: r.name, color: r.color, age: r.age },
+    heading: i === 0 ? 'Real bodies' : undefined,
+  })),
 ];
+
+/** The name a newly placed body gets: real bodies keep theirs ("Earth", then "Earth 2"…), others are numbered. */
+export function spawnName(t: SpawnType, counter: number, taken: (name: string) => boolean): string {
+  return t.real ? freeRealName(t.real.name, taken) : `${t.label} ${counter}`;
+}
 
 export interface SpawnDrag {
   start: THREE.Vector3;

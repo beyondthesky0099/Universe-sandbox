@@ -19,7 +19,7 @@ import { agnFor, DISC_TILT } from '../sim/agn';
 import { coronaMesh, StarSurface, starLook } from './starSurface';
 import { hookPlanet, hookRings, oceanRoughness, shadowUniforms, type ShadowUniforms } from './planetLighting';
 import { starTemperature } from '../sim/color';
-import { getSolarData, poleScene, REAL_COLORS } from '../sim/solarSystemData';
+import { getSolarData, poleScene, REAL_COLORS, realBaseName } from '../sim/solarSystemData';
 
 const SPHERE = new THREE.SphereGeometry(1, 64, 32);
 const SPHERE_LOW = new THREE.SphereGeometry(1, 24, 12);
@@ -157,6 +157,8 @@ export class BodyVisual {
   private trailFrames = 0;
   private textures: THREE.Texture[] = [];
   private readonly name: string;
+  /** The real body this one stands for ("Earth 2" is still Earth), for maps, air and rings. */
+  private readonly lookName: string;
   private readonly trailLength: number;
 
   constructor(body: Body, trailLength = 500) {
@@ -164,6 +166,7 @@ export class BodyVisual {
     this.kind = body.kind;
     this.color = body.color;
     this.name = body.name;
+    this.lookName = realBaseName(body.name);
     this.trailLength = trailLength;
     this.group.add(this.spin);
     const real = getSolarData()?.byName.get(body.name);
@@ -425,7 +428,7 @@ export class BodyVisual {
   applyDetail(body: Body, textureWidth: number): void {
     if (!this.isPlanet) return;
     const key = this.wantedDetailKey(body);
-    const look = { kind: body.kind, color: body.color, seed: seedFromName(this.name), climate: this.climate, earthMasses: body.mass / EARTH_MASS, rings: this.name === 'Saturn', name: this.name };
+    const look = { kind: body.kind, color: body.color, seed: seedFromName(this.name), climate: this.climate, earthMasses: body.mass / EARTH_MASS, rings: this.lookName === 'Saturn', name: this.lookName };
     const tex = makePlanetTextures(look, textureWidth);
     this.disposeDetail();
     const mat = this.mesh.material as THREE.MeshStandardMaterial;
@@ -449,7 +452,7 @@ export class BodyVisual {
       this.mesh.add(this.clouds);
     }
     // Real scattering for worlds with air (atmosphere.ts); the named ones get their own.
-    const air = atmosphereFor(this.name, tex.atmosphere, body.kind);
+    const air = atmosphereFor(this.lookName, tex.atmosphere, body.kind);
     if (air) {
       this.atmosphere = new THREE.Mesh(SPHERE, scatteringMaterial(air));
       this.atmosphere.scale.setScalar(shellScale(air));
@@ -467,7 +470,7 @@ export class BodyVisual {
     }
     // Saturn: its real rings, at their real radii, with the named gaps.
     const solar = getSolarData();
-    if (this.name === 'Saturn' && solar?.rings?.length) {
+    if (this.lookName === 'Saturn' && solar?.rings?.length) {
       tex.rings?.dispose();
       const req = 60268;
       const inner = Math.min(...solar.rings.map((g) => g.inner)), outer = Math.max(...solar.rings.map((g) => g.outer));
@@ -489,7 +492,7 @@ export class BodyVisual {
       hookRings(ringMat, this.shadowU);
     }
     this.applyRealMaps(mat);
-    const night = REAL_MAPS[this.name]?.night && this.climate !== 'molten';
+    const night = REAL_MAPS[this.lookName]?.night && this.climate !== 'molten';
     if (this.shadowU || night) {
       this.shadowU ??= shadowUniforms();
       hookPlanet(mat, this.shadowU, { rings: !!this.rings, nightLights: !!night });
@@ -502,11 +505,11 @@ export class BodyVisual {
    * molten (then the procedural lava look shows what happened to it).
    */
   private applyRealMaps(mat: THREE.MeshStandardMaterial): void {
-    const real = REAL_MAPS[this.name];
+    const real = REAL_MAPS[this.lookName];
     if (!real || this.climate === 'molten') return;
     mat.map = realTexture(real.map);
     // Greyscale mosaics take a light tint of the body's real colour; colour maps stay as they are.
-    mat.color.copy(real.grey ? lightTint(REAL_COLORS[this.name]) : new THREE.Color(0xffffff));
+    mat.color.copy(real.grey ? lightTint(REAL_COLORS[this.lookName]) : new THREE.Color(0xffffff));
     mat.emissiveMap = null;
     mat.emissive.set(0x000000);
     if (real.night) {

@@ -79,7 +79,8 @@ describe('Simulation', () => {
     for (const preset of PRESETS) {
       const sim = new Simulation();
       const setup = preset.load(sim);
-      expect(sim.bodies.length).toBeGreaterThan(0);
+      // Every preset has something in it, except the deliberately empty one.
+      if (preset.id !== 'void') expect(sim.bodies.length).toBeGreaterThan(0);
       expect(setup.cameraDistance).toBeGreaterThan(0);
       sim.advance(0.01, 200, 1e9);
       for (const b of sim.bodies) expect(Number.isFinite(b.x + b.vx)).toBe(true);

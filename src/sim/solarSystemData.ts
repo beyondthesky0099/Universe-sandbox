@@ -447,3 +447,11 @@ export const REAL_COLORS: Record<string, number> = {
   '2010 TK7': 0x8a8078,
   '2020 XL5': 0x5d5852,
 };
+
+/**
+ * The real body a name stands for: "Earth 2" and "Moon (copy)" are still Earth and the Moon, so
+ * a placed or launched copy wears the real maps, air and rings.
+ */
+export function realBaseName(name: string): string {
+  return name.replace(/ \(copy\)( \d+)?$/, '').replace(/ \d+$/, '');
+}

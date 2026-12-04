@@ -209,6 +209,35 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### BT. Launch something at any body
+- [x] `src/sim/launch.ts` (pure): `planLaunch(sim, target, projectile, {speedKms, from, aim,
+  leadYears, movingId})`.
+  - Frame (`targetFrame`): forward along the target's motion about its parent (`parentOf`), toward
+    the parent, and the orbit normal on the +y side; scene axes for a body that orbits nothing.
+  - The start is `distance = speed × lead + contact` out along the approach direction, moving at
+    the target's velocity minus `speed`. Lead time counts to the surface (drawn sizes are big).
+  - Shooting: a ghost `Simulation` with the target and its 16 strongest pulls (collisions off),
+    500 slices. Closest approach is the two-body periapsis about the target when it falls inside a
+    slice (straight-line sampling missed by 5–15%). Newton on the two sideways offsets
+    (finite-difference Jacobian, then Broyden), at most 10 flights; about 5–40 ms.
+  - The miss is measured at closest approach: its sideways direction and its full length (the
+    target's pull bends it, so the plane square to the approach is the wrong one).
+  - Contact uses `contactDistance`: asteroids and comets meet planets at real sizes. Tides use the
+    new `Simulation.tearsApart` (the `resolveTides` rule), so a copy of Jupiter thrown at Earth is
+    forecast as Earth torn apart (7.95 days planned, 7.93 flown).
+  - `LAUNCHABLES`: real-size impactors (rock at 3–3.3 g/cm³, comet at 0.6) and kinds of body.
+  - `describeImpact`: nearest yardstick (Hiroshima … Chicxulub ≈ 10⁸ Mt) and the share of the
+    target's binding energy (3GM²/5R at its real radius). `formatEnergy`, `bigNumber`.
+- [x] `src/app/launch.ts` (LaunchUI): the `<details id="launch-panel">` in the body panel. Replans on
+  change and once a second while time runs; draws the course relative to the target, where the
+  target is now (the spawn preview line). Launch: `mutate`, follow the target, time scale so it
+  arrives in ~12 s, then reports the merge/shatter/disrupt event. Hidden in kpc–Myr scenes and in
+  challenges.
+- Tests: `tests/launch.test.ts` (every approach hits Earth when planned, a real-size near miss
+  over a month at 5 radii, the Sun, a moon, the real Mars, the Jupiter tidal disruption, the words).
+- Ideas: pick the impact site (latitude/longitude) on the target; a crater and global-effects
+  summary for Earth; launch a swarm (a rubble pile or a comet's fragments, like Shoemaker–Levy 9).
+
 ### BR. Gaia DR4's black holes
 Gaia DR4 came out on 2026-12-02; the archive's TAP service has the `gaiadr4` schema. (The tables
 named `gum_*` and `gaia_source_simulation` are simulations: don't use them.)

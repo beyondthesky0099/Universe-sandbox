@@ -74,6 +74,7 @@ import { TravelUI } from './app/travel';
 import { SearchUI } from './app/search';
 import { RealDataUI } from './app/realData';
 import { SpawnUI } from './app/spawn';
+import { LaunchUI } from './app/launch';
 import { InputUI } from './app/input';
 import { LayoutUI } from './app/layout';
 import { TutorialUI } from './app/tutorial';
@@ -108,6 +109,7 @@ export class App {
   readonly searchUI = new SearchUI(this);
   readonly realDataUI = new RealDataUI(this);
   readonly spawnUI = new SpawnUI(this);
+  readonly launchUI = new LaunchUI(this);
   readonly inputUI = new InputUI(this);
   readonly layoutUI = new LayoutUI(this);
   readonly tutorialUI = new TutorialUI(this);
@@ -354,6 +356,7 @@ export class App {
       log: (text, kind) => this.scriptingUI.consoleLog(text, kind),
     });
     this.inputUI.bindUi();
+    this.launchUI.bind();
     this.layoutUI.bind();
     this.inputUI.bindInput();
     window.addEventListener('resize', () => this.resize());
@@ -511,6 +514,7 @@ export class App {
       const events = this.host.advance(active ? this.timeScale * this.fastForward * dt : 0, 12);
       this.handleEvents(events);
       if (this.spawnDrag) this.spawnUI.updateSpawnPreview(performance.now());
+      else this.launchUI.update(performance.now());
       if (this.nudgeDrag) this.nudgeUI.updateNudgePreview(performance.now());
       if (this.lesson) this.lesson.events.push(...events);
       if (this.graphOpen) this.graphUI.sampleGraph(dt);
@@ -585,6 +589,7 @@ export class App {
 
   handleEvents(events: SimEvent[]): void {
     const now = performance.now();
+    this.launchUI.onEvents(events);
     for (const e of events) {
       this.audio.play(e.type, e.size);
       if (e.type === 'merge') {

@@ -1100,6 +1100,17 @@ export class Simulation {
     return h2 / (mu * (1 + e)) < contactDistance(primary, victim);
   }
 
+  /**
+   * Whether `primary`'s tide tears `victim` apart where they are now: the rule `resolveTides`
+   * applies (whether or not tides are switched on here; used to forecast it, as in launch.ts).
+   */
+  tearsApart(primary: Body, victim: Body): boolean {
+    if (!this.canDisrupt(primary, victim)) return false;
+    const d = Math.hypot(victim.x - primary.x, victim.y - primary.y, victim.z - primary.z);
+    if (d < primary.radius + victim.radius) return false;
+    return d < this.rocheLimit(primary, victim) && !this.plungesIn(primary, victim);
+  }
+
   /** Which primaries can tidally disrupt which victims (keeps rocky-on-rocky accretion intact). */
   private canDisrupt(primary: Body, victim: Body): boolean {
     // Spacecraft are far too small and rigid to be torn apart by tides.

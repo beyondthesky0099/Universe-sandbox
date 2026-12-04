@@ -149,3 +149,21 @@ export function missingBinaries(bin, col, rows) {
   const names = Object.keys(col);
   return bin.rows.filter((r) => !have.has(r[bin.col.source_id])).map((r) => names.map((h) => (bin.col[h] === undefined ? '' : r[bin.col[h]])));
 }
+
+/** Columns of gaia_source for a list of source_ids (300 at a time), cached as `name`. */
+export async function gaiaColumnsFor(ids, select, name) {
+  mkdirSync(cacheDir, { recursive: true });
+  const file = new URL(name, cacheDir);
+  if (existsSync(file)) return parseCsv(readFileSync(file, 'utf8'));
+  let header;
+  const body = [];
+  for (let i = 0; i < ids.length; i += 300) {
+    const text = await runSync(`SELECT source_id, ${select} FROM gaiadr4.gaia_source WHERE source_id IN (${ids.slice(i, i + 300).join(',')})`);
+    const lines = text.trim().split('\n');
+    header ??= lines[0];
+    body.push(...lines.slice(1));
+  }
+  const text = [header, ...body].join('\n') + '\n';
+  writeFileSync(file, text);
+  return parseCsv(text);
+}

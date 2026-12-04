@@ -20,7 +20,7 @@
  *   node scripts/build-stars.mjs [path-to-hygdata_v41.csv]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, missingBinaries, parseCsv } from './gaia-tap.mjs';
+import { dr4Parallax, gaiaBinaryAstrometry, gaiaColumnsFor, gaiaQuery, missingBinaries, parseCsv } from './gaia-tap.mjs';
 
 const URL_HYG = 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv';
 const NEAR_PC = 20;
@@ -151,9 +151,14 @@ const gaiaAll = toObjects({ col: main.col, rows: [...main.rows, ...added] });
 console.log(`Gaia DR4: ${added.length} nearby binaries added from the non-single-star tables`);
 const biases = gaiaAll.map((g) => g.tentative_parallax_bias).filter((x) => x !== undefined).sort((x, y) => x - y);
 const MEDIAN_BIAS = biases[biases.length >> 1];
+// The quality of each fit: a single-star solution with a RUWE above 10 is a poor fit (an unresolved
+// binary, say), and the catalogue's distance is kept instead. Close binaries are where DR4 and DR3
+// disagree: Gliese 67, 125, 297.1 and 762.1 have RUWE 13–24.
+const quality = await gaiaColumnsFor(gaiaAll.map((g) => g.source_id), 'astrometry_origin, ruwe', 'dr4-near-quality.csv');
+const poorFit = new Set(quality.rows.filter((r) => r[quality.col.astrometry_origin] === 'all_source_astrometry' && Number(r[quality.col.ruwe]) > 10).map((r) => r[quality.col.source_id]));
 // DR4 gives each star its own parallax bias (about −0.05 mas); stars it flags as unreliable are skipped.
 const gaia = gaiaAll
-  .filter((g) => g.unreliable_astrometry !== 'true')
+  .filter((g) => g.unreliable_astrometry !== 'true' && !poorFit.has(g.source_id))
   .map((g) => ({ ...g, parallax: dr4Parallax(g.parallax, g.tentative_parallax_bias, MEDIAN_BIAS) }));
 const DEG = Math.PI / 180;
 const KMS_TO_PC_PER_YR = 1 / 977792.2;
@@ -203,7 +208,7 @@ for (const s of near) {
   delete s._rv;
   delete s._dist;
 }
-console.log(`Gaia DR4: ${gaia.length} sources within ${NEAR_PC * 1.25} pc; matched ${matched} of ${near.length} nearby stars (${withGaiaRv} with Gaia radial velocities)`);
+console.log(`Gaia DR4: ${gaia.length} sources within ${NEAR_PC * 1.25} pc (${poorFit.size} poor single-star fits, RUWE > 10, left out); matched ${matched} of ${near.length} nearby stars (${withGaiaRv} with Gaia radial velocities)`);
 
 near.sort((a, b) => Math.hypot(...a.xyz) - Math.hypot(...b.xyz));
 bright.sort((a, b) => a[3] - b[3]);

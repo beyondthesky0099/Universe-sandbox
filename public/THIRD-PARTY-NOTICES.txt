@@ -381,6 +381,10 @@ SOFTWARE.
   Junkes et al. 1993 (Centaurus A).
 - Black holes and pulsars: positions from SIMBAD; masses and distances from the discovery papers,
   verified against their arXiv abstracts by `node scripts/build-compact-objects.mjs`.
+- Gaia DR4 black holes: ESA **Gaia DR4**, table `gaiadr4.bh_two_body_orbit` (the named, unrefuted
+  ones), from the Gaia archive TAP service (rebuild with `node scripts/build-gaia-black-holes.mjs`).
+  © ESA/Gaia/DPAC, CC BY-SA 3.0 IGO. The star types come from the table's notes and its
+  dereddened colours and magnitudes.
 - Pulsars: the ATNF Pulsar Catalogue v2.6.1 (Manchester, Hobbs, Teoh & Hobbs 2005, AJ 129, 1993;
   https://www.atnf.csiro.au/research/pulsar/psrcat/), rebuilt with
   `node scripts/build-pulsars.mjs`. The PSR B1257+12 planets' orbits come from its timing

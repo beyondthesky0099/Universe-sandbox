@@ -16,6 +16,7 @@ import { eclipticToGalactic } from '../sim/nebulae';
 import type { VoyagerEncounter } from '../sim/voyager';
 import { BHANU_PRAKASH_STAR } from '../procgen/galaxy';
 import type { FamousMapObject, FamousSkyObject } from '../sim/famous';
+import type { CompactObject } from '../sim/compactObjects';
 import { lightYears, normalize, type SearchAction, type SearchEntry } from './search';
 
 const NEBULA_KIND: Record<Nebula['kind'], string> = { hii: 'HII region', pn: 'Planetary nebula', snr: 'Supernova remnant', dark: 'Dark nebula', refl: 'Reflection nebula' };
@@ -277,15 +278,20 @@ export function structureEntries(): SearchEntry[] {
   }));
 }
 
-export function compactEntries(list: { name: string; kind: 'blackhole' | 'pulsar'; raDeg: number; decDeg: number; distanceKpc: number; mass?: number }[]): SearchEntry[] {
+export function compactEntries(list: CompactObject[]): SearchEntry[] {
   // (The famous pulsars are in the pulsar catalogue's entries.)
   return list.filter((o) => o.kind === 'blackhole').map((o) => {
     const [l, b] = equatorialToGalactic(o.raDeg, o.decDeg);
+    const c = o.companion;
+    const gaia = /^Gaia BH(\d+)$/.exec(o.name);
     return {
       name: o.name,
-      kind: o.kind === 'blackhole' ? 'Black hole' : 'Pulsar',
-      detail: `${o.mass ? `${o.mass} M☉ · ` : ''}${lightYears(o.distanceKpc)} away`,
-      rank: 40,
+      // Gaia's own spelling ("Gaia-BH21") and the star's Gaia source id.
+      aliases: [...(gaia ? [`Gaia-BH${gaia[1]}`] : []), ...(o.sourceId ? [`Gaia DR4 ${o.sourceId}`] : [])],
+      kind: 'Black hole',
+      detail: `${o.mass ? `${o.mass} M☉ · ` : ''}${c?.label ? `with a ${c.label} · ` : ''}${lightYears(o.distanceKpc)} away`,
+      // The famous ones first; among Gaia's, the record holders (named in their description).
+      rank: o.catalog !== 'Gaia DR4' ? 40 : /nearest black hole known|heaviest/.test(o.about ?? '') ? 42 : 30,
       action: { type: 'map', l, b, dKpc: o.distanceKpc, blackHole: o.name },
     };
   });

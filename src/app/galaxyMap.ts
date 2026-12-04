@@ -24,7 +24,7 @@ import { gaiaPoints, loadGaiaBright } from '../sim/gaiaBright';
 import { isMillisecond, loadPulsars, pulsarName } from '../sim/pulsars';
 import { loadGalacticObjects, objectFacts, objectKindLabel, type GalacticObject } from '../sim/galacticObjects';
 import type { SearchEntry } from '../ui/search';
-import { loadCompactObjects, type CompactObject } from '../sim/compactObjects';
+import { blackHoleFacts, loadCompactObjects, type CompactObject } from '../sim/compactObjects';
 import { characteristicAge, dipoleField, formatYears, sci } from '../sim/neutronStar';
 import { fmt } from '../sim/units';
 import { $, escapeHtml, setFacts, toast } from '../ui/dom';
@@ -113,9 +113,9 @@ export class GalaxyMapUI {
   constructor(private readonly app: App) {}
 
   /**
-   * Real black holes (positions from SIMBAD, masses, distances and companions from the discovery
-   * papers): selectable, and zooming in (or Enter) opens one in the Sandbox. The famous pulsars
-   * are in the pulsar layer.
+   * Real black holes (the famous ones from the discovery papers, plus Gaia DR4's dormant ones):
+   * selectable, and zooming in (or Enter) opens one in the Sandbox. The famous pulsars are in the
+   * pulsar layer.
    */
   async showCompactObjectsOnMap(seed: number): Promise<void> {
     const objects = await loadCompactObjects().catch(() => undefined);
@@ -620,15 +620,8 @@ export class GalaxyMapUI {
     }
     if (typeof target === 'object' && 'bh' in target) {
       const o = this.app.blackHoleList[target.bh];
-      const c = o.companion;
       $('star-name').textContent = o.name;
-      setFacts($('star-facts'), [
-        ['Type', c?.dormant ? 'Dormant black hole (not feeding)' : 'Black hole in an X-ray binary'],
-        ['Mass', o.mass ? `${fmt(o.mass)} M☉` : 'unknown'],
-        ...(c ? ([['Companion', `${c.kind === 'giant' ? 'giant star' : 'star'}, ${fmt(c.mass)} M☉`], ['Orbit', c.periodDays < 2 ? `${fmt(c.periodDays * 24)} hours` : c.periodDays < 1000 ? `${fmt(c.periodDays)} days` : `${fmt(c.periodDays / 365.25)} years`]] as [string, string][]) : []),
-        ['Distance', `${fmt(o.distanceKpc * 3261.6)} light-years`],
-        ['Source', o.arxiv ? `arXiv:${o.arxiv}` : 'discovery paper'],
-      ]);
+      setFacts($('star-facts'), blackHoleFacts(o));
       $('btn-star-bookmark').classList.add('hidden');
       panel.classList.remove('hidden');
       return;

@@ -8,7 +8,7 @@ import { mulberry32 } from '../procgen/rng';
 import type { StarCluster } from './clusters';
 import { rememberPulsar, spinDownPower } from './neutronStar';
 import { HULSE_TAYLOR } from './binaryPulsar';
-import type { CompactObject } from './compactObjects';
+import { companionTrueAnomaly, type CompactObject } from './compactObjects';
 import { ARMS, cepheidMass, describeObject, whiteDwarfMasses, whiteDwarfPeriodDays, xrayFeed, xrayMasses, xrayPeriodDays, type CataclysmicVariable, type Cepheid, type GalacticObject, type Maser, type Nova, type WolfRayet, type XrayBinary } from './galacticObjects';
 import { describePulsar, pulsarName, type PulsarRecord } from './pulsars';
 import { GAS_DISC_LIFETIME, planetesimals } from './planetFormation';
@@ -657,10 +657,11 @@ export const hulseTaylor: Preset = {
 
 /**
  * A real black hole and its companion star (Galaxy Map → visit), on the orbit from the discovery
- * paper (compact-objects.json): period, eccentricity, companion mass. Dormant black holes (the
- * Gaia ones) have no accretion disc; X-ray binaries do. Tight binaries use real sizes.
+ * paper or Gaia DR4: period, eccentricity, companion mass. With Gaia's periastron time the star
+ * starts where it really is on `date`. Dormant black holes (the Gaia ones) have no accretion
+ * disc; X-ray binaries do. Tight binaries use real sizes.
  */
-export function loadBlackHoleSystem(sim: Simulation, o: CompactObject): SceneSetup {
+export function loadBlackHoleSystem(sim: Simulation, o: CompactObject, date = new Date()): SceneSetup {
   const hole = sim.addBody({ name: o.name, kind: 'blackhole', mass: o.mass ?? 10, tag: o.companion?.dormant ? 'dormant' : undefined });
   const c = o.companion;
   if (!c) {
@@ -669,9 +670,16 @@ export function loadBlackHoleSystem(sim: Simulation, o: CompactObject): SceneSet
   }
   const years = c.periodDays / 365.25;
   const a = Math.cbrt(years * years * (hole.mass + c.mass));
-  // Halfway through its life (a 40 M☉ supergiant lives a few million years, a Sun-like star ten billion).
-  const age = Math.min(4e9, 0.5 * mainSequenceLifetime(c.mass));
-  addOrbiting(sim, hole, { name: c.kind === 'giant' ? 'Companion giant star' : 'Companion star', kind: c.kind, mass: c.mass, age }, { a, e: c.ecc, nu: Math.PI * 0.6 });
+  // A white dwarf or hot subdwarf is an old star's core; a main-sequence star or giant is taken
+  // halfway through its life (a 40 M☉ supergiant lives a few million years, a Sun-like star ten billion).
+  const kind = c.kind === 'subdwarf' ? 'star' : c.kind;
+  const age = c.kind === 'whitedwarf' || c.kind === 'subdwarf' ? 5e9 : Math.min(4e9, 0.5 * mainSequenceLifetime(c.mass));
+  const name = c.kind === 'giant' ? 'Companion giant star' : c.kind === 'whitedwarf' ? 'Companion white dwarf' : c.kind === 'subdwarf' ? 'Companion hot subdwarf' : 'Companion star';
+  // Where Gaia's orbit puts the star today (or a fixed point on the orbit without a periastron time).
+  const nu = companionTrueAnomaly(c, date) ?? Math.PI * 0.6;
+  // A hot subdwarf is a helium core of about 0.5 M☉ at ~30,000 K: blue-white, not a red dwarf.
+  const color = c.kind === 'subdwarf' ? 0xb4c8ff : undefined;
+  addOrbiting(sim, hole, { name, kind, mass: c.mass, age, color }, { a, e: c.ecc, nu });
   if (a < 0.5) setTrueScale(sim, true);
   sim.recenter();
   return { cameraDistance: a * 3.2, timeScale: years / 6, elevation: 0.7, tip: o.about };

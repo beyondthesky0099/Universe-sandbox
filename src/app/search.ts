@@ -17,6 +17,7 @@ import { $, escapeHtml, toast } from '../ui/dom';
 import { CHALLENGES } from '../game/challenges';
 import { LESSONS } from '../game/lessons';
 import { SearchIndex, type SearchEntry } from '../ui/search';
+import { loadCompactObjects } from '../sim/compactObjects';
 import { activityEntries, clusterEntries, moonEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
 import { kindLabel } from './shared';
 import type { App } from '../app';
@@ -39,10 +40,7 @@ export class SearchUI {
         safe(loadNamedGalaxies(), []),
         safe(loadUniverseObjects(), []),
         safe(loadUniverseRaw(), { clusters: [], agn: [], hosts: [], blackHoles: [], records: [] }),
-        safe(
-          fetch(`${import.meta.env.BASE_URL}data/compact-objects.json`).then((r) => r.json() as Promise<{ objects: Parameters<typeof compactEntries>[0] }>).then((d) => d.objects),
-          [],
-        ),
+        safe(loadCompactObjects(), []),
         safe(loadGwEvents(), []),
         safe(loadFlybys(), []),
         safe(loadVoyagerEncounters(), []),

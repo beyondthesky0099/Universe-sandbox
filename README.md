@@ -338,13 +338,24 @@ important ones stay and the rest fade out until you zoom in and there's room for
   - 12 real star clusters and 10 real nebulae (Pleiades, Omega Centauri, Orion Nebula, Crab,
     Carina, …) at their real galactic coordinates and distances
 
-  - **Real black holes and pulsars**, labelled at their true positions: Gaia BH1, the nearest
-    known black hole at 1,570 light-years, plus Gaia BH2 and BH3, Cygnus X-1, V404 Cygni,
-    A0620-00, the Vela Pulsar and PSR J0437-4715. Positions come from SIMBAD; masses and
-    distances come from each discovery paper.
+  - **Real black holes and pulsars**, labelled at their true positions: Gaia BH1, BH2 and BH3,
+    Cygnus X-1, V404 Cygni, A0620-00, the Vela Pulsar and PSR J0437-4715. Positions come from
+    SIMBAD; masses and distances come from each discovery paper.
+  - **All 26 of Gaia DR4's black holes** (Gaia BH1 to BH26, December 2026). Gaia found each one
+    from the wobble of a star orbiting something heavy and invisible. Among them:
+    - Gaia BH21, the nearest black hole known, 650 light-years away; its visible partner is a
+      white dwarf.
+    - Gaia BH15, 37 M☉, heavier than BH3, around a pulsating red giant.
+    - Gaia BH4, whose star goes round in 45 hours.
+    - Two whose partners are hot subdwarf stars (BH6, BH10).
+    Each opens in the Sandbox with the star where Gaia's orbit puts it today. Its card gives the
+    mass range, the star's type, the orbit and its tilt. Search finds them as "Gaia BH21" or
+    "Gaia-BH21", or by the star's Gaia DR4 source id.
   - **Zoom in to arrive.** Select a black hole or pulsar (click its name or dot), then zoom in or
     press Enter, and it opens in the Sandbox.
-    - Each black hole comes with its companion star on the orbit from its paper.
+    - Each black hole comes with its companion star on the orbit from its paper or from Gaia DR4.
+      BH1–3 keep their papers' masses (pinned down with radial velocities); Gaia DR4 adds where
+      the star is on its orbit, and the card shows Gaia's own mass beside the paper's.
     - The Gaia black holes are dormant: no disc, only their shadow and the bending of starlight.
     - The X-ray binaries feed from a disc.
   - **Search by kind.** The global search (🔍), the Galaxy Map's star search and the Universe
@@ -1069,6 +1080,10 @@ change; a test checks they are current.
   Junkes et al. 1993 (Centaurus A).
 - Black holes and pulsars: positions from SIMBAD; masses and distances from the discovery papers,
   verified against their arXiv abstracts by `node scripts/build-compact-objects.mjs`.
+- Gaia DR4 black holes: ESA **Gaia DR4**, table `gaiadr4.bh_two_body_orbit` (the named, unrefuted
+  ones), from the Gaia archive TAP service (rebuild with `node scripts/build-gaia-black-holes.mjs`).
+  © ESA/Gaia/DPAC, CC BY-SA 3.0 IGO. The star types come from the table's notes and its
+  dereddened colours and magnitudes.
 - Pulsars: the ATNF Pulsar Catalogue v2.6.1 (Manchester, Hobbs, Teoh & Hobbs 2005, AJ 129, 1993;
   https://www.atnf.csiro.au/research/pulsar/psrcat/), rebuilt with
   `node scripts/build-pulsars.mjs`. The PSR B1257+12 planets' orbits come from its timing

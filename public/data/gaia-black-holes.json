@@ -1,0 +1,686 @@
+{
+ "source": "Gaia Data Release 4, table gaiadr4.bh_two_body_orbit (ESA/Gaia/DPAC, CC BY-SA 3.0 IGO): the named black holes, refuted ones left out.",
+ "epoch": "Periastron times are Julian dates (converted from days after J2017.5).",
+ "objects": [
+  {
+   "name": "Gaia BH1",
+   "kind": "blackhole",
+   "raDeg": 262.1712047730709,
+   "decDeg": -0.5811027095237029,
+   "distanceKpc": 0.473,
+   "mass": 8.69,
+   "massRange": [
+    8.49,
+    8.89
+   ],
+   "sourceId": "4373465352415301632",
+   "gMag": 13.79,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.931,
+    "periodDays": 185.425,
+    "ecc": 0.4323,
+    "kind": "star",
+    "label": "Sun-like star",
+    "dormant": true,
+    "inclinationDeg": 124.7,
+    "tPeriJd": 2457946.47
+   },
+   "published": "El-Badry et al. 2023 MNRAS 518, 1057, and Chakrabarti et al. 2023 AJ 166, 6",
+   "about": "A dormant 8.7 M☉ black hole found by Gaia from the wobble of the Sun-like star that orbits it every 185 days. One of the nearest black holes known, 1,540 light-years away."
+  },
+  {
+   "name": "Gaia BH2",
+   "kind": "blackhole",
+   "raDeg": 207.5697080001382,
+   "decDeg": -59.23900699899452,
+   "distanceKpc": 1.18,
+   "mass": 8.89,
+   "massRange": [
+    8.74,
+    9.05
+   ],
+   "sourceId": "5870569352746779008",
+   "gMag": 12.3,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.965,
+    "periodDays": 1276.85,
+    "ecc": 0.5174,
+    "kind": "giant",
+    "label": "red giant",
+    "dormant": true,
+    "inclinationDeg": 34.63,
+    "tPeriJd": 2457437.72
+   },
+   "published": "El-Badry et al. 2023 MNRAS 521, 4323, and Tanikawa et al. 2023 ApJ 946, 79",
+   "about": "A dormant 8.9 M☉ black hole found by Gaia from the wobble of the red giant that orbits it every 3.5 years."
+  },
+  {
+   "name": "Gaia BH3",
+   "kind": "blackhole",
+   "raDeg": 294.82785022111824,
+   "decDeg": 14.930919113192706,
+   "distanceKpc": 0.583,
+   "mass": 31.1,
+   "massRange": [
+    30.5,
+    31.7
+   ],
+   "sourceId": "4318465066420528000",
+   "gMag": 11.25,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.807,
+    "periodDays": 4399.63,
+    "ecc": 0.7393,
+    "kind": "giant",
+    "label": "red giant",
+    "dormant": true,
+    "inclinationDeg": 110.3,
+    "tPeriJd": 2458177.73
+   },
+   "published": "Gaia Collaboration et al. 2023 A&A, 686, L2",
+   "about": "A dormant 31.1 M☉ black hole found by Gaia from the wobble of the red giant that orbits it every 12.0 years. The widest orbit in Gaia's list: 12.0 years per turn."
+  },
+  {
+   "name": "Gaia BH4",
+   "kind": "blackhole",
+   "raDeg": 199.5607508968159,
+   "decDeg": -49.64590390938393,
+   "distanceKpc": 0.754,
+   "mass": 8.29,
+   "massRange": [
+    8.01,
+    9
+   ],
+   "sourceId": "6081751760764752640",
+   "gMag": 13.43,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 1.12,
+    "periodDays": 1.87779,
+    "ecc": 0.03137,
+    "kind": "star",
+    "label": "F-type star",
+    "dormant": true,
+    "inclinationDeg": 97.86,
+    "tPeriJd": 2457936.63
+   },
+   "about": "A dormant 8.3 M☉ black hole found by Gaia from the wobble of the F-type star that orbits it every 45 hours. The tightest orbit in Gaia's list: the star goes round in 45 hours."
+  },
+  {
+   "name": "Gaia BH5",
+   "kind": "blackhole",
+   "raDeg": 83.2996636946283,
+   "decDeg": 57.20568270367867,
+   "distanceKpc": 1.42,
+   "mass": 12.8,
+   "massRange": [
+    8.04,
+    20.4
+   ],
+   "sourceId": "269409795101728128",
+   "gMag": 17.08,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.707,
+    "periodDays": 1174.46,
+    "ecc": 0.7859,
+    "kind": "star",
+    "label": "orange K-type star",
+    "dormant": true,
+    "inclinationDeg": 147.3,
+    "tPeriJd": 2458209.04
+   },
+   "about": "A dormant 12.8 M☉ black hole found by Gaia from the wobble of the orange K-type star that orbits it every 3.2 years."
+  },
+  {
+   "name": "Gaia BH6",
+   "kind": "blackhole",
+   "raDeg": 72.54240749090641,
+   "decDeg": 65.93427426371159,
+   "distanceKpc": 0.799,
+   "mass": 9.8,
+   "massRange": [
+    8.23,
+    11.5
+   ],
+   "sourceId": "482419939396318208",
+   "gMag": 14.81,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.45,
+    "periodDays": 2950.68,
+    "ecc": 0.4895,
+    "kind": "subdwarf",
+    "label": "hot subdwarf (sdB) star",
+    "dormant": true,
+    "inclinationDeg": 141.2,
+    "tPeriJd": 2457049.88
+   },
+   "about": "A dormant 9.8 M☉ black hole found by Gaia from the wobble of the hot subdwarf (sdB) star that orbits it every 8.1 years."
+  },
+  {
+   "name": "Gaia BH7",
+   "kind": "blackhole",
+   "raDeg": 90.62836849829043,
+   "decDeg": 71.2486896073493,
+   "distanceKpc": 2.12,
+   "mass": 14.3,
+   "massRange": [
+    12.7,
+    16.2
+   ],
+   "sourceId": "1107730481491145216",
+   "gMag": 15.36,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 1.11,
+    "periodDays": 1821.13,
+    "ecc": 0.1937,
+    "kind": "star",
+    "label": "F-type star",
+    "dormant": true,
+    "inclinationDeg": 107,
+    "tPeriJd": 2457139.69
+   },
+   "about": "A dormant 14.3 M☉ black hole found by Gaia from the wobble of the F-type star that orbits it every 5.0 years."
+  },
+  {
+   "name": "Gaia BH8",
+   "kind": "blackhole",
+   "raDeg": 312.38219745486185,
+   "decDeg": 28.38936857928295,
+   "distanceKpc": 1.53,
+   "mass": 11,
+   "massRange": [
+    10.4,
+    11.6
+   ],
+   "sourceId": "1857856724589659776",
+   "gMag": 14.25,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 1.31,
+    "periodDays": 1828.48,
+    "ecc": 0.4804,
+    "kind": "star",
+    "label": "F-type star",
+    "dormant": true,
+    "inclinationDeg": 118.5,
+    "tPeriJd": 2457916.1
+   },
+   "about": "A dormant 11.0 M☉ black hole found by Gaia from the wobble of the F-type star that orbits it every 5.0 years."
+  },
+  {
+   "name": "Gaia BH9",
+   "kind": "blackhole",
+   "raDeg": 323.7805425065255,
+   "decDeg": 43.511075492762195,
+   "distanceKpc": 2.63,
+   "mass": 10.2,
+   "massRange": [
+    7.91,
+    13.6
+   ],
+   "sourceId": "1967933059893033472",
+   "gMag": 16.76,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.915,
+    "periodDays": 1333.26,
+    "ecc": 0.6442,
+    "kind": "star",
+    "label": "Sun-like star",
+    "dormant": true,
+    "inclinationDeg": 154,
+    "tPeriJd": 2457333.96
+   },
+   "about": "A dormant 10.2 M☉ black hole found by Gaia from the wobble of the Sun-like star that orbits it every 3.7 years."
+  },
+  {
+   "name": "Gaia BH10",
+   "kind": "blackhole",
+   "raDeg": 297.7271872241405,
+   "decDeg": 35.69690449295358,
+   "distanceKpc": 2.28,
+   "mass": 8.88,
+   "massRange": [
+    7.38,
+    10.8
+   ],
+   "sourceId": "2047645660063606144",
+   "gMag": 16.44,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.45,
+    "periodDays": 1820.08,
+    "ecc": 0.146,
+    "kind": "subdwarf",
+    "label": "hot subdwarf (sdB) star",
+    "dormant": true,
+    "inclinationDeg": 71.56,
+    "tPeriJd": 2458200.02
+   },
+   "about": "A dormant 8.9 M☉ black hole found by Gaia from the wobble of the hot subdwarf (sdB) star that orbits it every 5.0 years."
+  },
+  {
+   "name": "Gaia BH11",
+   "kind": "blackhole",
+   "raDeg": 298.5072567964302,
+   "decDeg": 43.11637867554828,
+   "distanceKpc": 1.14,
+   "mass": 7.87,
+   "massRange": [
+    6.95,
+    8.92
+   ],
+   "sourceId": "2078568806098099840",
+   "gMag": 15.71,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.941,
+    "periodDays": 164.13,
+    "ecc": 0.6608,
+    "kind": "star",
+    "label": "orange K-type star",
+    "dormant": true,
+    "inclinationDeg": 25.78,
+    "tPeriJd": 2457931.38
+   },
+   "about": "A dormant 7.9 M☉ black hole found by Gaia from the wobble of the orange K-type star that orbits it every 164 days."
+  },
+  {
+   "name": "Gaia BH12",
+   "kind": "blackhole",
+   "raDeg": 97.00115135833909,
+   "decDeg": -28.051221181747035,
+   "distanceKpc": 0.55,
+   "mass": 9.4,
+   "massRange": [
+    8.98,
+    9.82
+   ],
+   "sourceId": "2898663433685425024",
+   "gMag": 12.12,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 1.15,
+    "periodDays": 1790.25,
+    "ecc": 0.4259,
+    "kind": "star",
+    "label": "Sun-like star",
+    "dormant": true,
+    "inclinationDeg": 87.22,
+    "tPeriJd": 2457462.42
+   },
+   "about": "A dormant 9.4 M☉ black hole found by Gaia from the wobble of the Sun-like star that orbits it every 4.9 years."
+  },
+  {
+   "name": "Gaia BH13",
+   "kind": "blackhole",
+   "raDeg": 87.12688036265159,
+   "decDeg": 34.605112696755945,
+   "distanceKpc": 2.16,
+   "mass": 6.03,
+   "massRange": [
+    4.93,
+    7.57
+   ],
+   "sourceId": "3454703849879783936",
+   "gMag": 16.32,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 1.42,
+    "periodDays": 1147.35,
+    "ecc": 0.1923,
+    "kind": "star",
+    "label": "F-type star",
+    "dormant": true,
+    "inclinationDeg": 98.18,
+    "tPeriJd": 2457571.04
+   },
+   "about": "A dormant 6.0 M☉ black hole found by Gaia from the wobble of the F-type star that orbits it every 3.1 years."
+  },
+  {
+   "name": "Gaia BH14",
+   "kind": "blackhole",
+   "raDeg": 278.96456405596683,
+   "decDeg": -14.052768129901908,
+   "distanceKpc": 1.8,
+   "mass": 9.74,
+   "massRange": [
+    9.02,
+    10.6
+   ],
+   "sourceId": "4103755493819511168",
+   "gMag": 14.29,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 2.03,
+    "periodDays": 1236.98,
+    "ecc": 0.2065,
+    "kind": "star",
+    "label": "hot A-type star",
+    "dormant": true,
+    "inclinationDeg": 163.1,
+    "tPeriJd": 2458550.68
+   },
+   "about": "A dormant 9.7 M☉ black hole found by Gaia from the wobble of the hot A-type star that orbits it every 3.4 years."
+  },
+  {
+   "name": "Gaia BH15",
+   "kind": "blackhole",
+   "raDeg": 270.82126178140123,
+   "decDeg": -17.475122124551934,
+   "distanceKpc": 2.71,
+   "mass": 37.4,
+   "massRange": [
+    35.7,
+    39.1
+   ],
+   "sourceId": "4144158418573343744",
+   "gMag": 12.87,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.8,
+    "periodDays": 2620.75,
+    "ecc": 0.4901,
+    "kind": "giant",
+    "label": "red giant",
+    "dormant": true,
+    "inclinationDeg": 103.5,
+    "tPeriJd": 2458839.66,
+    "note": "Gaia classes the star as a long-period variable."
+   },
+   "about": "A dormant 37.4 M☉ black hole found by Gaia from the wobble of the red giant that orbits it every 7.2 years. The heaviest of Gaia's black holes, heavier even than Gaia BH3 (33 M☉ in its discovery paper), the most massive stellar black hole known in the Milky Way before Gaia DR4."
+  },
+  {
+   "name": "Gaia BH16",
+   "kind": "blackhole",
+   "raDeg": 298.17785908081476,
+   "decDeg": -0.23203952775933032,
+   "distanceKpc": 0.809,
+   "mass": 7.59,
+   "massRange": [
+    6.71,
+    8.57
+   ],
+   "sourceId": "4235627310590648832",
+   "gMag": 14.34,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.912,
+    "periodDays": 925.477,
+    "ecc": 0.9049,
+    "kind": "star",
+    "label": "Sun-like star",
+    "dormant": true,
+    "inclinationDeg": 110.3,
+    "tPeriJd": 2458026.66
+   },
+   "about": "A dormant 7.6 M☉ black hole found by Gaia from the wobble of the Sun-like star that orbits it every 925 days. The most stretched orbit in Gaia's list (eccentricity 0.90)."
+  },
+  {
+   "name": "Gaia BH17",
+   "kind": "blackhole",
+   "raDeg": 285.45537041786594,
+   "decDeg": 6.676713626200134,
+   "distanceKpc": 0.78,
+   "mass": 7.82,
+   "massRange": [
+    6.52,
+    9.29
+   ],
+   "sourceId": "4306674419080509312",
+   "gMag": 12.57,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 2.18,
+    "periodDays": 21.6491,
+    "ecc": 0.002428,
+    "kind": "star",
+    "label": "hot A-type star",
+    "dormant": true,
+    "inclinationDeg": 116.7,
+    "tPeriJd": 2457936.33
+   },
+   "about": "A dormant 7.8 M☉ black hole found by Gaia from the wobble of the hot A-type star that orbits it every 22 days."
+  },
+  {
+   "name": "Gaia BH18",
+   "kind": "blackhole",
+   "raDeg": 5.39311632303294,
+   "decDeg": -80.90725624191984,
+   "distanceKpc": 1.11,
+   "mass": 17.2,
+   "massRange": [
+    16.5,
+    17.9
+   ],
+   "sourceId": "4631221011454900864",
+   "gMag": 14.55,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 1.01,
+    "periodDays": 1901.82,
+    "ecc": 0.06362,
+    "kind": "star",
+    "label": "Sun-like star",
+    "dormant": true,
+    "inclinationDeg": 120.5,
+    "tPeriJd": 2458277.14
+   },
+   "about": "A dormant 17.2 M☉ black hole found by Gaia from the wobble of the Sun-like star that orbits it every 5.2 years."
+  },
+  {
+   "name": "Gaia BH19",
+   "kind": "blackhole",
+   "raDeg": 77.42033708456515,
+   "decDeg": -73.49396978284949,
+   "distanceKpc": 1.22,
+   "mass": 7.05,
+   "massRange": [
+    6.38,
+    7.81
+   ],
+   "sourceId": "4649839827835173120",
+   "gMag": 16.19,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.859,
+    "periodDays": 621.985,
+    "ecc": 0.03606,
+    "kind": "star",
+    "label": "orange K-type star",
+    "dormant": true,
+    "inclinationDeg": 50.62,
+    "tPeriJd": 2458050.15
+   },
+   "about": "A dormant 7.0 M☉ black hole found by Gaia from the wobble of the orange K-type star that orbits it every 622 days."
+  },
+  {
+   "name": "Gaia BH20",
+   "kind": "blackhole",
+   "raDeg": 88.60393812801692,
+   "decDeg": -48.53241632599001,
+   "distanceKpc": 1.2,
+   "mass": 7.82,
+   "massRange": [
+    7.1,
+    8.63
+   ],
+   "sourceId": "4794771545020267136",
+   "gMag": 16.37,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.714,
+    "periodDays": 585.954,
+    "ecc": 0.4321,
+    "kind": "star",
+    "label": "orange K-type star",
+    "dormant": true,
+    "inclinationDeg": 65.62,
+    "tPeriJd": 2457645.13
+   },
+   "about": "A dormant 7.8 M☉ black hole found by Gaia from the wobble of the orange K-type star that orbits it every 586 days."
+  },
+  {
+   "name": "Gaia BH21",
+   "kind": "blackhole",
+   "raDeg": 32.148160428093256,
+   "decDeg": -37.37584652952993,
+   "distanceKpc": 0.199,
+   "mass": 10.2,
+   "massRange": [
+    9.51,
+    11
+   ],
+   "sourceId": "4967649197068254080",
+   "gMag": 18.3,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.37,
+    "periodDays": 172.779,
+    "ecc": 0.02969,
+    "kind": "whitedwarf",
+    "label": "white dwarf",
+    "dormant": true,
+    "inclinationDeg": 160.2,
+    "tPeriJd": 2457887.26
+   },
+   "about": "A dormant 10.2 M☉ black hole found by Gaia from the wobble of the white dwarf that orbits it every 173 days. The nearest black hole known: 650 light-years away, closer than Gaia BH26 (960 light-years) and less than half as far as Gaia BH1, the nearest known before Gaia DR4. A white dwarf is the burnt-out core of a star."
+  },
+  {
+   "name": "Gaia BH22",
+   "kind": "blackhole",
+   "raDeg": 123.10185301618155,
+   "decDeg": -56.87995677098893,
+   "distanceKpc": 0.958,
+   "mass": 12.1,
+   "massRange": [
+    10.4,
+    14.1
+   ],
+   "sourceId": "5318768172295153664",
+   "gMag": 14.67,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.933,
+    "periodDays": 104.199,
+    "ecc": 0.7089,
+    "kind": "star",
+    "label": "Sun-like star",
+    "dormant": true,
+    "inclinationDeg": 75.22,
+    "tPeriJd": 2457915.41
+   },
+   "about": "A dormant 12.1 M☉ black hole found by Gaia from the wobble of the Sun-like star that orbits it every 104 days."
+  },
+  {
+   "name": "Gaia BH23",
+   "kind": "blackhole",
+   "raDeg": 177.90172676079317,
+   "decDeg": -49.36666038930952,
+   "distanceKpc": 1.37,
+   "mass": 7.49,
+   "massRange": [
+    5.95,
+    9.59
+   ],
+   "sourceId": "5370984769776187008",
+   "gMag": 16.74,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.833,
+    "periodDays": 2143.75,
+    "ecc": 0.854,
+    "kind": "star",
+    "label": "orange K-type star",
+    "dormant": true,
+    "inclinationDeg": 53.77,
+    "tPeriJd": 2457376.98
+   },
+   "about": "A dormant 7.5 M☉ black hole found by Gaia from the wobble of the orange K-type star that orbits it every 5.9 years."
+  },
+  {
+   "name": "Gaia BH24",
+   "kind": "blackhole",
+   "raDeg": 114.3441333330542,
+   "decDeg": -28.91839865768275,
+   "distanceKpc": 1.51,
+   "mass": 9.16,
+   "massRange": [
+    8.03,
+    10.5
+   ],
+   "sourceId": "5599968713481553664",
+   "gMag": 16.01,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.862,
+    "periodDays": 2116.83,
+    "ecc": 0.7631,
+    "kind": "star",
+    "label": "Sun-like star",
+    "dormant": true,
+    "inclinationDeg": 24.68,
+    "tPeriJd": 2458690.72
+   },
+   "about": "A dormant 9.2 M☉ black hole found by Gaia from the wobble of the Sun-like star that orbits it every 5.8 years."
+  },
+  {
+   "name": "Gaia BH25",
+   "kind": "blackhole",
+   "raDeg": 189.23201621464386,
+   "decDeg": -71.69298935173228,
+   "distanceKpc": 1.45,
+   "mass": 7.37,
+   "massRange": [
+    6.77,
+    8.04
+   ],
+   "sourceId": "5842914917272391424",
+   "gMag": 15.57,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.922,
+    "periodDays": 1396.83,
+    "ecc": 0.3243,
+    "kind": "star",
+    "label": "orange K-type star",
+    "dormant": true,
+    "inclinationDeg": 86.75,
+    "tPeriJd": 2458427.2
+   },
+   "about": "A dormant 7.4 M☉ black hole found by Gaia from the wobble of the orange K-type star that orbits it every 3.8 years."
+  },
+  {
+   "name": "Gaia BH26",
+   "kind": "blackhole",
+   "raDeg": 306.62395206159914,
+   "decDeg": -8.834402295575023,
+   "distanceKpc": 0.295,
+   "mass": 8.13,
+   "massRange": [
+    7.34,
+    9
+   ],
+   "sourceId": "6905816175086865792",
+   "gMag": 13.36,
+   "catalog": "Gaia DR4",
+   "companion": {
+    "mass": 0.834,
+    "periodDays": 1984.44,
+    "ecc": 0.3403,
+    "kind": "star",
+    "label": "orange K-type star",
+    "dormant": true,
+    "inclinationDeg": 53.14,
+    "tPeriJd": 2458013.62
+   },
+   "about": "A dormant 8.1 M☉ black hole found by Gaia from the wobble of the orange K-type star that orbits it every 5.4 years. One of the nearest black holes known, 960 light-years away."
+  }
+ ]
+}

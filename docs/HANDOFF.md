@@ -34,6 +34,7 @@ The user asked for *"all real astronomical data"*.
 **Status (2026-11-01):** A, B and C are mostly done and pushed. Real data now covers:
 - the Solar System: planets, dwarf planets, asteroids, comets, 4,000 small bodies, and all 460
   known moons in true-scale moon systems (section BQ)
+- the black holes: the famous ones from their papers, plus all 26 of Gaia DR4's (section BR)
 - the nearby stars and the night sky (HYG)
 - exoplanets (NASA)
 - the Milky Way's structure and its named clusters and nebulae
@@ -207,6 +208,32 @@ Plan, in priority order:
     test.
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
+
+### BR. Gaia DR4's black holes
+Gaia DR4 came out on 2026-12-02; the archive's TAP service has the `gaiadr4` schema. (The tables
+named `gum_*` and `gaia_source_simulation` are simulations: don't use them.)
+- [x] `scripts/build-gaia-black-holes.mjs` → `public/data/gaia-black-holes.json`: the 26 rows of
+  `gaiadr4.bh_two_body_orbit` that Gaia named (Gaia-BH1 … BH26) and didn't refute.
+  - Distance: 1 / (parallax − `tentative_parallax_bias`); the bias is about −0.05 mas.
+  - `m2` is the black hole (with `m2_lower`/`m2_upper`), `m1` the star.
+  - `t_periastron` is in days from **J2017.5** (JD 2457936.875), DR4's reference epoch, not
+    J2016.0 as in DR3. Gaia BH2 confirms it: DR3 and DR4 then agree within 4 days.
+  - The star's type: the table's notes say "White Dwarf" (BH21) or "sdB" (BH6, BH10). Otherwise
+    the dereddened colour and absolute magnitude decide: a red giant when BP−RP > 0.7 and M_G < 3
+    (BH2, BH3, BH15), else A/F/G/K from BP−RP.
+  - The descriptions' superlatives (nearest, heaviest, tightest, widest, most eccentric) are
+    computed from the data.
+- [x] `mergeCompactObjects`: the papers' Gaia BH1–3 keep their values (their radial velocities pin
+  the masses better) and gain DR4's periastron time, tilt, source id and mass (`gaiaMass`).
+- [x] `loadBlackHoleSystem(sim, o, date)` puts the star on its orbit for the date
+  (`companionTrueAnomaly`). White dwarfs are white dwarfs; a hot subdwarf is a blue-white
+  0.45 M☉ star.
+- [x] Galaxy Map card (`blackHoleFacts`): mass range, the star's type, orbit, tilt, source id and
+  earlier publication. Search adds "Gaia-BH21" and "Gaia DR4 <source id>".
+- Tests: `tests/gaia-black-holes.test.ts`.
+- Next Gaia DR4 items (in the user's order): refresh the star data to DR4, Gaia's planet
+  candidates (`gaia_exoplanet_candidates`, 9,595), RR Lyrae and Mira variables, then binaries,
+  flaring stars, alerts, M31/M33 and Magellanic Cloud stars, quasars and lenses.
 
 ### BQ. Every known moon
 - [x] `scripts/build-moons.mjs` → `public/data/moons.json`: the 432 moons in JPL Horizons that aren't

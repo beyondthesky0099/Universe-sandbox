@@ -210,13 +210,13 @@ export class GalaxyMapUI {
     $('galaxy-info').textContent += ` ${count(['hmxb', 'lmxb'])} X-ray binaries with measured distances (${bh} with black holes, in violet; neutron stars in cyan) and ${count('wr')} Wolf–Rayet stars (white-blue). All ${count('nova')} known Galactic novae (orange-red, Schaefer 2022) and ${count('cv').toLocaleString('en-US')} other cataclysmic variables with Gaia distances (rose). ${count('cep').toLocaleString('en-US')} classical Cepheids (yellow) at their period–luminosity distances, and ${count('maser')} maser sources (green) with radio parallaxes, the most precise distances across the disc.`;
   }
 
-  /** Real stars from Gaia DR3 around the Sun, at their measured distances (Milky Way only). */
+  /** Real stars from Gaia DR4 around the Sun, at their measured distances (Milky Way only). */
   async showGaiaOnMap(seed: number): Promise<void> {
     const stars = await loadGaiaBright().catch(() => undefined);
     if (!stars || this.app.galaxySeed !== seed) return;
     this.app.galaxy.setGaiaStars(gaiaPoints(stars, galacticToMap, 0.012));
     this.app.galaxy.setGaiaVisible($<HTMLInputElement>('opt-gaia-stars').checked);
-    $('galaxy-info').textContent += ` Around the Sun, ${stars.count.toLocaleString('en-US')} real stars from Gaia DR3 (every star brighter than magnitude 8 with a good parallax) sit at their measured distances.`;
+    $('galaxy-info').textContent += ` Around the Sun, ${stars.count.toLocaleString('en-US')} real stars from Gaia DR4 (every star brighter than magnitude 8 with a good parallax) sit at their measured distances.`;
   }
 
   /** The named bright stars (Sirius, Betelgeuse, Deneb, …) at their distances, labelled (Milky Way only). */

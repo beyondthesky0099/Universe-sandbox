@@ -32,6 +32,8 @@ export interface BlackHoleMass {
   mass: number;
   method: string;
   ref: string;
+  /** A model estimate, not a measurement (Phoenix A): said so wherever the mass is shown. */
+  estimate?: boolean;
 }
 
 export interface LocalGalaxy {

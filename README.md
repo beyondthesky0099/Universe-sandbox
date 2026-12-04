@@ -400,6 +400,11 @@ important ones stay and the rest fade out until you zoom in and there's room for
     edge-on, and twin jets beamed towards whichever side faces you. The camera starts where the
     unified model puts you: past the torus for a Seyfert 1 or quasar, through it for a Seyfert 2,
     down the jet for a blazar. Zoom in ten thousand times to reach the disc.
+  - **Phoenix A**, the black hole at the heart of the Phoenix Cluster, may be the heaviest known:
+    about 100 billion M☉ (Brockamp et al. 2016), 2.5 times TON 618. That figure is a model
+    estimate from the shape of its galaxy's core, not a measurement, and its card, search entry
+    and nucleus scene all say so. Its nucleus is a type 2 quasar hidden behind dust (Ueda et al.
+    2013). Search "Phoenix A" and press *Visit the nucleus*.
   - **NGC 4258's warped maser disc.** In M106's nucleus the torus gives way to the disc that
     water masers have mapped (Humphreys et al. 2013): gas 0.1–0.3 pc from a 40-million-M☉ hole,
     warped in tilt and twist exactly as measured, with the red and blue high-velocity masers on
@@ -1196,7 +1201,7 @@ change; a test checks they are current.
   SGR 1806−20, …), M24, M40, M73, the Smith Cloud, large nebulae (Barnard's Loop, the Gum Nebula,
   …), oddball galaxies (Hoag's Object, Malin 1, IC 1101, Dragonfly 44, the Cartwheel, Stephan's
   Quintet, Crater II, Antlia II), the Virgo Messier galaxies the redshift survey misplaces, El
-  Gordo, the Phoenix Cluster, the Einstein Cross and Earendel. A second pass added Eta Carinae,
+  Gordo, the Phoenix Cluster and its central black hole Phoenix A, the Einstein Cross and Earendel. A second pass added Eta Carinae,
   the Pistol Star, WR 104, Westerlund 1, the Arches and Quintuplet clusters and other stars;
   about 20 more nebulae (Flame, Pelican, California, Boomerang, Red Rectangle, …) and familiar
   names for 9 catalogue nebulae, matched by position (Thor's Helmet, the Red Spider, the Ant, …);

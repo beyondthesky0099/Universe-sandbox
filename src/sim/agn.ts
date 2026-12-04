@@ -35,6 +35,10 @@ export interface AgnParams {
   mass: number;
   massMeasured: boolean;
   massRef?: string;
+  /** The mass is a paper's model estimate, not a measurement (Phoenix A). */
+  massEstimate?: boolean;
+  /** A type 2 quasar: a quasar seen through its torus (Véron class Q, spectrum Q2). */
+  quasar2?: boolean;
   /** Bolometric luminosity (erg/s), its Eddington ratio, and whether a magnitude gave it. */
   lbol: number;
   eddington: number;
@@ -122,7 +126,8 @@ export function agnParams(g: Pick<LocalGalaxy, 'name' | 'kind' | 'cl' | 'sp' | '
   const maser = maserDiscFor(g.name) ?? maserDiscFor(name);
   // Luminosity from the magnitude, else typical for the type; obscured nuclei are brighter than they look.
   const lopt = vmag !== undefined && g.d > 0 ? opticalLuminosity(vmag, g.d) * (type === 'seyfert2' ? 5 : 1) : undefined;
-  let lbol = maser ? maser.lbol : lopt !== undefined ? 9 * lopt : type === 'quasar' || type === 'blazar' ? 1e46 : type === 'liner' ? 3e42 : 1e44;
+  // A type 2 quasar is a quasar behind its torus: quasar-bright, though the dust hides it from view.
+  let lbol = maser ? maser.lbol : lopt !== undefined ? 9 * lopt : type === 'quasar' || type === 'blazar' || cl === 'Q' ? 1e46 : type === 'liner' ? 3e42 : 1e44;
   let mass: number;
   if (g.bh) mass = g.bh.mass;
   else {
@@ -142,8 +147,10 @@ export function agnParams(g: Pick<LocalGalaxy, 'name' | 'kind' | 'cl' | 'sp' | '
     name,
     type,
     mass,
-    massMeasured: !!g.bh,
+    massMeasured: !!g.bh && !g.bh.estimate,
     massRef: g.bh?.ref,
+    ...(g.bh?.estimate ? { massEstimate: true } : {}),
+    ...(type === 'seyfert2' && cl === 'Q' ? { quasar2: true } : {}),
     lbol,
     eddington,
     luminosityMeasured: !!maser || lopt !== undefined,
@@ -198,15 +205,16 @@ export function describeAgn(p: AgnParams): string {
           ? 'The jets run across our line of sight; neither is beamed at us.'
           : 'We look in past the torus, straight at the disc and the fast clouds around it.';
   const pcTorus = p.torusInnerAu / AU_PER_PC;
-  const scale = `The black hole, ${formatMass(p.mass)} M☉, is ${p.rsAu < 1 ? `${(p.rsAu * 1.496e8).toLocaleString('en-US', { maximumFractionDigits: 0 })} km` : `${+p.rsAu.toPrecision(2)} AU`} across; its broad-line clouds orbit about ${(p.blrAu / AU_PER_LIGHT_DAY).toPrecision(2)} light-days out and the dust torus begins ${pcTorus < 0.1 ? `${(pcTorus * 3.26 * 365).toPrecision(2)} light-days` : `${+pcTorus.toPrecision(2)} parsec${pcTorus >= 1.5 ? 's' : ''}`} out, all to scale: zoom in ten thousand times to reach the disc.`;
+  const scale = `The black hole, ${formatMass(p.mass)} M☉, is ${p.rsAu < 1 ? `${(p.rsAu * 1.496e8).toLocaleString('en-US', { maximumFractionDigits: 0 })} km` : `${+p.rsAu.toPrecision(2)} AU`} across; its broad-line clouds orbit about ${+(p.blrAu / AU_PER_LIGHT_DAY).toPrecision(2)} light-days out and the dust torus begins ${pcTorus < 0.1 ? `${+(pcTorus * 3.26 * 365).toPrecision(2)} light-days` : `${+pcTorus.toPrecision(2)} parsec${pcTorus >= 1.5 ? 's' : ''}`} out, all to scale: zoom in ten thousand times to reach the disc.`;
   if (p.maser) {
     const scaleMaser = `The black hole, ${formatMass(p.mass)} M☉, is ${+((p.rsAu * 1.496e8) / 1e6).toPrecision(2)} million km across.`;
-    return `${p.name} as ${TYPE_WORDS[p.type]}: a supermassive black hole shining at ${+(p.eddington * 100).toPrecision(2)}% of its Eddington limit (${p.lbol.toExponential(1).replace('e+', ' × 10^')} erg/s, ${p.maser.lbolRef}). ${view} ${scaleMaser} ${describeMaserDisc(p.maser)} The stars of the nuclear cluster and the jets' length are illustrative.`;
+    return `${p.name} as ${p.quasar2 ? 'a type 2 quasar' : TYPE_WORDS[p.type]}: a supermassive black hole shining at ${+(p.eddington * 100).toPrecision(2)}% of its Eddington limit (${p.lbol.toExponential(1).replace('e+', ' × 10^')} erg/s, ${p.maser.lbolRef}). ${view} ${scaleMaser} ${describeMaserDisc(p.maser)} The stars of the nuclear cluster and the jets' length are illustrative.`;
   }
-  const assumed = [p.massMeasured ? '' : 'the black-hole mass', p.luminosityMeasured ? '' : 'the luminosity'].filter(Boolean);
+  const assumed = [p.massMeasured || p.massEstimate ? '' : 'the black-hole mass', p.luminosityMeasured ? '' : 'the luminosity'].filter(Boolean);
+  const estimate = p.massEstimate ? `Its black-hole mass is a model estimate, not a measurement (${p.massRef}): no one has yet weighed it directly. ` : '';
   const lobes = p.lobesKpc
     ? ` Its jets feed radio lobes ${Math.round(p.lobesKpc).toLocaleString('en-US')} kpc across, ${(p.lobesKpc * 1000 / (p.torusOuterAu / AU_PER_PC)).toExponential(0).replace('e+', ' × 10^')} times the torus: see them in the Universe view.`
     : '';
-  const notes = `${assumed.length ? `Not measured, so typical values are used for ${assumed.join(' and ')}. ` : ''}The torus's shape, the stars of the nuclear cluster and the jets' length are illustrative; real jets reach thousands of light-years.${lobes}`;
-  return `${p.name} as ${TYPE_WORDS[p.type]}: a supermassive black hole shining at ${+(p.eddington * 100).toPrecision(2)}% of its Eddington limit (${p.lbol.toExponential(1).replace('e+', ' × 10^')} erg/s). ${view} ${scale} ${notes}`;
+  const notes = `${estimate}${assumed.length ? `Not measured, so typical values are used for ${assumed.join(' and ')}. ` : ''}The torus's shape, the stars of the nuclear cluster and the jets' length are illustrative; real jets reach thousands of light-years.${lobes}`;
+  return `${p.name} as ${p.quasar2 ? 'a type 2 quasar' : TYPE_WORDS[p.type]}: a supermassive black hole shining at ${+(p.eddington * 100).toPrecision(2)}% of its Eddington limit (${p.lbol.toExponential(1).replace('e+', ' × 10^')} erg/s). ${view} ${scale} ${notes}`;
 }

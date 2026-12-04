@@ -239,7 +239,8 @@ important ones stay and the rest fade out until you zoom in and there's room for
   Colours come from B−V, masses are estimated from spectral type, and the 29 stars with known
   exoplanets can be visited.
 - **Moving stars:** the nearby stars move with their real space velocities: for three quarters
-  of them, distances and motions come from ESA's **Gaia DR3**; the brightest (such as Alpha
+  of them, distances and motions come from ESA's **Gaia DR4** (with the binaries whose orbits
+  DR4 solved); the brightest (such as Alpha
   Centauri A and B, too bright for Gaia) keep HYG's Hipparcos-era values. Speed time up to
   millions of years per second to watch the neighbourhood rearrange. The scene lists upcoming
   close passes: Ross 248 becoming our nearest star in about 36,000 years, and Gliese 710 passing
@@ -1139,8 +1140,9 @@ change; a test checks they are current.
   reprojected from HEALPix by `python3 -I scripts/build-cmb.py` (needs numpy and ImageMagick).
 - Spacecraft trajectories: NASA/JPL Horizons, state vectors every 10 days (rebuild with
   `node scripts/build-spacecraft.mjs`).
-- Nearby-star distances and motions: ESA **Gaia DR3** (Gaia Collaboration, Vallenari et al.
-  2023), from the Gaia archive TAP service, cross-matched to HYG by `node scripts/build-stars.mjs`.
+- Nearby-star distances and motions: ESA **Gaia DR4** (Gaia Collaboration 2026), from the Gaia
+  archive TAP service, cross-matched to HYG by `node scripts/build-stars.mjs`; stars whose DR4
+  fit is poor (RUWE > 10) keep their catalogue values.
   This work has made use of data from the European Space Agency (ESA) mission Gaia, processed
   by the Gaia Data Processing and Analysis Consortium (DPAC).
 - Halley's 2061 return: NASA/JPL Horizons (rebuild with `node scripts/build-halley.mjs`).
@@ -1190,7 +1192,7 @@ change; a test checks they are current.
   - Jellyfish Nebula (IC 443): KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block.
   - Horsehead Nebula (B33): ESO.
   - M78: ESO/Igor Chekalin.
-- Stars within 100 pc: ESA Gaia DR3 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
+- Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
   with names and the brightest stars from HYG v4.1.
 - Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,673
   stars), ESA Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023) via the Gaia archive, with the

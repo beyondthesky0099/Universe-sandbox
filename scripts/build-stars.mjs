@@ -208,7 +208,7 @@ for (const s of near) {
   delete s._rv;
   delete s._dist;
 }
-console.log(`Gaia DR4: ${gaia.length} sources within ${NEAR_PC * 1.25} pc (${poorFit.size} poor single-star fits, RUWE > 10, left out); matched ${matched} of ${near.length} nearby stars (${withGaiaRv} with Gaia radial velocities)`);
+console.log(`Gaia DR4: ${gaia.length} sources within ${NEAR_PC * 1.25} pc (${gaiaAll.filter((g) => g.unreliable_astrometry !== 'true' && poorFit.has(g.source_id)).length} poor single-star fits, RUWE > 10, left out); matched ${matched} of ${near.length} nearby stars (${withGaiaRv} with Gaia radial velocities)`);
 
 near.sort((a, b) => Math.hypot(...a.xyz) - Math.hypot(...b.xyz));
 bright.sort((a, b) => a[3] - b[3]);

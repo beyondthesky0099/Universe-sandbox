@@ -209,6 +209,19 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### BS. Phoenix A
+- [x] `build-famous-objects.mjs` adds the Phoenix Cluster's central galaxy as "Phoenix A" (position
+  from SIMBAD, `2MASX J23444387-4243124`, 0.002° from the cluster), with its black hole
+  (`bh: { mass: 1e11, estimate: true }`, Brockamp et al. 2016, A&A 585, A153, whose abstract says
+  "it might have a mass of the order of 10¹¹ M☉") and a type 2 quasar nucleus (`cl: 'Q'`,
+  `sp: 'Q2'`, Ueda et al. 2013, ApJ 778, 33).
+- [x] `BlackHoleMass.estimate`: such a mass is never called measured. The card says "perhaps",
+  as does search; the nucleus tip says it is a model estimate.
+- [x] `agnParams`: a type 2 quasar (class Q) without a magnitude gets quasar brightness (10⁴⁶
+  erg/s), not a Seyfert's, so its broad-line clouds sit well outside a 10¹¹ M☉ horizon. It is
+  described as "a type 2 quasar".
+- Tests: `tests/phoenix-a.test.ts`.
+
 ### BR. Gaia DR4's black holes
 Gaia DR4 came out on 2026-12-02; the archive's TAP service has the `gaiadr4` schema. (The tables
 named `gum_*` and `gaia_source_simulation` are simulations: don't use them.)

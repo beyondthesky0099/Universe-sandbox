@@ -258,7 +258,7 @@ export function galaxyEntries(list: LocalGalaxy[]): SearchEntry[] {
       name: shown,
       aliases: aliases.length ? aliases : undefined,
       kind: label,
-      detail: g.name === 'Milky Way' ? 'our galaxy' : `${g.bh ? `black hole of ${g.bh.mass >= 1e9 ? `${+(g.bh.mass / 1e9).toPrecision(2)} billion` : `${+(g.bh.mass / 1e6).toPrecision(2)} million`} M☉ · ` : ''}${lightYears(g.d * 1000)} away`,
+      detail: g.name === 'Milky Way' ? 'our galaxy' : `${g.bh ? `black hole of ${g.bh.estimate ? 'perhaps ' : ''}${g.bh.mass >= 1e9 ? `${+(g.bh.mass / 1e9).toPrecision(2)} billion` : `${+(g.bh.mass / 1e6).toPrecision(2)} million`} M☉ · ` : ''}${lightYears(g.d * 1000)} away`,
       rank: isFamous(g) ? 80 + (g.note ? 10 : 0) + (g.bh ? 5 : 0) : active ? (g.vmag !== undefined ? Math.max(0, 17.5 - g.vmag) * 4 : 5) : Math.max(0, (g.lk ?? 8) - 8) * 5,
       action: { type: 'galaxy', name: g.name },
     };

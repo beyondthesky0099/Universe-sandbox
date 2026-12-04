@@ -5,7 +5,7 @@
  * Each carries a one-line note on why it matters and the paper behind it.
  */
 import { comovingDistance } from './cosmology';
-import type { LocalGalaxy } from './galaxies';
+import type { AgnClass, BlackHoleMass, LocalGalaxy } from './galaxies';
 import type { Nebula, NebulaKind } from './nebulae';
 
 /** A star shown up close: radius (R☉), temperature (K), mass (M☉) and where they come from. */
@@ -60,6 +60,11 @@ export interface FamousCosmos {
   t?: number;
   m?: string;
   size?: number;
+  /** An active nucleus: Véron class and spectrum code (Phoenix A's type 2 quasar is 'Q', 'Q2'). */
+  cl?: AgnClass;
+  sp?: string;
+  /** Its central black hole. */
+  bh?: BlackHoleMass;
   note: string;
   ref: string;
 }
@@ -136,6 +141,9 @@ export function famousGalaxies(list: FamousCosmos[]): LocalGalaxy[] {
       ...(f.size !== undefined ? { size: f.size } : {}),
       ...(f.aliases ? { aliases: f.aliases } : {}),
       ...(f.kind === 'quasar' ? { cl: 'Q' as const } : {}),
+      ...(f.cl ? { cl: f.cl } : {}),
+      ...(f.sp ? { sp: f.sp } : {}),
+      ...(f.bh ? { bh: f.bh } : {}),
     };
     // A single lensed star (Earendel) is not a galaxy to fly into.
     if (/single star/i.test(f.label)) g.noVisit = true;

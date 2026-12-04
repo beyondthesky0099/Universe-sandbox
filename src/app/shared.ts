@@ -211,7 +211,7 @@ export function cosmosFacts(g: LocalGalaxy): [string, string][] {
       facts.push(['Light left it', `${formatLookback(lookbackTime(g.z))} ago${g.z > 3 ? `, when the universe was ${formatLookback(ageAt(g.z))} old` : ''}`]);
     }
     if (g.size && !g.zd) facts.push(['Diameter', `${Math.round(g.size * 3261.6).toLocaleString('en-US')} light-years`]);
-    if (g.bh) facts.push(['Central black hole', `${formatBlackHoleMass(g.bh.mass)} (${g.bh.method}; ${g.bh.ref})`]);
+    if (g.bh) facts.push(['Central black hole', `${g.bh.estimate ? 'perhaps ' : ''}${formatBlackHoleMass(g.bh.mass)} (${g.bh.method}; ${g.bh.ref})`]);
     else if (g.name === 'MESSIER087') facts.push(['Central black hole', '6.5 billion M☉: the first black hole ever imaged (Event Horizon Telescope, 2019)']);
   }
   if (g.radioLobes) {

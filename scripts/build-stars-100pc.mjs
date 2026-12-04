@@ -1,63 +1,50 @@
 #!/usr/bin/env node
 /**
  * Build public/data/stars-100pc.json: every star within 100 parsecs (326 light-years) brighter
- * than Gaia G = 11, from ESA Gaia DR3 (gea.esac.esa.int TAP), with parallaxes measured to better
+ * than Gaia G = 11, from ESA Gaia DR4 (gea.esac.esa.int TAP), with parallaxes measured to better
  * than 10%. Positions and space velocities are heliocentric, ecliptic J2000 (the app's frame).
+ *
+ * - Distances are 1 / (parallax − tentative_parallax_bias): DR4 gives each star its own parallax
+ *   bias (about −0.05 mas). Stars DR4 flags with unreliable_astrometry are left out.
  *
  * - Velocities combine Gaia's proper motions with its radial velocities; the ~10% of stars with
  *   no radial velocity are given only their motion across the sky (flagged).
- * - Temperatures are Gaia's GSP-Phot estimates where given; otherwise from the star's BP−RP
+ * - Temperatures are DR4's teff where given; otherwise from the star's BP−RP
  *   colour, using the median temperature of the stars of the same colour in this very sample.
  * - Bright stars get their proper names from the HYG bright-star list (public/data/stars-bright.json),
  *   matched by direction.
  *
  *   node scripts/build-stars-100pc.mjs
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dr4Parallax, gaiaQuery, parseCsv } from './gaia-tap.mjs';
 
 const MAX_PC = 100;
 const MAX_G = 11;
-const cache = new URL('../node_modules/.cache/gaia/', import.meta.url);
-mkdirSync(cache, { recursive: true });
-const file = new URL(`within-${MAX_PC}pc-G${MAX_G}.csv`, cache);
 
-const ADQL = `SELECT source_id, ra, dec, parallax, pmra, pmdec, radial_velocity, phot_g_mean_mag, bp_rp, teff_gspphot
-  FROM gaiadr3.gaia_source
-  WHERE parallax > ${1000 / MAX_PC} AND parallax_over_error > 10 AND phot_g_mean_mag < ${MAX_G}`;
-
-if (!existsSync(file)) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const res = await fetch('https://gea.esac.esa.int/tap-server/tap/sync', {
-        method: 'POST',
-        body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', QUERY: ADQL }),
-        signal: AbortSignal.timeout(600000),
-      });
-      const text = await res.text();
-      if (res.ok && text.startsWith('source_id')) {
-        writeFileSync(file, text);
-        break;
-      }
-      throw new Error(`HTTP ${res.status} ${text.slice(0, 200)}`);
-    } catch (err) {
-      if (attempt >= 5) throw err;
-      console.warn(`Gaia archive: ${err.message}, retrying…`);
-      await new Promise((r) => setTimeout(r, 5000 * 2 ** attempt));
-    }
-  }
-}
-
-const lines = readFileSync(file, 'utf8').trim().split('\n');
-const head = lines[0].split(',');
-const col = Object.fromEntries(head.map((h, i) => [h, i]));
+// A little beyond 100 pc before the bias correction (about +0.05 mas), which moves stars in.
+const csv = await gaiaQuery(
+  {
+    select: 'source_id, ra, dec, parallax, tentative_parallax_bias, pmra, pmdec, radial_velocity, phot_g_mean_mag, bp_rp, teff, unreliable_astrometry',
+    from: 'gaiadr4.gaia_source',
+    where: `parallax > ${1000 / MAX_PC - 0.5} AND parallax_over_error > 10 AND phot_g_mean_mag < ${MAX_G}`,
+  },
+  `dr4-within-${MAX_PC}pc-G${MAX_G}.csv`,
+);
+const { col, rows: all } = parseCsv(csv);
 const num = (s) => (s === '' || s === undefined ? undefined : Number(s));
-const rows = lines.slice(1).map((l) => l.split(','));
-console.log(`Gaia DR3: ${rows.length} stars within ${MAX_PC} pc brighter than G = ${MAX_G}`);
+// The star's own parallax bias where DR4 gives one, else the sample's median.
+const biases = all.map((r) => num(r[col.tentative_parallax_bias])).filter((x) => x !== undefined).sort((x, y) => x - y);
+const MEDIAN_BIAS = biases[biases.length >> 1];
+const plx = (r) => dr4Parallax(num(r[col.parallax]), num(r[col.tentative_parallax_bias]), MEDIAN_BIAS);
+const unreliable = all.filter((r) => r[col.unreliable_astrometry] === 'true').length;
+const rows = all.filter((r) => r[col.unreliable_astrometry] !== 'true' && plx(r) > 1000 / MAX_PC);
+console.log(`Gaia DR4: ${rows.length} stars within ${MAX_PC} pc brighter than G = ${MAX_G} (median parallax bias ${MEDIAN_BIAS.toFixed(4)} mas; ${unreliable} with unreliable astrometry left out)`);
 
 // --- Colour → temperature, from this sample's own GSP-Phot temperatures -----------------------
 const bins = new Map();
 for (const r of rows) {
-  const c = num(r[col.bp_rp]), t = num(r[col.teff_gspphot]);
+  const c = num(r[col.bp_rp]), t = num(r[col.teff]);
   if (c === undefined || t === undefined) continue;
   const k = Math.round(c * 20); // 0.05-mag bins
   if (!bins.has(k)) bins.set(k, []);
@@ -90,7 +77,8 @@ const names = [];
 let noRv = 0;
 for (const r of rows) {
   const ra = num(r[col.ra]) * DEG, dec = num(r[col.dec]) * DEG;
-  const d = 1000 / num(r[col.parallax]); // pc
+  const p = plx(r);
+  const d = 1000 / p; // pc
   const rhat = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
   const ahat = [-Math.sin(ra), Math.cos(ra), 0];
   const dhat = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)];
@@ -102,8 +90,8 @@ for (const r of rows) {
   const [x, y, z] = toEcliptic(...rhat.map((c) => c * d));
   const [vx, vy, vz] = toEcliptic(...v);
   const g = num(r[col.phot_g_mean_mag]);
-  const absG = g + 5 * Math.log10(num(r[col.parallax]) / 100);
-  const teff = num(r[col.teff_gspphot]) ?? (num(r[col.bp_rp]) !== undefined ? teffFromColour(num(r[col.bp_rp])) : 5800);
+  const absG = g + 5 * Math.log10(p / 100);
+  const teff = num(r[col.teff]) ?? (num(r[col.bp_rp]) !== undefined ? teffFromColour(num(r[col.bp_rp])) : 5800);
   const i = out.length / 9;
   // x, y, z (pc), vx, vy, vz (km/s), Teff (K), absolute G, radial velocity measured (1/0)
   out.push(+x.toFixed(2), +y.toFixed(2), +z.toFixed(2), +vx.toFixed(1), +vy.toFixed(1), +vz.toFixed(1), Math.round(teff / 10) * 10, +absG.toFixed(2), rv === undefined ? 0 : 1);
@@ -116,7 +104,7 @@ for (const r of rows) {
 writeFileSync(
   new URL('../public/data/stars-100pc.json', import.meta.url),
   JSON.stringify({
-    source: `ESA Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023): stars within ${MAX_PC} pc with G < ${MAX_G} and parallax_over_error > 10. Names from the HYG database v4.1 (CC BY-SA 4.0).`,
+    source: `ESA Gaia DR4 (Gaia Collaboration 2026): stars within ${MAX_PC} pc with G < ${MAX_G} and parallax_over_error > 10, parallaxes corrected by their tentative_parallax_bias. Names from the HYG database v4.1 (CC BY-SA 4.0).`,
     frame: 'heliocentric ecliptic J2000; positions in pc, velocities in km/s',
     fields: ['x', 'y', 'z', 'vx', 'vy', 'vz', 'teffK', 'absG', 'hasRadialVelocity'],
     stride: 9,

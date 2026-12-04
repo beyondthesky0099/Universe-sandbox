@@ -5,21 +5,22 @@
  * therefore also CC BY-SA 4.0.
  *
  *   public/data/stars-near.json    every catalogued star within NEAR_PC parsecs (3D positions)
- *                                  with distances and motions from Gaia DR3 where Gaia has them
+ *                                  with distances and motions from Gaia DR4 where Gaia has them
  *   public/data/stars-bright.json  every star brighter than BRIGHT_MAG (the real night sky)
  *
  * Positions are converted from equatorial J2000 to ecliptic J2000 (the frame used for the
  * Solar System everywhere else in the app).
  *
- * Nearby stars are then matched to Gaia DR3 (ESA, gea.esac.esa.int TAP; Gaia Collaboration,
- * Vallenari et al. 2023) by position and distance. For every match, the position and space
- * velocity are recomputed from Gaia's parallax and proper motion, with Gaia's radial velocity
- * (or HYG's when Gaia has none). Very bright stars that Gaia cannot measure well keep their
+ * Nearby stars are then matched to Gaia DR4 (ESA, gea.esac.esa.int TAP; Gaia Collaboration
+ * 2026) by position and distance, with parallaxes corrected by DR4's per-star tentative bias.
+ * For every match, the position and space velocity are recomputed from Gaia's parallax and proper
+ * motion, with Gaia's radial velocity (or HYG's when Gaia has none). Very bright stars that Gaia cannot measure well keep their
  * Hipparcos-era HYG values.
  *
  *   node scripts/build-stars.mjs [path-to-hygdata_v41.csv]
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dr4Parallax, gaiaQuery } from './gaia-tap.mjs';
 
 const URL_HYG = 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv';
 const NEAR_PC = 20;
@@ -125,39 +126,30 @@ for (let k = 1; k < lines.length; k++) {
     bright.push(row);
   }
 }
-// --- Gaia DR3 cross-match -------------------------------------------------------------------
-const GAIA_CACHE = new URL('../node_modules/.cache/gaia/', import.meta.url);
-mkdirSync(GAIA_CACHE, { recursive: true });
-const gaiaFile = new URL('near.csv', GAIA_CACHE);
-const ADQL = `SELECT source_id, ra, dec, parallax, parallax_error, pmra, pmdec, radial_velocity, phot_g_mean_mag
-  FROM gaiadr3.gaia_source WHERE parallax > ${(1000 / (NEAR_PC * 1.25)).toFixed(1)} AND parallax_over_error > 10`;
-if (!existsSync(gaiaFile)) {
-  const url = `https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=${encodeURIComponent(ADQL)}`;
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const res = await fetch(url);
-      const body = await res.text();
-      if (res.ok && body.startsWith('source_id')) {
-        writeFileSync(gaiaFile, body);
-        break;
-      }
-      if (attempt >= 5) throw new Error(`Gaia archive: HTTP ${res.status} ${body.slice(0, 200)}`);
-    } catch (err) {
-      if (attempt >= 5) throw err;
-    }
-    await new Promise((r) => setTimeout(r, 4000 * 2 ** attempt));
-  }
-}
-const gaiaLines = readFileSync(gaiaFile, 'utf8').trim().split('\n');
+// --- Gaia DR4 cross-match -------------------------------------------------------------------
+const gaiaCsv = await gaiaQuery(
+  {
+    select: 'source_id, ra, dec, parallax, tentative_parallax_bias, parallax_error, pmra, pmdec, radial_velocity, phot_g_mean_mag, unreliable_astrometry',
+    from: 'gaiadr4.gaia_source',
+    where: `parallax > ${(1000 / (NEAR_PC * 1.25)).toFixed(1)} AND parallax_over_error > 10`,
+  },
+  'dr4-near.csv',
+);
+const gaiaLines = gaiaCsv.trim().split('\n');
 const gh = gaiaLines[0].split(',');
-const gaia = gaiaLines.slice(1).map((l) => {
+const gaiaAll = gaiaLines.slice(1).map((l) => {
   const c = l.split(',');
-  const g = Object.fromEntries(gh.map((h, i) => [h, c[i] === '' ? undefined : h === 'source_id' ? c[i] : Number(c[i])]));
-  return g;
+  return Object.fromEntries(gh.map((h, i) => [h, c[i] === '' ? undefined : h === 'source_id' || h === 'unreliable_astrometry' ? c[i] : Number(c[i])]));
 });
+const biases = gaiaAll.map((g) => g.tentative_parallax_bias).filter((x) => x !== undefined).sort((x, y) => x - y);
+const MEDIAN_BIAS = biases[biases.length >> 1];
+// DR4 gives each star its own parallax bias (about −0.05 mas); stars it flags as unreliable are skipped.
+const gaia = gaiaAll
+  .filter((g) => g.unreliable_astrometry !== 'true')
+  .map((g) => ({ ...g, parallax: dr4Parallax(g.parallax, g.tentative_parallax_bias, MEDIAN_BIAS) }));
 const DEG = Math.PI / 180;
 const KMS_TO_PC_PER_YR = 1 / 977792.2;
-const GAIA_EPOCH = 2016.0;
+const GAIA_EPOCH = 2017.5; // DR4's reference epoch
 /** Angular separation (arcsec) between two RA/Dec positions in degrees. */
 function sepArcsec(ra1, d1, ra2, d2) {
   const c = Math.sin(d1 * DEG) * Math.sin(d2 * DEG) + Math.cos(d1 * DEG) * Math.cos(d2 * DEG) * Math.cos((ra1 - ra2) * DEG);
@@ -166,7 +158,7 @@ function sepArcsec(ra1, d1, ra2, d2) {
 let matched = 0;
 let withGaiaRv = 0;
 for (const s of near) {
-  // Gaia positions are for 2016.0; move them back to 2000.0 with the proper motion to compare with HYG.
+  // Gaia DR4 positions are for 2017.5; move them back to 2000.0 with the proper motion to compare with HYG.
   let best;
   for (const g of gaia) {
     const dt = 2000 - GAIA_EPOCH;
@@ -203,13 +195,13 @@ for (const s of near) {
   delete s._rv;
   delete s._dist;
 }
-console.log(`Gaia DR3: ${gaia.length} sources within ${NEAR_PC * 1.25} pc; matched ${matched} of ${near.length} nearby stars (${withGaiaRv} with Gaia radial velocities)`);
+console.log(`Gaia DR4: ${gaia.length} sources within ${NEAR_PC * 1.25} pc; matched ${matched} of ${near.length} nearby stars (${withGaiaRv} with Gaia radial velocities)`);
 
 near.sort((a, b) => Math.hypot(...a.xyz) - Math.hypot(...b.xyz));
 bright.sort((a, b) => a[3] - b[3]);
 
 const credit = 'HYG database v4.1 by David Nash (astronexus), CC BY-SA 4.0 — https://codeberg.org/astronexus/hyg';
-const nearCredit = `${credit}. Distances and motions from ESA Gaia DR3 (gaia field = source_id) where matched.`;
+const nearCredit = `${credit}. Distances and motions from ESA Gaia DR4 (gaia field = DR4 source_id) where matched.`;
 writeFileSync(
   new URL('../public/data/stars-near.json', import.meta.url),
   JSON.stringify({ source: nearCredit, license: 'CC BY-SA 4.0', frame: 'ecliptic J2000; positions in parsecs, velocities v in parsecs per year', maxPc: NEAR_PC, stars: near }) + '\n',

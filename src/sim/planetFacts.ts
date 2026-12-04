@@ -139,8 +139,10 @@ const WIKI_TITLES: Record<string, string> = {
 const PLAIN_MOONS = new Set(['Moon', 'Enceladus']);
 
 /** The Wikipedia link for a real Solar System body. */
-export function wikipediaUrl(name: string, isMoon: boolean): string {
-  const title = WIKI_TITLES[name] ?? (isMoon && !PLAIN_MOONS.has(name) ? `${name}_(moon)` : name.replace(/ /g, '_'));
+export function wikipediaUrl(name: string, isMoon: boolean, parent?: string): string {
+  // Moons known only by a provisional designation (S/2023 S 60) have no article of their own.
+  const listed = isMoon && parent && /^S\/\d{4} /.test(name) ? `Moons_of_${parent}` : undefined;
+  const title = listed ?? WIKI_TITLES[name] ?? (isMoon && !PLAIN_MOONS.has(name) ? `${name}_(moon)` : name.replace(/ /g, '_'));
   return `https://en.wikipedia.org/wiki/${encodeURIComponent(title).replace(/%2F/g, '/')}`;
 }
 

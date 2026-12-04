@@ -26,7 +26,7 @@ import { REAL_BINARY_PRESETS } from './realBinaries';
 import { chicxulub, shoemakerLevy9 } from './impacts';
 import { getGalacticExtras } from './galacticExtras';
 import { loadSStars } from './sStars';
-import { getSolarData, KM_PER_AU, poleScene, realRadiusAu, REAL_COLORS, relativeState, sampleRingRadii, smallBodyState, toScene, type SolarData } from './solarSystemData';
+import { getSolarData, KM_PER_AU, poleScene, realRadiusAu, REAL_COLORS, relativeState, sampleRingRadii, smallBodyState, toScene, type SolarBodyData, type SolarData } from './solarSystemData';
 
 export interface SceneSetup {
   /** Suggested camera distance from the origin (AU). */
@@ -1259,6 +1259,12 @@ export function addSpacecraft(sim: Simulation, data: SolarData, jd: number, size
   return added;
 }
 
+/**
+ * A moon's display colour: its own if known, otherwise neutral grey. Moons sized only from their
+ * brightness are nearly all dark captured irregulars (albedo ~0.04), so they are drawn darker.
+ */
+const moonColor = (m: SolarBodyData): number => REAL_COLORS[m.name] ?? (m.radiusEstimated ? 0x6e6862 : 0xaaa69e);
+
 /** Planet + real moons, at true scale (real radii), positioned for `date` from JPL data. */
 export function loadMoonSystem(sim: Simulation, planetName: string, date: Date, data: SolarData | undefined = getSolarData()): SceneSetup {
   const planetData = data?.byName.get(planetName);
@@ -1271,6 +1277,10 @@ export function loadMoonSystem(sim: Simulation, planetName: string, date: Date, 
   // Real sizes: soften gravity only at ~1.5 km instead of the default 15,000 km, which is larger
   // than Phobos's whole orbit.
   sim.softening = 1e-8;
+  // The hundreds of small moons (under 2 × 10¹⁸ kg: Janus, Phobos, the ring moons and the
+  // irregulars; every large moon and Himalia stay above it) feel the planet, the big moons and the
+  // Sun but pull on nothing. Their pull is negligible, and it keeps a scene of 300 moons cheap.
+  sim.testMass = 1e-12;
   const planet = sim.addBody({ name: planetName, kind: planetKind, mass: planetData.mass, radius: realRadiusAu(planetData), color: planetColor });
   const jd = julianDate(date);
   const moons = data.bodies.filter((b) => b.parent === planetName && b.kind === 'moon');
@@ -1300,7 +1310,7 @@ export function loadMoonSystem(sim: Simulation, planetName: string, date: Date, 
     if (!m.barycentric && mass > 1e-3 * planet.mass) {
       // A heavy moon (Charon, ~12% of Pluto): place both around their common barycentre.
       const f = mass / (planet.mass + mass);
-      sim.addBody({ name: m.name, kind: 'rocky', mass, radius: realRadiusAu(m), color: REAL_COLORS[m.name], x: planet.x + x * (1 - f), y: planet.y + y * (1 - f), z: planet.z + z * (1 - f), vx: planet.vx + vx * (1 - f), vy: planet.vy + vy * (1 - f), vz: planet.vz + vz * (1 - f) });
+      sim.addBody({ name: m.name, kind: 'rocky', mass, radius: realRadiusAu(m), color: moonColor(m), x: planet.x + x * (1 - f), y: planet.y + y * (1 - f), z: planet.z + z * (1 - f), vx: planet.vx + vx * (1 - f), vy: planet.vy + vy * (1 - f), vz: planet.vz + vz * (1 - f) });
       planet.x -= x * f;
       planet.y -= y * f;
       planet.z -= z * f;
@@ -1308,7 +1318,7 @@ export function loadMoonSystem(sim: Simulation, planetName: string, date: Date, 
       planet.vy -= vy * f;
       planet.vz -= vz * f;
     } else {
-      sim.addBody({ name: m.name, kind: 'rocky', mass, radius: realRadiusAu(m), color: REAL_COLORS[m.name], x: cx + x, y: cy + y, z: cz + z, vx: cvx + vx, vy: cvy + vy, vz: cvz + vz });
+      sim.addBody({ name: m.name, kind: 'rocky', mass, radius: realRadiusAu(m), color: moonColor(m), x: cx + x, y: cy + y, z: cz + z, vx: cvx + vx, vy: cvy + vy, vz: cvz + vz });
     }
     const period = 360 / m.elements.n / 365.25; // years
     innerPeriod = Math.min(innerPeriod, period);
@@ -1344,7 +1354,9 @@ export function loadMoonSystem(sim: Simulation, planetName: string, date: Date, 
     focus: planetName,
     timeScale: Math.max(1e-5, innerPeriod / 6),
     elevation: 0.5,
-    tip: `${planetName} and its moons on ${date.toISOString().slice(0, 10)}, at true scale, from JPL Horizons mean orbits.${
+    tip: `${planetName} and ${moons.length === 1 ? 'its moon' : `all ${moons.length} of its known moons`} on ${date.toISOString().slice(0, 10)}, at true scale, from JPL Horizons mean orbits.${
+      moons.some((m) => m.radiusEstimated) ? ' Most small moons have never been resolved, so their sizes are estimated from their brightness.' : ''
+    }${
       ringCount ? ` The rings are ${ringCount.toLocaleString('en-US')} particles at the real radii from NASA's ring fact sheet, in Saturn's true equatorial plane.` : ''
     } The Sun is at its real distance; the planet's oblateness is left out, so orbits slowly drift from reality.`,
   };
@@ -1366,11 +1378,11 @@ const moonSystem = (id: string, planet: string, name: string, description: strin
 
 const earthMoon = moonSystem('earth-moon', 'Earth', 'Earth & Moon (real)', 'The Earth and Moon at true scale and their real positions today.');
 const marsMoons = moonSystem('mars-moons', 'Mars', 'Mars & moons (real)', 'Phobos and Deimos, Mars’s tiny captured-looking moons, at true scale.');
-const jupiterMoons = moonSystem('jupiter-moons', 'Jupiter', 'Jupiter & moons (real)', 'Io, Europa, Ganymede, Callisto and Amalthea at their real positions today. Watch the 1:2:4 Laplace resonance.');
-const saturnMoons = moonSystem('saturn-moons', 'Saturn', 'Saturn & moons (real)', 'Nine of Saturn’s moons, from Mimas to distant retrograde Phoebe, at true scale.');
-const uranusMoons = moonSystem('uranus-moons', 'Uranus', 'Uranus & moons (real)', 'The five major moons of Uranus, orbiting on their side like the planet itself.');
-const neptuneMoons = moonSystem('neptune-moons', 'Neptune', 'Neptune & moons (real)', 'Triton on its retrograde orbit, Proteus, and Nereid on a wildly eccentric one.');
-const plutoCharon = moonSystem('pluto-charon', 'Pluto', 'Pluto & Charon (real)', 'Pluto and Charon orbit a point in empty space between them; Nix and Hydra circle both.');
+const jupiterMoons = moonSystem('jupiter-moons', 'Jupiter', 'Jupiter & moons (real)', 'All of Jupiter’s known moons at their real positions today: Io, Europa, Ganymede and Callisto in their 1:2:4 Laplace resonance, the small inner moons, and swarms of distant, mostly backwards irregular moons.');
+const saturnMoons = moonSystem('saturn-moons', 'Saturn', 'Saturn & moons (real)', 'All of Saturn’s known moons at true scale: ring moonlets, shepherds, Titan, and some 250 tiny captured moons far out, most of them orbiting backwards.');
+const uranusMoons = moonSystem('uranus-moons', 'Uranus', 'Uranus & moons (real)', 'All of Uranus’s known moons: the inner ring moons, the five major moons orbiting on their side like the planet itself, and the distant irregulars.');
+const neptuneMoons = moonSystem('neptune-moons', 'Neptune', 'Neptune & moons (real)', 'All of Neptune’s known moons: the inner ring moons, Triton on its retrograde orbit, Nereid on a wildly eccentric one, and the distant irregulars.');
+const plutoCharon = moonSystem('pluto-charon', 'Pluto', 'Pluto & Charon (real)', 'Pluto and Charon orbit a point in empty space between them; Styx, Nix, Kerberos and Hydra circle both.');
 
 export const PRESETS: Preset[] = [
   solarSystem,

@@ -3,9 +3,9 @@ import { G } from './units';
 import type { SpacecraftData } from './spacecraft';
 
 /**
- * Real Solar System data bundled from NASA/JPL (see scripts/build-solar-system.mjs and
- * scripts/build-small-bodies.mjs): osculating orbital elements at an epoch, propagated to any
- * date with two-body Kepler motion, plus physical properties.
+ * Real Solar System data bundled from NASA/JPL (see scripts/build-solar-system.mjs,
+ * scripts/build-moons.mjs and scripts/build-small-bodies.mjs): orbital elements at an epoch,
+ * propagated to any date with two-body Kepler motion, plus physical properties.
  *
  * All vectors returned here are in the J2000 ecliptic frame (x, y, z), in AU and AU/yr.
  * Use `toScene` to convert to scene coordinates (x, z, −y).
@@ -59,6 +59,16 @@ export interface SolarBodyData {
   retrograde?: boolean;
   /** Elements are relative to the parent system's barycentre (Nix and Hydra around Pluto–Charon). */
   barycentric?: boolean;
+  /** Provisional designation of a named moon (e.g. S/2003 J 5), from public/data/moons.json. */
+  designation?: string;
+  /** IAU Roman-numeral label (e.g. JLVII). */
+  roman?: string;
+  /** The radius is estimated from the moon's brightness with an assumed albedo. */
+  radiusEstimated?: boolean;
+  /** Orbital group (e.g. Norse, Inuit, Gallic, Himalia). */
+  group?: string;
+  /** Year of discovery. */
+  discovered?: number;
   elements: Elements;
 }
 
@@ -276,6 +286,12 @@ export function poleScene(body: SolarBodyData): V3 | undefined {
 }
 
 /** Real radius in AU, if known. */
+/** Whether a body is a real moon from the loaded data, with its mass unchanged (within 1%). */
+export function isRealMoon(name: string, mass: number, data: SolarData | undefined = cached): boolean {
+  const real = data?.byName.get(name);
+  return real?.kind === 'moon' && (real.mass === undefined || Math.abs(mass / real.mass - 1) < 0.01);
+}
+
 export function realRadiusAu(body: SolarBodyData): number | undefined {
   return body.radiusKm ? body.radiusKm / KM_PER_AU : undefined;
 }
@@ -293,15 +309,25 @@ interface RawSmall {
   bodies: [string, number, number, number, number, number, number, number, number][];
 }
 
-export function parseSolarData(solar: RawSolar, small?: RawSmall, rings?: { rings: SaturnRing[]; gaps?: RingGap[] }, craft?: { craft: SpacecraftData[] }, interstellar?: { objects: InterstellarObject[] }): SolarData {
+export function parseSolarData(
+  solar: RawSolar,
+  small?: RawSmall,
+  rings?: { rings: SaturnRing[]; gaps?: RingGap[] },
+  craft?: { craft: SpacecraftData[] },
+  interstellar?: { objects: InterstellarObject[] },
+  moons?: RawSolar,
+): SolarData {
+  // The smaller moons (scripts/build-moons.mjs) join the large ones from solar-system.json.
+  const known = new Set(solar.bodies.map((b) => b.name));
+  const bodies = [...solar.bodies, ...(moons?.bodies ?? []).filter((b) => b.kind === 'moon' && !known.has(b.name))];
   return {
     interstellar: interstellar?.objects,
     rings: rings?.rings,
     ringGaps: rings?.gaps?.filter((g) => g.inner !== undefined && g.outer !== undefined),
     spacecraft: craft?.craft,
     epoch: solar.epoch,
-    bodies: solar.bodies,
-    byName: new Map(solar.bodies.map((b) => [b.name, b])),
+    bodies,
+    byName: new Map(bodies.map((b) => [b.name, b])),
     small: (small?.bodies ?? []).map(([name, a, e, i, node, peri, M, epoch, c]) => ({
       name,
       el: [a, e, i, node, peri, M, epoch],
@@ -341,8 +367,11 @@ export function loadSolarData(baseUrl = import.meta.env.BASE_URL): Promise<Solar
     fetch(`${baseUrl}data/interstellar.json`)
       .then((r) => (r.ok ? (r.json() as Promise<{ objects: InterstellarObject[] }>) : undefined))
       .catch(() => undefined),
-  ]).then(([solar, small, rings, craft, interstellar]) => {
-    cached = parseSolarData(solar, small, rings, craft, interstellar);
+    fetch(`${baseUrl}data/moons.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<RawSolar>) : undefined))
+      .catch(() => undefined),
+  ]).then(([solar, small, rings, craft, interstellar, moons]) => {
+    cached = parseSolarData(solar, small, rings, craft, interstellar, moons);
     return cached;
   });
   return loading;

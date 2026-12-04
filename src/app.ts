@@ -889,6 +889,7 @@ export class App {
       units: 'au-yr',
       particleCullDistance: PARTICLE_CULL_DISTANCE,
       absorbParticles: true,
+      testMass: 0,
     });
   }
 

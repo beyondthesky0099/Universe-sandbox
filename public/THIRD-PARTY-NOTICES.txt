@@ -595,6 +595,12 @@ SOFTWARE.
   (ssd.jpl.nasa.gov/horizons). The 4,000 small bodies come from the JPL Small-Body Database
   Query API. Rebuild them with `node scripts/build-solar-system.mjs` and
   `node scripts/build-small-bodies.mjs`.
+- All the other known moons (`public/data/moons.json`): orbits from NASA/JPL Horizons, fitted
+  the same way as the large moons. Measured sizes and masses come from the JPL Planetary Satellite
+  Physical Parameters table (ssd.jpl.nasa.gov/sats/phys_par). The other sizes, the orbital groups
+  and the discovery years come from Wikipedia's "Moons of Jupiter/Saturn/Uranus/Neptune" tables
+  (CC BY-SA 4.0), which compile the discovery papers and MPC circulars; most of those sizes are
+  estimated from brightness. Rebuild with `node scripts/build-moons.mjs`.
 - Horizons has no mass or size for Eris, Haumea or Makemake, so those values come from
   published papers, cited in the build script. The Makemake mass is an estimate. Masses of
   comets and the smallest moons are estimated from their size and an assumed density, and

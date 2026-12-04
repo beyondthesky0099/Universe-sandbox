@@ -109,6 +109,7 @@ const KIND_SYNONYMS: [RegExp, string][] = [
   [/cluster/i, 'clusters'],
   [/galaxy/i, 'galaxies'],
   [/exoplanet|planetary system/i, 'exoplanets planets'],
+  [/^moon of/i, 'moons satellite satellites'],
   [/^star$/i, 'stars'],
   [/gravitational/i, 'gw merger'],
   [/scenario/i, 'scenarios presets'],

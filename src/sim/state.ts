@@ -53,6 +53,8 @@ export interface SimSettings {
   /** Distance beyond which test particles are discarded, and whether bodies absorb them. */
   particleCullDistance?: number;
   absorbParticles?: boolean;
+  /** Bodies lighter than this are test bodies (Simulation.testMass). */
+  testMass?: number;
   /** Planet formation in a gas disc (planetFormation.ts). */
   formation?: FormationSettings;
   /** Only sent to the physics worker; never saved into files or links. */
@@ -117,6 +119,7 @@ export function captureState(sim: Simulation, opts: CaptureOptions = {}): SimSta
       units: sim.units,
       particleCullDistance: sim.particleCullDistance,
       absorbParticles: sim.absorbParticles,
+      ...(sim.testMass ? { testMass: sim.testMass } : {}),
       ...(sim.formation ? { formation: { ...sim.formation } } : {}),
     },
     bodies: sim.bodies.map((b) => ({
@@ -170,7 +173,7 @@ export function restoreState(sim: Simulation, state: SimState): void {
   sim.clear();
   sim.time = state.time;
   // Older files have no trueScale: they were saved with game sizes.
-  Object.assign(sim, { trueScale: false, units: 'au-yr', particleCullDistance: PARTICLE_CULL_DISTANCE, absorbParticles: true, formation: undefined }, state.settings);
+  Object.assign(sim, { trueScale: false, units: 'au-yr', particleCullDistance: PARTICLE_CULL_DISTANCE, absorbParticles: true, testMass: 0, formation: undefined }, state.settings);
   if (sim.formation) sim.formation = { ...sim.formation };
   for (const b of state.bodies) sim.addBody({ ...b });
   if (state.particles) {

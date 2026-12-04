@@ -9,7 +9,7 @@ import { parseNebulae } from '../src/sim/nebulae';
 import { PRESETS } from '../src/sim/presets';
 import { normalize, SearchIndex, type SearchEntry } from '../src/ui/search';
 import {
-  activityEntries, clusterEntries, compactEntries, exoplanetEntries, galacticObjectEntries, famousMapEntries, galaxyEntries, inSkyAction, nebulaEntries, pulsarEntries, skyBodyEntries, starEntries, structureEntries,
+  activityEntries, clusterEntries, compactEntries, moonEntries, exoplanetEntries, galacticObjectEntries, famousMapEntries, galaxyEntries, inSkyAction, nebulaEntries, pulsarEntries, skyBodyEntries, starEntries, structureEntries,
 } from '../src/ui/searchSources';
 import { flattenObjects } from '../src/sim/galacticObjects';
 import { universeEntries } from '../src/sim/galaxies';
@@ -31,6 +31,7 @@ index.add(famousMapEntries(famous.map));
 index.add(pulsarEntries(parsePulsars(data('pulsars.json'))));
 index.add(galacticObjectEntries(flattenObjects(data('galactic-objects.json'))));
 index.add(structureEntries());
+index.add(moonEntries([...data('solar-system.json').bodies, ...data('moons.json').bodies].filter((b) => b.kind === 'moon')));
 index.add(
   activityEntries({
     presets: PRESETS, lessons: LESSONS, challenges: CHALLENGES,

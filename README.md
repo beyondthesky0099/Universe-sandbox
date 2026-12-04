@@ -189,8 +189,14 @@ important ones stay and the rest fade out until you zoom in and there's room for
   Juno and Rosetta. Pick 1989 to catch Voyager 2 at Neptune, or 2015 for New Horizons at
   Pluto. They're drawn as cyan diamonds and can be steered with the transfer planner.
 - **Real moon systems at true scale:** Earth & Moon, Mars, Jupiter, Saturn, Uranus, Neptune and
-  Pluto–Charon. There are 28 moons, each at its real position for today, and the real Sun at
-  its true distance lights each scene and pulls on the moons. Saturn's C, B and A
+  Pluto–Charon, with **every known moon**: all 460 in JPL Horizons, from Saturn's ring moonlets
+  to the swarms of tiny, mostly backwards irregular moons millions of kilometres out. Each is at
+  its real position for today, and the real Sun at its true distance lights each scene and
+  pulls on the moons. Search finds any moon by name or designation ("Himalia", "S/2023 S 60",
+  "moons of Uranus") and takes you to it. Most small moons have never been resolved, so their
+  sizes are estimates from brightness, and the body panel says so. The small moons (under
+  2 × 10¹⁸ kg) are test bodies: they feel the planet, the big moons and the Sun, but their own
+  negligible pull is left out, which keeps a scene of 300 moons fast. Saturn's C, B and A
   rings, the Cassini Division and the F ring are 6,000 orbiting particles at the radii from
   NASA's ring fact sheet, with density weighted by optical depth. Moons use mean orbits
   fitted to about 200 orbits of Horizons data, and they stay within 5% of JPL's positions
@@ -1277,6 +1283,12 @@ change; a test checks they are current.
   (ssd.jpl.nasa.gov/horizons). The 4,000 small bodies come from the JPL Small-Body Database
   Query API. Rebuild them with `node scripts/build-solar-system.mjs` and
   `node scripts/build-small-bodies.mjs`.
+- All the other known moons (`public/data/moons.json`): orbits from NASA/JPL Horizons, fitted
+  the same way as the large moons. Measured sizes and masses come from the JPL Planetary Satellite
+  Physical Parameters table (ssd.jpl.nasa.gov/sats/phys_par). The other sizes, the orbital groups
+  and the discovery years come from Wikipedia's "Moons of Jupiter/Saturn/Uranus/Neptune" tables
+  (CC BY-SA 4.0), which compile the discovery papers and MPC circulars; most of those sizes are
+  estimated from brightness. Rebuild with `node scripts/build-moons.mjs`.
 - Horizons has no mass or size for Eris, Haumea or Makemake, so those values come from
   published papers, cited in the build script. The Makemake mass is an estimate. Masses of
   comets and the smallest moons are estimated from their size and an assumed density, and

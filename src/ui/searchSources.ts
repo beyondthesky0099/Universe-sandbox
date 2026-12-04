@@ -194,6 +194,57 @@ export function smallBodyEntries(bodies: { name: string; kind: 'dwarf' | 'astero
   }));
 }
 
+/** Each planet's real moon-system scenario (presets.ts). */
+const MOON_PRESET: Record<string, string> = { Earth: 'earth-moon', Mars: 'mars-moons', Jupiter: 'jupiter-moons', Saturn: 'saturn-moons', Uranus: 'uranus-moons', Neptune: 'neptune-moons', Pluto: 'pluto-charon' };
+
+export interface MoonInfo {
+  name: string;
+  parent: string;
+  radiusKm?: number;
+  radiusEstimated?: boolean;
+  designation?: string;
+  roman?: string;
+  group?: string;
+  discovered?: number;
+}
+
+/** "14 km across", "about 3 km across", "under 1 km across". */
+export function moonSize(m: Pick<MoonInfo, 'radiusKm' | 'radiusEstimated'>): string | undefined {
+  if (!m.radiusKm) return undefined;
+  const d = 2 * m.radiusKm;
+  if (d < 1) return `${m.radiusEstimated ? 'about' : ''} ${+d.toPrecision(1)} km across`.trim();
+  return `${m.radiusEstimated ? 'about ' : ''}${Math.round(d).toLocaleString('en-US')} km across`;
+}
+
+/** "Norse group (Phoebe)", "inner ring", "Himalia" → "Himalia group". */
+export const moonGroup = (group: string): string => (/^[A-Z][a-z]+$/.test(group) ? `${group} group` : group);
+
+/** Every known moon (Earth's Moon has its own Sky entry): found from anywhere, it opens its planet's real moon system, following the moon. */
+export function moonEntries(moons: MoonInfo[]): SearchEntry[] {
+  return moons.flatMap((m) => {
+    const preset = MOON_PRESET[m.parent];
+    if (!preset || m.name === 'Moon') return [];
+    // The IAU label ("JLVII") but not "Jupiter LVII": the planet's name in every moon's name
+    // would outrank the big moons when listing "moons of Jupiter".
+    const aliases = [m.designation, m.roman].filter((a): a is string => !!a);
+    const provisional = /^S\/\d{4}/.test(m.name);
+    const size = moonSize(m);
+    const detail = [m.group ? moonGroup(m.group) : undefined, size, m.discovered ? `found ${m.discovered}` : undefined].filter(Boolean).join(' · ');
+    return [
+      {
+        name: m.name,
+        aliases: aliases.length ? aliases : undefined,
+        kind: `Moon of ${m.parent}`,
+        detail: detail || 'in its planet\u2019s system at true scale',
+        // Big moons first, largest first (Titan 73, Mimas 61), then the other named ones, then the
+        // provisional designations.
+        rank: (m.radiusKm ?? 0) > 150 ? 60 + Math.min(15, m.radiusKm! / 200) : provisional ? 8 : 30,
+        action: { type: 'preset', id: preset, focus: m.name },
+      },
+    ];
+  });
+}
+
 /** Galaxies in the Universe tab. */
 export function galaxyEntries(list: LocalGalaxy[]): SearchEntry[] {
   return list.map((g) => {

@@ -186,6 +186,11 @@ const FRAGMENT = /* glsl */ `
   uniform highp sampler3D uNoise;
   uniform sampler2D uPhoto;
   uniform float uHasPhoto;
+  uniform sampler2D uInset;  // a sharper close-up inside the photograph (a Webb picture)
+  uniform vec4 uInsetCover;  // Webb's footprint in the close-up: centre, then the inverse of its half-axes
+  uniform vec2 uInsetCoverC;
+  uniform vec4 uInsetRect;   // its square in the photograph: u, v, width, height
+  uniform float uHasInset;
   uniform vec3 uCenter;
   uniform float uRadius;
   uniform mat3 uAxes;
@@ -202,6 +207,37 @@ const FRAGMENT = /* glsl */ `
 
   float n3(vec3 p) { return texture(uNoise, p).r; }
   float r3(vec3 p) { return texture(uNoise, p).g; }
+
+  // The close-up's texture coordinates at local point q.xy, and how much of it shows there (0 outside,
+  // 1 well inside, blended across its edge).
+  // How much the close-up shows from where the camera is (set in main): it fades in on approach.
+  float gInsetFade = 0.0;
+  vec2 insetUv(vec2 xy) { return (xy * 0.5 + 0.5 - uInsetRect.xy) / uInsetRect.zw; }
+  float insetWeight(vec2 xy) {
+    if (gInsetFade <= 0.0) return 0.0;
+    vec2 iu = insetUv(xy);
+    // Inside both the square and Webb's footprint (a rotated rectangle: |s|, |t| < 1 inside).
+    vec2 st = mat2(uInsetCover.xy, uInsetCover.zw) * (iu - uInsetCoverC);
+    float inFoot = min(1.0 - abs(st.x), 1.0 - abs(st.y));
+    float inSquare = min(min(iu.x, 1.0 - iu.x), min(iu.y, 1.0 - iu.y));
+    return smoothstep(0.0, 0.15, min(inFoot, inSquare)) * gInsetFade;
+  }
+
+  // A close-up (a Webb picture) is a sheet across the nebula's middle (local z = 0), facing Earth: a
+  // ray crosses it at one point, so it stays sharp from close by, where a ray slants through the
+  // volume's depth and would blur anything smaller than that depth. Its light and dust are what the
+  // volume would hold along a line of sight through it (field, shape 0, integrated over depth).
+  void insetSheet(vec2 xy, out vec3 emit, out float tau) {
+    emit = vec3(0.0);
+    tau = 0.0;
+    float w = insetWeight(xy);
+    if (w <= 0.0 || dot(xy, xy) > 1.0) return;
+    vec3 ph = texture2D(uInset, insetUv(xy)).rgb;
+    float lum = dot(ph, vec3(0.3, 0.5, 0.2));
+    float gas = max(0.0, lum - 0.04) * w;
+    emit = ph / max(lum, 0.03) * 2.0 * gas * uGain;
+    tau = 1.4 * gas;
+  }
 
   // Emission (light per unit length) and extinction at local point q (|q| < 1 inside).
   void field(vec3 q, out vec3 emit, out float sigma) {
@@ -221,10 +257,12 @@ const FRAGMENT = /* glsl */ `
       // and the volume reproduces it from there: the gas is spread in depth with a profile whose
       // integral along the line of sight is the picture's brightness. Where it is read shifts a
       // little with depth, so seen from the side its features don't stretch into columns.
-      vec2 uv = q.xy * 0.5 + 0.5 + w.xy * 0.04 * clamp(abs(q.z) * 2.0, 0.0, 1.0);
+      vec2 shift = w.xy * 0.04 * clamp(abs(q.z) * 2.0, 0.0, 1.0);
+      vec2 uv = q.xy * 0.5 + 0.5 + shift;
       vec3 ph = texture2D(uPhoto, uv).rgb;
       float lum = dot(ph, vec3(0.3, 0.5, 0.2));
-      float gas = max(0.0, lum - 0.04);
+      // Within a close-up the gas is drawn as a sheet instead (insetSheet), so not here.
+      float gas = max(0.0, lum - 0.04) * (1.0 - insetWeight(q.xy));
       float rxy = length(q.xy);
       float h = sqrt(max(0.0, 1.0 - rxy * rxy)) * (0.3 + 0.5 * gas) + 0.03;
       float mid = (n3(vec3(q.xy * 0.4, 0.5) + uSeed) - 0.5) * 1.2 * h;
@@ -294,8 +332,26 @@ const FRAGMENT = /* glsl */ `
     mat3 toLocal = transpose(uAxes);
     vec3 L = vec3(0.0);
     float T = 1.0;
+    // Where the ray crosses a close-up's sheet (local z = 0), if it does.
+    vec3 qo = toLocal * (ro - uCenter) / uRadius, qd = toLocal * rd / uRadius;
+    // From afar a flat sheet would show as a card inside the volume, and the photograph there has
+    // detail enough: the close-up comes in from 6 to 3 times its own width away.
+    if (uHasInset > 0.5) {
+      vec3 c = vec3((uInsetRect.xy + uInsetRect.zw * 0.5 - 0.5) * 2.0, 0.0);
+      gInsetFade = 1.0 - smoothstep(3.0, 6.0, length(qo - c) / (2.0 * uInsetRect.z));
+    }
+    float tSheet = gInsetFade > 0.0 && abs(qd.z) > 1e-6 ? -qo.z / qd.z : -1.0;
+    if (tSheet < t0 || tSheet > t1) tSheet = -1.0;
     for (int i = 0; i < 128; i++) {
       if (float(i) >= uSteps) break;
+      if (tSheet >= 0.0 && tSheet < t + dt) {
+        vec3 se;
+        float tau;
+        insetSheet((qo + qd * tSheet).xy, se, tau);
+        L += T * se * (tau > 1e-4 ? (1.0 - exp(-tau)) / tau : 1.0);
+        T *= exp(-tau);
+        tSheet = -1.0;
+      }
       vec3 q = toLocal * (ro + rd * t - uCenter) / uRadius;
       vec3 e;
       float s;
@@ -334,7 +390,7 @@ export interface NebulaVolumeSpec {
   /** Photographed nebulae: the atlas, the picture's rectangle in it (texture space), and its axes
    * (right, up as seen from Earth; forward away from Earth). The picture spans the volume's width;
    * its stars are removed before use (starlessGas). */
-  photo?: { atlas: THREE.Texture; rect: [number, number, number, number]; hdUrl?: string; gain?: number };
+  photo?: { atlas: THREE.Texture; rect: [number, number, number, number]; hdUrl?: string; gain?: number; inset?: { url: string; rect: [number, number, number, number]; cover: [number, number, number, number, number, number] } };
   axes?: { right: [number, number, number]; up: [number, number, number]; forward: [number, number, number] };
   /** A dark cloud with a picture: drawn from the picture only when glowing gas lies behind it (the Horsehead). */
   backlitOnly?: boolean;
@@ -349,6 +405,7 @@ export class NebulaRaymarch {
   readonly mesh: THREE.Mesh;
   private readonly material: THREE.ShaderMaterial;
   private gas?: THREE.DataTexture;
+  private inset?: THREE.DataTexture;
   private readonly spec: NebulaVolumeSpec;
 
   constructor(spec: NebulaVolumeSpec, steps: number) {
@@ -364,6 +421,11 @@ export class NebulaRaymarch {
         uNoise: { value: noise3D() },
         uPhoto: { value: this.gas ?? null },
         uHasPhoto: { value: this.gas ? 1 : 0 },
+        uInset: { value: null },
+        uInsetRect: { value: new THREE.Vector4(0, 0, 1, 1) },
+        uInsetCover: { value: new THREE.Vector4(1, 0, 0, 1) },
+        uInsetCoverC: { value: new THREE.Vector2(0.5, 0.5) },
+        uHasInset: { value: 0 },
         uCenter: { value: new THREE.Vector3(...spec.center) },
         uRadius: { value: spec.radius },
         uAxes: { value: new THREE.Matrix3().set(ax.right[0], ax.up[0], ax.forward[0], ax.right[1], ax.up[1], ax.forward[1], ax.right[2], ax.up[2], ax.forward[2]) },
@@ -412,9 +474,32 @@ export class NebulaRaymarch {
     u.uShape.value = SHAPE_ID.photo;
   }
 
+  /** Lay a sharper close-up into the photograph (its square in texture space), once it has loaded. */
+  setInset(image: THREE.Texture, rect: [number, number, number, number], cover: [number, number, number, number, number, number]): void {
+    if (!this.gas) return;
+    const picture = gasTexture(image, [0, 0, 1, 1]);
+    if (!picture) return;
+    // No mipmaps: inside the raymarch loop the read position jumps between neighbouring pixels,
+    // so the GPU would take the coarsest level and the close-up would lose all its detail.
+    picture.tex.minFilter = THREE.LinearFilter;
+    picture.tex.generateMipmaps = false;
+    this.inset?.dispose();
+    this.inset = picture.tex;
+    const u = this.material.uniforms;
+    u.uInset.value = picture.tex;
+    (u.uInsetRect.value as THREE.Vector4).set(...rect);
+    // Footprint: texture coordinates → (s, t) along its two half-axes, the inverse of [a b].
+    const [cx, cy, ax, ay, bx, by] = cover;
+    const det = ax * by - ay * bx;
+    (u.uInsetCover.value as THREE.Vector4).set(by / det, -ay / det, -bx / det, ax / det); // mat2 columns
+    (u.uInsetCoverC.value as THREE.Vector2).set(cx, cy);
+    u.uHasInset.value = 1;
+  }
+
   dispose(): void {
     this.mesh.geometry.dispose();
     this.material.dispose();
     this.gas?.dispose();
+    this.inset?.dispose();
   }
 }

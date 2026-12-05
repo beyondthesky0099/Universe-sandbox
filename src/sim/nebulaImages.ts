@@ -28,6 +28,12 @@ export interface NebulaImage {
    */
   photo?: string;
   photoCredit?: string;
+  /**
+   * A Webb close-up laid into the photograph where it belongs (scripts/build-webb-insets.mjs): what
+   * it shows, its picture (path under data/), its square in the photograph's texture space
+   * [u, v from the bottom, width, height], and its credit.
+   */
+  inset?: { name: string; file: string; rect: [number, number, number, number]; cover: [number, number, number, number, number, number]; credit: string };
   /** Which plates it was made from (DSS2, DSS2 Red + DSS1 Blue, DSS2 Red + SERC-J Blue, Mellinger). */
   source: string;
 }

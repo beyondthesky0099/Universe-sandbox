@@ -22,6 +22,7 @@ import { RadioLobeLayer, type LobePlacement } from './radioLobes';
 import { LaniakeaView } from './laniakeaView';
 import { CosmicShapes } from './cosmicShapes';
 import type { Grb } from '../sim/grbs';
+import type { JwstGalaxies, LittleRedDots } from '../sim/jwstGalaxies';
 import { LocalStructures } from './localStructures';
 import type { LqgQuasar } from '../sim/structures';
 import { BulletCluster } from './bulletCluster';
@@ -344,6 +345,22 @@ export class CosmosView {
 
   setFrbs(bursts: [string, number, number, number, string?][]): void {
     this.cosmicShapes.setFrbs(bursts);
+  }
+
+  setJwstGalaxies(data: JwstGalaxies): void {
+    this.cosmicShapes.setJwstGalaxies(data);
+  }
+
+  setLittleRedDots(data: LittleRedDots): void {
+    this.cosmicShapes.setLittleRedDots(data);
+  }
+
+  setLittleRedDotsVisible(on: boolean): void {
+    this.cosmicShapes.setLittleRedDotsVisible(on);
+  }
+
+  setJwstVisible(on: boolean): void {
+    this.cosmicShapes.setJwstVisible(on);
   }
 
   setFrbsVisible(on: boolean): void {

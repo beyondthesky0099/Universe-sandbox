@@ -447,11 +447,11 @@ export class GalaxyMapUI {
           radius: tiny ? size * 0.6 : photoSize / 2,
           shape: tiny ? n.kind : 'photo',
           seed: k,
-          photo: tiny ? undefined : { set: 2 + image.page, rect, hdUrl },
+          photo: tiny ? undefined : { set: 2 + image.page, rect, hdUrl, inset: image.inset && image.photo ? { url: nebulaHdUrl(image.inset.file), rect: image.inset.rect, cover: image.inset.cover } : undefined },
           axes: pictureAxes(n.l, n.b, n.distanceKpc!),
           centralStar: n.kind === 'pn',
           fade: [[2 + image.page, perPage[image.page].length], [1, glow.length]],
-          credit: image.photo ? image.photoCredit : undefined,
+          credit: image.photo ? (image.inset ? `${image.photoCredit}; ${image.inset.name}: ${image.inset.credit}` : image.photoCredit) : undefined,
         });
         perPage[image.page].push({ pos, size: photoSize, color, tile: rect, minPx: named ? 40 : 14, brightness: 1.1, rotation: 0, puff: 0 });
         glow.push({ pos, size: size * 1.6, color, minPx: named ? 50 : 18, brightness: 0.3, rotation: k, puff: k });

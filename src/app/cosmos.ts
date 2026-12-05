@@ -7,6 +7,7 @@ import { clusterMembers, loadGalaxyCluster } from '../sim/galaxyCluster';
 import { loadRadioLobes, radioAtlasUrl } from '../sim/radioLobes';
 import { loadLaniakea } from '../sim/laniakea';
 import { loadGrbs } from '../sim/grbs';
+import { JWST_CREDIT, loadJwstGalaxies, loadLittleRedDots, LRD_CREDIT } from '../sim/jwstGalaxies';
 import { loadSaraswati } from '../sim/saraswati';
 import { loadHugeLqg } from '../sim/structures';
 import { loadFrbs } from '../sim/frbs';
@@ -110,6 +111,24 @@ export class CosmosUI {
               this.app.cosmos.setGrbsVisible($<HTMLInputElement>('opt-cosmos-grbs').checked);
             })
             .catch(() => undefined);
+          // Galaxies with Webb redshifts (sim/jwstGalaxies.ts).
+          void loadJwstGalaxies()
+            .then((data) => {
+              this.app.cosmos.setJwstGalaxies(data);
+              this.app.cosmos.setJwstVisible($<HTMLInputElement>('opt-cosmos-jwst').checked);
+              this.jwstCount = data.galaxies.length;
+              this.updateCosmosInfo();
+            })
+            .catch(() => undefined);
+          // Webb's little red dots (sim/jwstGalaxies.ts).
+          void loadLittleRedDots()
+            .then((data) => {
+              this.app.cosmos.setLittleRedDots(data);
+              this.app.cosmos.setLittleRedDotsVisible($<HTMLInputElement>('opt-cosmos-lrd').checked);
+              this.lrdCount = data.dots.length;
+              this.updateCosmosInfo();
+            })
+            .catch(() => undefined);
           // Fast radio bursts with host redshifts (sim/frbs.ts).
           void loadFrbs()
             .then((bursts) => {
@@ -125,7 +144,7 @@ export class CosmosUI {
             })
             .catch(() => undefined);
           this.app.cosmosLoaded = true;
-          $('cosmos-credit').textContent = GALAXY_CREDIT;
+          $('cosmos-credit').textContent = `${GALAXY_CREDIT} ${JWST_CREDIT} ${LRD_CREDIT}`;
           this.updateCosmosInfo();
           new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/cmb.jpg`, (tex) => {
             this.app.cosmos.setCmb(tex);
@@ -158,6 +177,10 @@ export class CosmosUI {
     }
   }
 
+  /** How many Webb galaxies are on the map, once loaded. */
+  private jwstCount = 0;
+  private lrdCount = 0;
+
   updateCosmosInfo(): void {
     const all = this.app.cosmos.local;
     const clusters = all.filter((g) => g.kind === 'cluster').length;
@@ -172,6 +195,8 @@ export class CosmosUI {
       `${n.toLocaleString('en-US')} real galaxies of the Local Volume (out to 85 million light-years) at their measured distances and true sizes, plus ${named.toLocaleString('en-US')} named galaxies beyond it (every NGC, IC, UGC, ESO and Markarian galaxy in the 2MASS survey) placed by redshift` +
       (web ? `, and ${web.toLocaleString('en-US')} more tracing the cosmic web out to about 700 million light-years, placed by their redshift.` : '. Loading the cosmic web…') +
       ` Beyond that: ${clusters} rich galaxy clusters (Abell) and the active galactic nuclei of the Véron-Cetty & Véron catalogue: ${quasars.toLocaleString('en-US')} quasars and record holders (violet), out to the most distant galaxy known, ${seyferts.toLocaleString('en-US')} Seyfert galaxies and LINERs (magenta) and ${blazars} blazars (mint), each at the comoving distance for its redshift; ${hosts} of the named galaxies carry such a nucleus themselves, M87, M77 and Centaurus A among them, with the measured mass of the black hole where a paper has one.` +
+      (this.jwstCount ? ` Webb's deep fields reach further: ${this.jwstCount.toLocaleString('en-US')} galaxies with JWST spectroscopic redshifts, from pale blue nearby to deep red beyond redshift 10.` : '') +
+      (this.lrdCount ? ` In the same fields lie ${this.lrdCount} "little red dots" (larger red points): compact objects of the young universe, most seen as they were within 1.5 billion years of the Big Bang. Many are thought to be black holes growing inside dense gas, far more of them than anyone expected.` : '') +
       ' Up close, each galaxy is drawn at its measured tilt and position angle (HyperLEDA) with a bulge, disc, arms and dust to suit its type; the arm pattern and which edge is nearer are illustrative.';
   }
 

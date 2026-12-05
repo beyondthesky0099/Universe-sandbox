@@ -1,5 +1,6 @@
 import { describeFate, stellarFate } from '../sim/stellarFate';
 import { getSolarData } from '../sim/solarSystemData';
+import { WEBB_ATMOSPHERES } from '../sim/jwstAtmospheres';
 import { esiLabel, exoplanetArchiveUrl, planetFacts, wikipediaUrl } from '../sim/planetFacts';
 import { horizonRadius, iscoRadius, radiativeEfficiency } from '../sim/kerr';
 import { neutronFacts } from '../sim/neutronStar';
@@ -117,6 +118,8 @@ export class BodyPanelUI {
     if (f.insolation > 1e-6) rows.push(['Starlight', `${fmt(f.insolation)}× Earth's`], ['Equilibrium temp.', `${Math.round(f.equilibriumK)} K${real?.albedo !== undefined ? ` (albedo ${real.albedo})` : ''}`]);
     if (exoReal?.eqTempK) rows.push(['Measured eq. temp.', `${Math.round(exoReal.eqTempK)} K`]);
     if (exoReal?.year) rows.push(['Discovered', String(exoReal.year)]);
+    const webb = exo ? WEBB_ATMOSPHERES[exo.name] : undefined;
+    if (webb) rows.push(['Webb (JWST) found', webb.found], ['What it means', webb.note], ['Source', webb.ref]);
     if (real?.group) rows.push(['Group', moonGroup(real.group)]);
     if (real?.discovered) rows.push(['Discovered', String(real.discovered)]);
     if (real?.massEstimated && real.kind === 'moon') rows.push(['Mass', 'estimated from its size']);

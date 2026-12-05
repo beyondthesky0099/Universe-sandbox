@@ -149,6 +149,10 @@ describe('every named galaxy, the rich clusters and the quasars', () => {
     expect(far.d).toBeGreaterThan(10000); // comoving Mpc: deep in the observable universe
     expect(far.d).toBeLessThan(14000); // but inside the CMB sphere
     expect(isFamous(far)).toBe(true);
+    // The record (Naidu et al. 2025) lies farther still.
+    const record = entries.find((g) => g.name === 'MoM-z14')!;
+    expect(record.d).toBeGreaterThan(far.d);
+    expect(record.note).toContain('most distant galaxy');
   });
 });
 

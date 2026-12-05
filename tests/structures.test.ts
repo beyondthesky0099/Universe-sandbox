@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { equatorialToGalactic } from '../src/procgen/galaxy';
 import { COSMIC_STRUCTURES, universeEntries } from '../src/sim/galaxies';
 import { galacticToEquatorial, type LqgQuasar, VOIDS, WALLS, wallMembers } from '../src/sim/structures';
-import { sagittariusDistance, sagittariusToGalactic } from '../src/render/localStructures';
+import { SGR_APOCENTRES, sagittariusDistance, sagittariusToGalactic } from '../src/render/localStructures';
 import { loadRealCluster } from '../src/sim/presets';
 import { Simulation } from '../src/sim/simulation';
 
@@ -60,8 +60,32 @@ describe('voids and streams', () => {
     expect(Math.hypot(l - 5.57, b + 14.17)).toBeLessThan(2);
     expect(sagittariusToGalactic(90, 0)[1]).toBeGreaterThan(60);
     expect(sagittariusDistance(0)).toBe(28);
-    expect(sagittariusDistance(71)).toBe(48);
-    expect(sagittariusDistance(-170)).toBe(102);
+  });
+
+  it('puts the Sagittarius apocentres where Belokurov et al. 2014 measure them', () => {
+    const DEG = Math.PI / 180;
+    // Position (kpc, Sun at the origin, x towards the Galactic Centre) at stream longitude L.
+    const at = (L: number) => {
+      const [l, b] = sagittariusToGalactic(L, 0);
+      const d = sagittariusDistance(L);
+      return [d * Math.cos(b * DEG) * Math.cos(l * DEG), d * Math.cos(b * DEG) * Math.sin(l * DEG), d * Math.sin(b * DEG)];
+    };
+    const fromCentre = (v: number[]) => [v[0] - 8.2, v[1], v[2]];
+    const angle = (a: number[], c: number[]) => Math.acos((a[0] * c[0] + a[1] * c[1] + a[2] * c[2]) / Math.hypot(...a) / Math.hypot(...c)) / DEG;
+    const lead = at(SGR_APOCENTRES.leading.L), trail = at(SGR_APOCENTRES.trailing.L);
+    // 47.8 and 102.5 kpc from the Galactic Centre.
+    expect(Math.hypot(...fromCentre(lead))).toBeCloseTo(47.8, 1);
+    expect(Math.hypot(...fromCentre(trail))).toBeCloseTo(102.5, 1);
+    // 93.2 ± 3.5° apart seen from the Centre (99.3° from the Sun).
+    expect(Math.abs(angle(fromCentre(lead), fromCentre(trail)) - 93.2)).toBeLessThan(3.5);
+    expect(Math.abs(angle(lead, trail) - 99.3)).toBeLessThan(3.5);
+    // Both in the northern sky, and each the farthest point of its arm.
+    expect(lead[2]).toBeGreaterThan(0);
+    expect(trail[2]).toBeGreaterThan(0);
+    for (const dL of [-15, 15]) {
+      expect(sagittariusDistance(SGR_APOCENTRES.leading.L + dL)).toBeLessThan(sagittariusDistance(SGR_APOCENTRES.leading.L));
+      expect(sagittariusDistance(SGR_APOCENTRES.trailing.L + dL)).toBeLessThan(sagittariusDistance(SGR_APOCENTRES.trailing.L));
+    }
   });
 });
 

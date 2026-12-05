@@ -334,11 +334,13 @@ const FRAGMENT = /* glsl */ `
     float T = 1.0;
     // Where the ray crosses a close-up's sheet (local z = 0), if it does.
     vec3 qo = toLocal * (ro - uCenter) / uRadius, qd = toLocal * rd / uRadius;
-    // From afar a flat sheet would show as a card inside the volume, and the photograph there has
-    // detail enough: the close-up comes in from 6 to 3 times its own width away.
+    // The close-up is a flat sheet: seen at a slant it would show as a card inside the volume, and
+    // from far off the photograph has detail enough. So it shows when seen near face-on (within
+    // about 50° of Earth's line of sight, either side) and comes in from 16 to 8 times its width away.
     if (uHasInset > 0.5) {
-      vec3 c = vec3((uInsetRect.xy + uInsetRect.zw * 0.5 - 0.5) * 2.0, 0.0);
-      gInsetFade = 1.0 - smoothstep(3.0, 6.0, length(qo - c) / (2.0 * uInsetRect.z));
+      vec3 toCam = qo - vec3((uInsetRect.xy + uInsetRect.zw * 0.5 - 0.5) * 2.0, 0.0);
+      float faceOn = abs(toCam.z) / max(length(toCam), 1e-6);
+      gInsetFade = (1.0 - smoothstep(8.0, 16.0, length(toCam) / (2.0 * uInsetRect.z))) * smoothstep(0.45, 0.75, faceOn);
     }
     float tSheet = gInsetFade > 0.0 && abs(qd.z) > 1e-6 ? -qo.z / qd.z : -1.0;
     if (tSheet < t0 || tSheet > t1) tSheet = -1.0;

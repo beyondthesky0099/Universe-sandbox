@@ -527,7 +527,7 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
 - **The most distant galaxy known:** MoM-z14 (redshift 14.44, seen 280 million years after the Big Bang; Naidu et al. 2025), which took the record from JADES-GS-z14-0 (14.18).
 - **Little red dots:** the 341 compact red objects of Kocevski et al. 2024, in the same deep fields, drawn as larger red points. Many are thought to be black holes growing inside dense gas.
 - **Exoplanet atmospheres:** 18 planets' cards (WASP-39 b, K2-18 b, TRAPPIST-1 b, 55 Cancri e, ...) say what Webb found in their atmospheres, what it means, and the paper.
-- **The Pillars of Creation up close:** fly into the Eagle Nebula and Webb's picture of the pillars (2022) is laid into it where they are. It's drawn as a sheet across the nebula's middle, so it stays sharp up close, and it fades in only as you approach.
+- **The Pillars of Creation up close:** search for "Pillars of Creation" and you fly right up to them, inside the Eagle Nebula, where Webb's picture of the pillars (2022) is laid in. It's drawn as a sheet across the nebula's middle, so it stays sharp up close. It shows when you face it roughly from Earth's side and fades out when seen edge-on or from far away (zooming in on the Eagle, it appears below the centre).
   - `node scripts/build-webb-insets.mjs` builds it, after `build-nebula-photos.mjs`. The Carina "Cosmic Cliffs" (NGC 3324) and the Tarantula Nebula (in the Large Magellanic Cloud) have no nebula volume on the map yet to lay a Webb picture into.
 - Toggles: "Webb deep fields (JWST)" and "Little red dots (JWST)" on the Universe tab.
 

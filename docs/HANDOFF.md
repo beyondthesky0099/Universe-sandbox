@@ -234,7 +234,12 @@ The user asked "Did we use JWST?" and then listed what was missing. Done on bran
   - Render (`nebulaRaymarch.ts`): the close-up is a sheet at local z = 0 (`insetSheet`). Each ray
     adds it once, where it crosses the sheet.
     - The volume's own gas is removed under the footprint (`insetWeight`).
-    - The close-up fades in from 6 to 3 times its width away (`gInsetFade`).
+    - `gInsetFade`: it shows within about 50° of face-on and fades in from 16 to 8 times its width
+      away. The user couldn't find it with a 3–6× distance fade: zooming in on the Eagle moves the
+      camera towards the centre, which is in the sheet's plane, so it was seen edge-on.
+    - Search: "Pillars of Creation" is its own result (`NEBULA_FEATURES` in `searchSources.ts`),
+      flying to the close-up from Earth's side (`flyToPoint` already looks from the Sun at
+      photographed nebulae).
   - Lesson: a close-up drawn as part of the volume blurs completely, from parallax. Up close the
     rays slant through the volume's depth, which is far larger than the inset. A thin volume needs
     more steps than the 72 budgeted, and turning off mipmaps didn't help.

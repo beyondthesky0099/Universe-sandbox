@@ -568,6 +568,37 @@ the ELP-2000/82 lunar theory (Meeus), and the planets from JPL's approximate ele
 check positions against JPL Horizons at three sites and four dates: the Moon is within half an
 arcminute and most planets within one.
 
+**Other wavelengths:** the Sky tab's Layers pane has a Wavelength menu that shows the whole sky as
+telescopes see it in other kinds of light. Each band is a real all-sky survey, placed where it
+really is on your sky, and each comes with a note on what you're seeing and its credit:
+- radio at 408 MHz;
+- the 21 cm line of hydrogen;
+- the microwave background;
+- carbon monoxide in molecular clouds;
+- far, mid and near-infrared;
+- hydrogen-alpha;
+- ultraviolet;
+- X-rays;
+- gamma rays.
+
+In these views daylight doesn't matter (radio telescopes work by day), the stars dim to a guide,
+and the catalogue outlines hide. The maps are built by `node scripts/build-sky-bands.mjs`, through
+the CDS hips2fits service and NASA SkyView.
+
+The **Galaxy Map** (Galaxy pane) and the **Universe** map (Find pane) have the same Wavelength
+menu. Only what shines in that light stays on the map, each layer still following its checkbox,
+and a note says what you're seeing:
+- **Galaxy Map:** the Milky Way's stars, glow and dust change with the light. In radio and gamma
+  rays the stars go almost dark, and pulsars, masers and the giant bubbles stay. In the far
+  infrared the dust lanes glow instead of blocking. In the near infrared you see through the dust to
+  the stars. In X-rays the X-ray binaries, the hot Local Bubble and the eROSITA bubbles remain; in
+  gamma rays, the Fermi bubbles.
+- **Universe:** ordinary galaxies dim where they're faint. Radio keeps the radio lobes, quasars,
+  blazars and fast radio bursts. Microwaves bring up the afterglow of the Big Bang and the galaxy
+  clusters. X-rays keep the clusters (their hot gas), the active nuclei and the gamma-ray bursts;
+  gamma rays the blazars and the bursts. In radio, hydrogen, the infrared, X-rays and gamma rays
+  the Zone of Avoidance goes, since that light passes through the Milky Way's dust.
+
 ### Point your phone at the sky
 On a phone or tablet, open the Sky tab and press **📱 Point at the sky**, then hold the phone up.
 The view follows the phone through its motion sensors, so whatever it points at is what the
@@ -1305,6 +1336,20 @@ change; a test checks they are current.
   model (Konietzka et al. 2024, Nature 628, 62; Harvard Dataverse doi:10.7910/DVN/F98QHY, CC0);
   and the Local Bubble's shell (Pelgrims et al. 2020, A&A 636, L17; doi:10.7910/DVN/RHPVNC, CC0).
   The 68 NANOGrav 15-year pulsars are from Agazie et al. 2023 (ApJL 951, L9, table 5).
+- The sky in other wavelengths (`node scripts/build-sky-bands.mjs`): reprojected by the CDS hips2fits
+  service (Fernique et al. 2015, A&A 578, A114) and NASA SkyView (HEASARC). The surveys:
+  - 408 MHz: Haslam et al. 1982 (A&AS 47, 1), reprocessed by Remazeilles et al. 2015 (MNRAS 451,
+    4311), LAMBDA/NASA.
+  - 21 cm: HI4PI Collaboration 2016 (A&A 594, A116).
+  - Microwave: the WMAP map above.
+  - CO: Dame, Hartmann & Thaddeus 2001 (ApJ 547, 792).
+  - Far infrared: IRAS/IRIS (Miville-Deschênes & Lagache 2005, ApJS 157, 302).
+  - 12 µm: Meisner & Finkbeiner 2014 (ApJ 781, 5), from NASA's WISE.
+  - 3.4–4.6 µm: unWISE (Lang 2014, AJ 147, 108; Meisner et al. 2017, AJ 153, 38).
+  - Hα: Finkbeiner 2003 (ApJS 146, 407).
+  - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
+  - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
+  - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
 - Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
   Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
   (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).

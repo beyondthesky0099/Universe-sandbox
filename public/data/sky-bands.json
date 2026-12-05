@@ -1,0 +1,93 @@
+{
+ "source": "All-sky surveys reprojected by the CDS hips2fits service (Fernique et al. 2015, A&A 578, A114; alasky.cds.unistra.fr); credits per band.",
+ "bands": [
+  {
+   "key": "radio",
+   "name": "Radio",
+   "wavelength": "73 cm (408 MHz)",
+   "what": "Electrons spiralling at nearly the speed of light in the Galaxy’s magnetic field. The bright arc rising from the plane is Loop I, an old superbubble; Cassiopeia A, Cygnus A and the radio galaxy Centaurus A stand out as points.",
+   "credit": "Haslam et al. 1982 (A&AS 47, 1), reprocessed by Remazeilles et al. 2015 (MNRAS 451, 4311); LAMBDA/NASA",
+   "file": "data/sky-bands/radio.jpg"
+  },
+  {
+   "key": "hydrogen",
+   "name": "Radio: hydrogen",
+   "wavelength": "21 cm",
+   "what": "Cold hydrogen gas, the raw material of stars, mapped by its 21 cm line. The Magellanic Clouds and the long Magellanic Stream behind them show clearly.",
+   "credit": "HI4PI Collaboration, Ben Bekhti et al. 2016 (A&A 594, A116)",
+   "file": "data/sky-bands/hydrogen.jpg"
+  },
+  {
+   "key": "microwave",
+   "name": "Microwave",
+   "wavelength": "3–13 mm",
+   "what": "The cosmic microwave background: the afterglow of the Big Bang, 380,000 years after it, everywhere on the sky. Its spots differ by only a few hundred-thousandths of a degree from 2.725 K (the Galaxy’s own glow is removed).",
+   "credit": "NASA/WMAP Science Team, WMAP 9-year Internal Linear Combination map (Bennett et al. 2013, ApJS 208, 20)",
+   "file": "textures/cmb.jpg"
+  },
+  {
+   "key": "co",
+   "name": "Millimetre: molecules",
+   "wavelength": "2.6 mm (CO)",
+   "what": "Carbon monoxide in the cold molecular clouds where stars form: Orion, Taurus, Ophiuchus and the clouds along the Milky Way. The survey covers the Galactic plane and the nearby clouds only.",
+   "credit": "Dame, Hartmann & Thaddeus 2001 (ApJ 547, 792), HEALPix by LAMBDA",
+   "file": "data/sky-bands/co.jpg"
+  },
+  {
+   "key": "farir",
+   "name": "Far infrared",
+   "wavelength": "12–100 µm",
+   "what": "Warm dust, heated by starlight: the whole Milky Way and its clouds glow. The broad arc across the sky is dust in our own Solar System, along the ecliptic.",
+   "credit": "IRAS/IRIS: Miville-Deschênes & Lagache 2005 (ApJS 157, 302); IPAC/NASA",
+   "file": "data/sky-bands/farir.jpg"
+  },
+  {
+   "key": "midir",
+   "name": "Mid infrared",
+   "wavelength": "12 µm",
+   "what": "Warm dust and the large organic molecules (PAHs) that glow where starlight hits them, mapped by NASA’s WISE with the stars removed.",
+   "credit": "WISE 12 µm all-sky dust map (Meisner & Finkbeiner 2014, ApJ 781, 5), from NASA/JPL-Caltech/UCLA WISE data",
+   "file": "data/sky-bands/midir.jpg"
+  },
+  {
+   "key": "nearir",
+   "name": "Infrared: starlight",
+   "wavelength": "3.4–4.6 µm",
+   "what": "Starlight seen through the dust: the Milky Way’s bar-shaped bulge and its thin disc of stars appear, hidden from the eye behind the dark lanes, and so do the Magellanic Clouds.",
+   "credit": "unWISE coadds of NASA’s WISE and NEOWISE (Lang 2014, AJ 147, 108; Meisner et al. 2017, AJ 153, 38)",
+   "file": "data/sky-bands/nearir.jpg"
+  },
+  {
+   "key": "halpha",
+   "name": "Hydrogen-alpha",
+   "wavelength": "656 nm",
+   "what": "Red light from hydrogen that hot young stars have ionised: the Orion–Eridanus bubble, the Gum Nebula and the HII regions along the plane.",
+   "credit": "Finkbeiner 2003 (ApJS 146, 407), from the WHAM, VTSS and SHASSA surveys",
+   "file": "data/sky-bands/halpha.jpg"
+  },
+  {
+   "key": "uv",
+   "name": "Ultraviolet",
+   "wavelength": "177–283 nm",
+   "what": "Hot young stars and starlight scattered by dust, from NASA’s GALEX. GALEX avoided the bright Milky Way and bright stars, which would have damaged its detectors: the black gaps are where it didn’t look.",
+   "credit": "NASA/GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24), STScI/MAST",
+   "file": "data/sky-bands/uv.jpg"
+  },
+  {
+   "key": "xray",
+   "name": "X-rays",
+   "wavelength": "0.5–6 nm (0.25–2 keV)",
+   "what": "Gas at millions of degrees. The red glow at high latitudes is the Local Bubble, the hot cavity the Sun sits in, blown out by supernovae; blue is harder X-rays from the Galactic bulge and the North Polar Spur rising from it; Vela’s supernova remnant is the bright white patch. The thin dark streaks are gaps in the survey.",
+   "credit": "ROSAT All-Sky Survey diffuse background maps (Snowden et al. 1997, ApJ 485, 125), MPE, via NASA SkyView (HEASARC)",
+   "file": "data/sky-bands/xray.jpg"
+  },
+  {
+   "key": "gamma",
+   "name": "Gamma rays",
+   "wavelength": "below 0.0003 nm (above 30 MeV)",
+   "what": "Cosmic rays striking gas in the Milky Way, pulsars (Vela, Geminga, the Crab) and distant blazars, from NASA’s Fermi telescope.",
+   "credit": "NASA/DOE/Fermi LAT Collaboration, via NASA SkyView (HEASARC)",
+   "file": "data/sky-bands/gamma.jpg"
+  }
+ ]
+}

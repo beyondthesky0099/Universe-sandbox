@@ -73,6 +73,8 @@ export class GalacticBubbles {
   readonly group = new THREE.Group();
   private readonly meshes: THREE.Mesh[] = [];
   private readonly labels: THREE.Sprite[] = [];
+  /** Which pair shows: in X-rays only the eROSITA bubbles, in gamma rays only the Fermi bubbles (sim/bandLayers.ts). */
+  only?: 'fermi' | 'erosita';
 
   constructor() {
     const fermi = new THREE.Color(0.85, 0.45, 1.0);
@@ -95,7 +97,12 @@ export class GalacticBubbles {
     if (!milkyWay) return;
     const d = camera.position.length() / UNITS_PER_KPC;
     const k = THREE.MathUtils.smoothstep(d, 6, 20);
-    for (const m of this.meshes) (m.material as THREE.ShaderMaterial).uniforms.uOpacity.value = 0.5 * k;
-    for (const l of this.labels) l.visible = k > 0.3;
+    // meshes: Fermi, eROSITA, Fermi, eROSITA; labels: Fermi, eROSITA.
+    const shown = (i: number) => !this.only || this.only === (i % 2 ? 'erosita' : 'fermi');
+    this.meshes.forEach((m, i) => {
+      m.visible = shown(i);
+      (m.material as THREE.ShaderMaterial).uniforms.uOpacity.value = 0.5 * k;
+    });
+    this.labels.forEach((l, i) => (l.visible = k > 0.3 && shown(i)));
   }
 }

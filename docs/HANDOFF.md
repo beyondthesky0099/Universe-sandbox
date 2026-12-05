@@ -209,6 +209,54 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### BY. The sky in other wavelengths (Sky tab)
+The user asked "Can we see everything in diff em spectra". First step: the Sky tab.
+- [x] `scripts/build-sky-bands.mjs` builds 10 maps of 2048 × 1024 into `public/data/sky-bands/`
+  and `public/data/sky-bands.json`. The microwave band reuses `textures/cmb.jpg`. Every map is
+  galactic equirectangular: u = l / 360°, b = +90° at the top, the same as cmb.jpg.
+  - Source: the CDS hips2fits service. It takes the map's centre in ICRS, so the Galactic Centre's
+    RA/Dec is passed. Its maps have l increasing to the left, and `sourceColumn` converts them.
+  - Colour surveys (IRIS, unWISE, Fermi) are used as the archive's own JPEG. Single-band FITS maps
+    (408 MHz, HI4PI, CO, WSSA 12 µm, Hα, GALEX NUV) get an asinh stretch through a colour ramp.
+  - X-rays: Snowden's ROSAT diffuse maps from SkyView (R1+R2, R4+R5, R6+R7 as RGB). Rejected:
+    CDS's RASS FITS (photon counts, almost all 0) and the IRAP count-rate map (ROSAT's scan circles
+    dominate).
+  - Left out:
+    - the Mellinger optical mosaic and ESA's Planck HiPS ("all rights reserved");
+    - 2MASS and AllWISE colour (too dim at this scale), replaced by unWISE and WSSA;
+    - GALEX's colour map (a patchwork where one detector was off), replaced by its NUV band.
+- [x] `SkyView.setBand(texture | undefined)`: a sphere at R_BAND = 4.6, between the dome and the
+  stars.
+  - The shader turns each scene direction into l, b with uToGal = (M · G)ᵀ. M is skyMatrix; G's
+    columns are galactic basis vectors in ecliptic (galacticToEcliptic).
+  - The texture has no mipmaps, or the seam at l = 0 would show.
+  - While a band shows: daylight is ignored, stars dim to 15%, nebula photographs, catalogue
+    outlines and labels hide. Thousands of faint outlines and labels along the plane added up to a
+    white stripe.
+- [x] UI: `#sky-band` select and `#sky-band-info` in the Layers pane; `SkyUI.showBand`.
+- Tests: tests/skyBands.test.ts covers:
+  - the files and credits;
+  - the plane brighter than the poles in six bands;
+  - the LMC in hydrogen and infrared, Vela in X-rays, and Orion in Hα.
+- [x] Then "Put it in Galaxy Map and Universe views also":
+  - `src/sim/bandLayers.ts`: per band, `GALAXY_BANDS` (layers kept; stars, glow and dust
+    brightness and tint; `dustGlow` where the dust emits; which pair of giant `bubbles`) and
+    `COSMOS_BANDS` (layers kept; galaxy brightness; `cmb` boost). Each has a note.
+  - `src/app/wavelength.ts` (`WavelengthUI`): the `#galaxy-band` and `#cosmos-band` selects.
+    - A layer shows when its checkbox is on AND the band keeps it.
+    - It reapplies after each checkbox's own listener (input.ts). While a band is on, it also
+      reapplies every 0.5 s from the frame loop, so layers that load later obey it. Not during
+      cosmic history's before-the-first-stars hiding.
+  - GalaxyView:
+    - `bandLook` is applied in `updateVolumes`.
+    - The point shaders gained `uTint`. The dust shader's `uTint` is its colour: near-black, or
+      the glow colour in the infrared.
+    - `GalacticBubbles.only` shows just the Fermi or the eROSITA pair.
+  - CosmosView:
+    - `setGalaxyBrightness(k)` scales the galaxy points, the web points and `GalaxyShapes` gain.
+    - `cmbGlow` multiplies the afterglow's opacity from inside it.
+  - Tests: tests/bandLayers.test.ts.
+
 ### BX. What Webb (JWST) adds
 The user asked "Did we use JWST?" and then listed what was missing. Done on branch `claude/jwst`:
 - [x] Record holder: MoM-z14 (z 14.44, Naidu et al. 2025) is in `RECORDS` of

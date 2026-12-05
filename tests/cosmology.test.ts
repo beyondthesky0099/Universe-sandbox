@@ -44,8 +44,9 @@ describe('flat ΛCDM distances (Planck 2018: H0 = 67.66, Ωm = 0.3111, with radi
   it('has a 13.8-billion-year-old universe and young record holders', () => {
     // Planck 2018: 13.787 ± 0.020 Gyr.
     expect(UNIVERSE_AGE_GYR).toBeCloseTo(13.79, 1);
-    expect(ageAt(14.32)).toBeLessThan(0.32); // JADES-GS-z14-0: ~290 Myr after the Big Bang
-    expect(ageAt(14.32)).toBeGreaterThan(0.25);
+    expect(ageAt(14.44)).toBeLessThan(0.3); // MoM-z14: ~280 Myr after the Big Bang (Naidu et al. 2025)
+    expect(ageAt(14.18)).toBeLessThan(0.32); // JADES-GS-z14-0: ~290 Myr
+    expect(ageAt(14.44)).toBeGreaterThan(0.25);
     expect(formatLookback(lookbackTime(0.158))).toBe('2.0 billion years');
     expect(formatLookback(0.43)).toBe('430 million years');
   });

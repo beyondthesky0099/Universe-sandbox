@@ -131,7 +131,7 @@ export interface VolumeItem {
   shape: NebulaShape;
   seed: number;
   /** Photographed: the index of the cloud set whose atlas holds the picture, its rectangle, and a sharper picture of it alone to load up close. */
-  photo?: { set: number; rect: [number, number, number, number]; hdUrl?: string };
+  photo?: { set: number; rect: [number, number, number, number]; hdUrl?: string; inset?: { url: string; rect: [number, number, number, number]; cover: [number, number, number, number, number, number] } };
   /** Dark clouds: use the picture only when glowing gas lies behind (NebulaRaymarch). */
   backlitOnly?: boolean;
   /** Planetary nebulae: draw the central star. */
@@ -725,7 +725,7 @@ export class GalaxyView {
       const atlas = v.photo ? sets[v.photo.set]?.atlas : undefined;
       this.volumeItems.push({
         key: `${key}:${i}`,
-        spec: { center: v.center, radius: v.radius, shape: v.shape, seed: v.seed, axes: v.axes, photo: v.photo && atlas ? { atlas, rect: v.photo.rect, hdUrl: v.photo.hdUrl, gain: v.credit ? OBSERVATORY_PHOTO_GAIN : 1 } : undefined, backlitOnly: v.backlitOnly, centralStar: v.centralStar },
+        spec: { center: v.center, radius: v.radius, shape: v.shape, seed: v.seed, axes: v.axes, photo: v.photo && atlas ? { atlas, rect: v.photo.rect, hdUrl: v.photo.hdUrl, inset: v.photo.inset, gain: v.credit ? OBSERVATORY_PHOTO_GAIN : 1 } : undefined, backlitOnly: v.backlitOnly, centralStar: v.centralStar },
         fade: v.fade.flatMap(([si, ci]): [NebulaClouds, number][] => (layerOf[si] ? [[layerOf[si]!, ci]] : [])),
         credit: v.credit,
       });
@@ -920,6 +920,16 @@ export class GalaxyView {
           }
           const built = v;
           void p.then((tex) => this.volumes.get(c.key) === built && built.setPhoto(tex)).catch(() => undefined);
+          // A Webb close-up inside it (the Pillars of Creation in the Eagle), after the photograph.
+          const inset = c.spec.photo?.inset;
+          if (inset) {
+            let q = this.hdTextures.get(inset.url);
+            if (!q) {
+              q = new THREE.TextureLoader().loadAsync(inset.url);
+              this.hdTextures.set(inset.url, q);
+            }
+            void Promise.all([p, q]).then(([, tex]) => this.volumes.get(c.key) === built && built.setInset(tex, inset.rect, inset.cover)).catch(() => undefined);
+          }
         }
         // Keep a few built volumes for flying back and forth; drop the oldest beyond that.
         if (this.volumes.size > this.volumeBudget.max + 4) {

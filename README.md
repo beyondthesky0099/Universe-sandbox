@@ -521,6 +521,16 @@ The map shows **5,676 real nebulae** from professional catalogues:
 
 Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the Crab, Cassiopeia A, the Veil, the Horsehead, the Pipe, the Iris and others. The names are matched to the catalogues through the SIMBAD astronomy database, not typed in by hand. The Crescent and Witch Head nebulae, Barnard's Loop, the Gum Nebula, the Lambda Orionis Ring, the Spaghetti Nebula (Simeis 147) and M43 aren't in these catalogues: they're added from `scripts/build-famous-objects.mjs` (below). The California Nebula is still left unlabelled. Toggle the layer with **Real nebulae** in the Galaxy Map panel, or **Nebulae** in the Sky tab.
 
+### What Webb (JWST) adds
+
+- **Galaxies with Webb redshifts:** 19,159 galaxies whose distances JWST measured from their spectra, from the DAWN JWST Archive (JADES, CEERS, UNCOVER, CAPERS, RUBIES and more). On the Universe view each deep field is a thin beam back towards the Big Bang, coloured from pale blue nearby to deep red beyond redshift 10, and the best-known fields are named.
+- **The most distant galaxy known:** MoM-z14 (redshift 14.44, seen 280 million years after the Big Bang; Naidu et al. 2025), which took the record from JADES-GS-z14-0 (14.18).
+- **Little red dots:** the 341 compact red objects of Kocevski et al. 2024, in the same deep fields, drawn as larger red points. Many are thought to be black holes growing inside dense gas.
+- **Exoplanet atmospheres:** 18 planets' cards (WASP-39 b, K2-18 b, TRAPPIST-1 b, 55 Cancri e, ...) say what Webb found in their atmospheres, what it means, and the paper.
+- **The Pillars of Creation up close:** fly into the Eagle Nebula and Webb's picture of the pillars (2022) is laid into it where they are. It's drawn as a sheet across the nebula's middle, so it stays sharp up close, and it fades in only as you approach.
+  - `node scripts/build-webb-insets.mjs` builds it, after `build-nebula-photos.mjs`. The Carina "Cosmic Cliffs" (NGC 3324) and the Tarantula Nebula (in the Large Magellanic Cloud) have no nebula volume on the map yet to lay a Webb picture into.
+- Toggles: "Webb deep fields (JWST)" and "Little red dots (JWST)" on the Universe tab.
+
 ### 326 light-years of real stars (Gaia)
 Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 45,500 stars from ESA Gaia DR4.
 - **Real positions and motions:** each star sits at its measured position and moves with its real velocity, from Gaia's proper motion plus its radial velocity. About 10% have no radial velocity, so they move only across the sky.
@@ -1167,7 +1177,8 @@ change; a test checks they are current.
   - Lagoon Nebula (M8): ESO/VPHAS+ team.
   - Trifid Nebula (M20): NSF–DOE Vera C. Rubin Observatory/NOIRLab/SLAC/AURA.
   - Omega Nebula (M17): ESO/INAF-VST/OmegaCAM. Acknowledgement: OmegaCen/Astro-WISE/Kapteyn Institute.
-  - Eagle Nebula (M16): ESO.
+  - Eagle Nebula (M16): ESO. Its Pillars of Creation close-up (`node scripts/build-webb-insets.mjs`):
+    NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).
   - North America Nebula: KPNO/NOIRLab/NSF/AURA/Adam Block.
   - Bubble Nebula: T.A. Rector (University of Alaska Anchorage), WIYN ODI team & WIYN/NOIRLab/NSF/AURA.
   - Pacman Nebula: T.A. Rector/University of Alaska Anchorage and WIYN/AURA/NSF.
@@ -1263,7 +1274,7 @@ change; a test checks they are current.
   nuclei are entered by hand from the papers named in each panel (EHT 2019, Humphreys et al.
   2013, Greenhill et al. 1996 and 2003, Bentz et al. 2006, Peterson et al. 2004, Valtonen et al.
   2008…);
-  and record holders (JADES-GS-z14-0, GN-z11, J0313−1806, ULAS J1120+0641, TON 618, 3C 273)
+  and record holders (MoM-z14, JADES-GS-z14-0, GN-z11, J0313−1806, ULAS J1120+0641, TON 618, 3C 273)
   entered by hand from the papers cited in `public/data/universe-objects.json`. They sit at the
   comoving distance for their redshift in a flat ΛCDM cosmology with the Planck 2018
   parameters (Planck Collaboration 2020, A&A 641, A6: H0 = 67.66 km/s/Mpc, Ωm = 0.3111, plus
@@ -1297,6 +1308,16 @@ change; a test checks they are current.
 - Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
   Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
   (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).
+- Galaxies with Webb redshifts (`node scripts/build-jwst-galaxies.mjs`): the DAWN JWST Archive
+  NIRSpec merged table v4.4 (Brammer & Valentino 2025, doi:10.5281/zenodo.15472354, CC BY 4.0;
+  de Graaff et al. 2025, A&A 697, 189; Heintz et al. 2025, A&A 693, 60; Valentino et al. 2025,
+  A&A 699, A358), grade-3 redshifts only, from the public data of JADES, CEERS, UNCOVER, CAPERS,
+  RUBIES and other JWST programmes. MoM-z14: Naidu et al. 2025 (Open Journal of Astrophysics,
+  arXiv:2505.11263); JADES-GS-z14-0's ALMA redshift: Carniani et al. 2025 (A&A 696, A87) and
+  Schouws et al. 2025 (ApJ).
+- Little red dots (`node scripts/build-little-red-dots.mjs`): Kocevski et al. 2024 (ApJ, "The Rise of
+  Faint, Red AGN at z>4", arXiv:2404.03576), Table 3 as the authors publish it
+  (github.com/dalekocevski/Kocevski24).
 - Planet Nine's hypothetical orbit: Brown & Batygin 2021 (AJ 162, 219). The zodiacal cloud: the
   fan model's r^−1.3 density (Kelsall et al. 1998, ApJ 508, 44). Chicxulub: Collins et al. 2020
   (Nature Communications 11, 1480). The Hubble Ultra Deep Field: Beckwith et al. 2006 (AJ 132, 1729).

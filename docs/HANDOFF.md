@@ -209,6 +209,42 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### BX. What Webb (JWST) adds
+The user asked "Did we use JWST?" and then listed what was missing. Done on branch `claude/jwst`:
+- [x] Record holder: MoM-z14 (z 14.44, Naidu et al. 2025) is in `RECORDS` of
+  `scripts/build-deep-universe.mjs`. JADES-GS-z14-0's note now says it held the record until 2025,
+  and its redshift is the ALMA [O III] one (14.1796).
+- [x] Galaxy catalogues: `scripts/build-jwst-galaxies.mjs` turns the DAWN JWST Archive NIRSpec table
+  (v4.4, CC BY 4.0) into `public/data/jwst-galaxies.json`.
+  - It keeps grade-3 redshifts only (19,159 galaxies) in 39 fields; the well-known ones are named
+    (NAMED).
+  - Drawn by `cosmicShapes.setJwstGalaxies`, coloured with `redshiftColour`.
+  - It fades in from 150 Mpc out. Toggle: `opt-cosmos-jwst`.
+- [x] Little red dots: `scripts/build-little-red-dots.mjs` builds `public/data/little-red-dots.json`
+  from Kocevski et al. 2024, Table 3 (341 dots, 39 of them with spectroscopic redshifts).
+  - Drawn as larger red points with one label per survey. Toggle: `opt-cosmos-lrd`.
+- [x] Exoplanet atmospheres: `src/sim/jwstAtmospheres.ts` (18 planets, each with its papers).
+  `bodyPanel.updateBodyWiki` adds rows for "Webb (JWST) found", "What it means" and "Source".
+- [x] Webb photos: the Pillars of Creation (ESA/Webb weic2216a) are laid into the Eagle Nebula's
+  volume.
+  - Build: `scripts/build-webb-insets.mjs` reprojects the picture into a 4.2′ galactic square. It
+    fills the area outside Webb's footprint from the ESO photo. The entry gets `inset` = { name, file,
+    rect (in the parent photo), cover (Webb's footprint: a centre and two half-axes), credit }.
+  - Helpers shared with build-nebula-photos now live in `scripts/lib/sky-photo.mjs`.
+  - Render (`nebulaRaymarch.ts`): the close-up is a sheet at local z = 0 (`insetSheet`). Each ray
+    adds it once, where it crosses the sheet.
+    - The volume's own gas is removed under the footprint (`insetWeight`).
+    - The close-up fades in from 6 to 3 times its width away (`gInsetFade`).
+  - Lesson: a close-up drawn as part of the volume blurs completely, from parallax. Up close the
+    rays slant through the volume's depth, which is far larger than the inset. A thin volume needs
+    more steps than the 72 budgeted, and turning off mipmaps didn't help.
+  - [ ] Not possible yet: the Carina "Cosmic Cliffs" (NGC 3324 has no nebula volume, and Carina's
+    photo stops about 1.2° short of it) and the Tarantula (the LMC has no nebula volumes). They
+    need a nebula entry each first (build-nebula-images / build-nebula-photos).
+- Tests: tests/jwst.test.ts (galaxy data, record holder, colours, atmospheres, little red dots,
+  the Pillars footprint); tests/galaxies.test.ts (MoM-z14 is farther than JADES-GS-z14-0);
+  tests/cosmology.test.ts (ages at z 14.44 and 14.18).
+
 ### BW. Checking the Milky Way's surroundings (Sagittarius Stream, distant outlines)
 The user sent a phone screenshot of the Universe view around the Milky Way and asked whether it
 is correct. Checked against the papers and in a headless render:

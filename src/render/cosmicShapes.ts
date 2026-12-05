@@ -8,6 +8,7 @@ import { textSprite } from './galaxyView';
 import { dotTexture } from './textures';
 import { greatWallCount, HCB, inGreatWall, type Grb } from '../sim/grbs';
 import { bootesVoid, voidCensus } from '../sim/voids';
+import { type JwstGalaxies, type LittleRedDots, redshiftColour } from '../sim/jwstGalaxies';
 import type { LocalGalaxy, WebGalaxy } from '../sim/galaxies';
 
 /**
@@ -434,6 +435,81 @@ export class CosmicShapes {
     if (this.frbLayer) this.frbLayer.visible = on;
   }
 
+  /**
+   * Galaxies with Webb (NIRSpec) redshifts (sim/jwstGalaxies.ts), each at its distance and coloured by
+   * redshift: every deep field is a thin beam back towards the Big Bang. The well-known fields are named.
+   */
+  private jwstLayer?: THREE.Group;
+  private jwstDots?: THREE.Points;
+  private jwstOn = true;
+  setJwstGalaxies(data: JwstGalaxies): void {
+    const g = new THREE.Group();
+    const pos = new Float32Array(data.galaxies.length * 3);
+    const col = new Float32Array(data.galaxies.length * 3);
+    data.galaxies.forEach(([ra, dec, z], i) => {
+      pos.set(eq(ra, dec, comovingDistance(z)).toArray(), i * 3);
+      col.set(redshiftColour(z), i * 3);
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    this.jwstDots = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2.5, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.jwstDots.frustumCulled = false;
+    g.add(this.jwstDots);
+    for (const [name, ra, dec, count, zMax] of data.fields) {
+      if (!name || count < 100) continue;
+      const s = textSprite(`${name}: ${count.toLocaleString('en-US')} galaxies with Webb redshifts, out to z ${zMax}`, '#ffc8a0', 0.7);
+      s.position.copy(eq(ra, dec, comovingDistance(Math.min(zMax, 6))));
+      s.userData.priority = 650;
+      g.add(s);
+    }
+    this.jwstLayer = g;
+    g.visible = this.jwstOn;
+    this.group.add(g);
+  }
+  setJwstVisible(on: boolean): void {
+    this.jwstOn = on;
+    if (this.jwstLayer) this.jwstLayer.visible = on;
+  }
+
+  /**
+   * Webb's "little red dots" (sim/jwstGalaxies.ts), each at its distance: larger, deep-red points in
+   * the same deep fields, one label per survey.
+   */
+  private lrdLayer?: THREE.Group;
+  private lrdDots?: THREE.Points;
+  private lrdOn = true;
+  setLittleRedDots(data: LittleRedDots): void {
+    const g = new THREE.Group();
+    const pos = new Float32Array(data.dots.length * 3);
+    data.dots.forEach(([, ra, dec, z], i) => pos.set(eq(ra, dec, comovingDistance(z)).toArray(), i * 3));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.lrdDots = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xff2a3c, size: 5, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }));
+    this.lrdDots.frustumCulled = false;
+    g.add(this.lrdDots);
+    const bySurvey = new Map<string, typeof data.dots>();
+    for (const d of data.dots) {
+      const survey = d[0].split(' ')[0];
+      bySurvey.set(survey, [...(bySurvey.get(survey) ?? []), d]);
+    }
+    for (const [survey, list] of bySurvey) {
+      if (list.length < 20) continue;
+      const mid = (k: number) => list.map((d) => d[k] as number).sort((a, b) => a - b)[list.length >> 1];
+      const s = textSprite(`${survey}: ${list.length} little red dots`, '#ff7080', 0.7);
+      s.position.copy(eq(mid(1), mid(2), comovingDistance(mid(3))));
+      s.userData.priority = 640;
+      g.add(s);
+    }
+    this.lrdLayer = g;
+    g.visible = this.lrdOn;
+    this.group.add(g);
+  }
+  setLittleRedDotsVisible(on: boolean): void {
+    this.lrdOn = on;
+    if (this.lrdLayer) this.lrdLayer.visible = on;
+  }
+
   /** The Wall as its bursts trace it: their minimum spanning tree, convex hull and largest span. */
   private addWallShape(p: THREE.Vector3[]): void {
     if (p.length < 4 || !this.grbLayer) return;
@@ -547,6 +623,17 @@ export class CosmicShapes {
       (this.voidBubble.material as THREE.ShaderMaterial).uniforms.uOpacity.value = 0.9 * k;
       (this.voidPoints!.material as THREE.PointsMaterial).opacity = k;
       this.voidLabel!.visible = k > 0.4;
+    }
+    if (this.jwstLayer?.visible) {
+      // Billions of light-years deep: they show once the view is out that far.
+      const g = THREE.MathUtils.smoothstep(d0, 150, 1200);
+      (this.jwstDots!.material as THREE.PointsMaterial).opacity = 0.9 * g;
+      for (const o of this.jwstLayer.children) if (o !== this.jwstDots) o.visible = g > 0.5;
+    }
+    if (this.lrdLayer?.visible) {
+      const g = THREE.MathUtils.smoothstep(d0, 150, 1200);
+      (this.lrdDots!.material as THREE.PointsMaterial).opacity = g;
+      for (const o of this.lrdLayer.children) if (o !== this.lrdDots) o.visible = g > 0.5;
     }
     if (this.grbLayer?.visible) {
       // The bursts are billions of light-years away: they show once the view is out that far.

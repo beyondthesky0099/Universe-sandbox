@@ -124,7 +124,8 @@ for (const a of agnByName.values()) {
 
 // Record holders, by hand: name, RA/Dec (J2000), redshift, what makes it notable, and the paper.
 const RECORDS = [
-  ['JADES-GS-z14-0', '03 32 19.90', '-27 51 20.3', 14.32, 'galaxy', 'The most distant galaxy confirmed by spectroscopy (as of 2024), seen 290 million years after the Big Bang.', 'Carniani et al. 2024, Nature 633, 318'],
+  ['MoM-z14', '10 00 22.40', '+02 16 23.4', 14.44, 'galaxy', 'The most distant galaxy confirmed by spectroscopy (JWST, 2025): seen 280 million years after the Big Bang, in the COSMOS field.', 'Naidu et al. 2025, Open Journal of Astrophysics (arXiv:2505.11263)'],
+  ['JADES-GS-z14-0', '03 32 19.905', '-27 51 20.27', 14.1796, 'galaxy', 'Found by JWST in 2024 and the most distant galaxy known until MoM-z14 (2025): seen 290 million years after the Big Bang. ALMA found oxygen in it, so stars had already lived and died there.', 'Carniani et al. 2024, Nature 633, 318; redshift from ALMA [O III] (Carniani et al. 2025, A&A 696, A87; Schouws et al. 2025, ApJ)'],
   ['GN-z11', '12 36 25.46', '+62 14 31.4', 10.603, 'galaxy', 'A luminous galaxy 430 million years after the Big Bang, the most distant known before JWST.', 'Bunker et al. 2023, A&A 677, A88'],
   ['J0313−1806', '03 13 43.84', '-18 06 36.4', 7.642, 'quasar', 'The most distant quasar known, with a 1.6-billion-solar-mass black hole 670 million years after the Big Bang.', 'Wang et al. 2021, ApJL 907, L1'],
   ['ULAS J1120+0641', '11 20 01.48', '+06 41 24.3', 7.085, 'quasar', 'The first quasar found beyond redshift 7.', 'Mortlock et al. 2011, Nature 474, 616'],

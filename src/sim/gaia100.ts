@@ -5,7 +5,7 @@ import { AU_PER_PC, starPhysics, type NearStar } from './stars';
 
 /**
  * Every star within 100 parsecs brighter than Gaia G = 11 (scripts/build-stars-100pc.mjs), from
- * ESA Gaia DR3: heliocentric ecliptic J2000 positions (pc) and velocities (km/s).
+ * ESA Gaia DR4: heliocentric ecliptic J2000 positions (pc) and velocities (km/s).
  */
 export interface Stars100 {
   stride: number;
@@ -15,7 +15,7 @@ export interface Stars100 {
   names: [number, string][];
 }
 
-export const GAIA_100PC_CREDIT = 'Star data: ESA Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023); names and the brightest stars from the HYG database v4.1 (CC BY-SA 4.0).';
+export const GAIA_100PC_CREDIT = 'Star data: ESA Gaia DR4 (Gaia Collaboration 2026); names and the brightest stars from the HYG database v4.1 (CC BY-SA 4.0).';
 const KMS_TO_AU_PER_YR = 1 / 4.740470463;
 
 let promise: Promise<Stars100> | undefined;
@@ -37,7 +37,7 @@ function massFromAbsG(absG: number): number {
 }
 
 /**
- * The solar neighbourhood out to 100 parsecs: 44,500 Gaia stars as moving points (gravity off,
+ * The solar neighbourhood out to 100 parsecs: 45,500 Gaia stars as moving points (gravity off,
  * so each follows its measured straight-line motion), the named and brightest ones as labelled
  * bodies. `near` (the 20-parsec HYG list) adds the very brightest stars, which Gaia cannot
  * measure (Sirius, Vega, Arcturus, ...).

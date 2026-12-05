@@ -133,7 +133,7 @@ describe('moving stars', () => {
     expect((top.star as { gaia?: string }).gaia).toBeDefined();
   });
 
-  it('uses Gaia DR3 for most nearby stars, and HYG for the brightest', () => {
+  it('uses Gaia DR4 for most nearby stars, and HYG for the brightest', () => {
     const fromGaia = near.filter((s) => (s as { gaia?: string }).gaia).length;
     expect(fromGaia / near.length).toBeGreaterThan(0.7);
     // Too bright for Gaia's detectors: Alpha Centauri A keeps its Hipparcos-era values.

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * Build public/data/gaia-bright.bin: every star brighter than Gaia G = 8 whose parallax is measured
- * to better than 20% (about 62,000 stars, out to a few thousand light-years), from ESA Gaia DR3
+ * to better than 20% (about 61,000 stars, out to a few thousand light-years), from ESA Gaia DR4
  * (gea.esac.esa.int TAP). They are drawn on the Galaxy Map around the Sun.
  *
- * - Distances are 1 / parallax, after removing Gaia DR3's mean parallax zero-point of
- *   −0.017 mas (Lindegren et al. 2021).
- * - Temperatures are Gaia's GSP-Phot estimates where given. Otherwise they come from the star's
+ * - Distances are 1 / (parallax − tentative_parallax_bias): DR4 gives each star its own parallax
+ *   bias (about −0.05 mas). Stars DR4 flags with unreliable_astrometry are left out.
+ * - Binaries whose motion DR4 fits with an acceleration (and some with an orbit) have their
+ *   parallax only in the non-single-star tables: they are joined in.
+ * - Temperatures are DR4's teff where given. Otherwise they come from the star's
  *   BP−RP colour: the median temperature of the stars of the same colour in this sample.
  *
  * File layout (little-endian), struct of arrays for n stars:
@@ -19,52 +21,43 @@
  *
  *   node scripts/build-gaia-bright.mjs
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import { missingBinaries, dr4Parallax, gaiaBinaryAstrometry, gaiaQuery, parseCsv } from './gaia-tap.mjs';
 
 const MAX_G = 8;
 const MIN_POE = 5;
-const ZERO_POINT = -0.017; // mas (Lindegren et al. 2021)
-const cache = new URL('../node_modules/.cache/gaia/', import.meta.url);
-mkdirSync(cache, { recursive: true });
-const file = new URL(`bright-G${MAX_G}-poe${MIN_POE}.csv`, cache);
 
-const ADQL = `SELECT l, b, parallax, phot_g_mean_mag, bp_rp, teff_gspphot
-  FROM gaiadr3.gaia_source
-  WHERE phot_g_mean_mag < ${MAX_G} AND parallax_over_error > ${MIN_POE} AND parallax > 0`;
-
-if (!existsSync(file)) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const res = await fetch('https://gea.esac.esa.int/tap-server/tap/sync', {
-        method: 'POST',
-        body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', MAXREC: '500000', QUERY: ADQL }),
-        signal: AbortSignal.timeout(600000),
-      });
-      const text = await res.text();
-      if (res.ok && text.startsWith('l,')) {
-        writeFileSync(file, text);
-        break;
-      }
-      throw new Error(`HTTP ${res.status} ${text.slice(0, 200)}`);
-    } catch (err) {
-      if (attempt >= 5) throw err;
-      console.warn(`Gaia archive: ${err.message}, retrying…`);
-      await new Promise((r) => setTimeout(r, 5000 * 2 ** attempt));
-    }
-  }
-}
-
-const lines = readFileSync(file, 'utf8').trim().split('\n');
-const head = lines[0].split(',');
-const col = Object.fromEntries(head.map((h, i) => [h, i]));
+const csv = await gaiaQuery(
+  {
+    select: 'source_id, l, b, parallax, tentative_parallax_bias, phot_g_mean_mag, bp_rp, teff, unreliable_astrometry',
+    from: 'gaiadr4.gaia_source',
+    where: `phot_g_mean_mag < ${MAX_G} AND parallax_over_error > ${MIN_POE} AND parallax > 0`,
+  },
+  `dr4-bright-G${MAX_G}-poe${MIN_POE}.csv`,
+);
+const { col, rows: all } = parseCsv(csv);
+// Binaries: DR4 keeps their parallax in its non-single-star tables.
+const binaries = await gaiaBinaryAstrometry(
+  {
+    select: 's.source_id, s.l, s.b, s.tentative_parallax_bias, s.phot_g_mean_mag, s.bp_rp, s.teff, s.unreliable_astrometry',
+    where: `s.phot_g_mean_mag < ${MAX_G} AND n.parallax > ${MIN_POE} * n.parallax_error AND n.parallax > 0`,
+  },
+  `dr4-bright-G${MAX_G}-poe${MIN_POE}-binaries`,
+  32,
+);
+const added = missingBinaries(binaries, col, all);
+all.push(...added);
 const num = (s) => (s === '' || s === undefined ? undefined : Number(s));
-const rows = lines.slice(1).map((l) => l.split(','));
-console.log(`Gaia DR3: ${rows.length} stars brighter than G = ${MAX_G} with parallax_over_error > ${MIN_POE}`);
+const biases = all.map((r) => num(r[col.tentative_parallax_bias])).filter((x) => x !== undefined).sort((x, y) => x - y);
+const MEDIAN_BIAS = biases[biases.length >> 1];
+const unreliable = all.filter((r) => r[col.unreliable_astrometry] === 'true').length;
+const rows = all.filter((r) => r[col.unreliable_astrometry] !== 'true');
+console.log(`Gaia DR4: ${rows.length} stars brighter than G = ${MAX_G} with parallax_over_error > ${MIN_POE}, ${added.length} of them binaries from the non-single-star tables (median parallax bias ${MEDIAN_BIAS.toFixed(4)} mas; ${unreliable} with unreliable astrometry left out)`);
 
-// Colour → temperature from this sample's own GSP-Phot temperatures (bins of 0.05 mag).
+// Colour → temperature from this sample's own DR4 temperatures (bins of 0.05 mag).
 const bins = new Map();
 for (const r of rows) {
-  const c = num(r[col.bp_rp]), t = num(r[col.teff_gspphot]);
+  const c = num(r[col.bp_rp]), t = num(r[col.teff]);
   if (c === undefined || t === undefined) continue;
   const k = Math.round(c / 0.05);
   if (!bins.has(k)) bins.set(k, []);
@@ -95,10 +88,10 @@ rows.forEach((r, i) => {
   let l = num(r[col.l]);
   if (l > 180) l -= 360;
   const b = num(r[col.b]);
-  const plx = num(r[col.parallax]) - ZERO_POINT;
+  const plx = dr4Parallax(num(r[col.parallax]), num(r[col.tentative_parallax_bias]), MEDIAN_BIAS);
   const d = Math.min(65535, Math.round(1000 / plx));
   farthest = Math.max(farthest, d);
-  const t = Math.round(Math.min(65535, num(r[col.teff_gspphot]) ?? tempFromColour(num(r[col.bp_rp]))));
+  const t = Math.round(Math.min(65535, num(r[col.teff]) ?? tempFromColour(num(r[col.bp_rp]))));
   const g = Math.round((num(r[col.phot_g_mean_mag]) + 2) * 1000);
   buf.writeInt16LE(Math.round(l * 180), off.l + i * 2);
   buf.writeInt16LE(Math.round(b * 360), off.b + i * 2);

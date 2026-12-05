@@ -1,6 +1,6 @@
 /**
- * Every star brighter than Gaia G = 8 with a parallax good to 20% (about 62,000 stars, out to a
- * few thousand light-years), from ESA Gaia DR3 (scripts/build-gaia-bright.mjs). They are drawn on
+ * Every star brighter than Gaia G = 8 with a parallax good to 20% (about 61,000 stars, out to a
+ * few thousand light-years), from ESA Gaia DR4 (scripts/build-gaia-bright.mjs). They are drawn on
  * the Galaxy Map around the Sun, so the real neighbourhood shows its real stars: the bright blue
  * giants of Orion and Scorpius–Centaurus, the band of the Gould Belt, and the gaps where dust
  * hides what lies behind.

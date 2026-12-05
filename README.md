@@ -239,7 +239,8 @@ important ones stay and the rest fade out until you zoom in and there's room for
   Colours come from B−V, masses are estimated from spectral type, and the 29 stars with known
   exoplanets can be visited.
 - **Moving stars:** the nearby stars move with their real space velocities: for three quarters
-  of them, distances and motions come from ESA's **Gaia DR3**; the brightest (such as Alpha
+  of them, distances and motions come from ESA's **Gaia DR4** (with the binaries whose orbits
+  DR4 solved); the brightest (such as Alpha
   Centauri A and B, too bright for Gaia) keep HYG's Hipparcos-era values. Speed time up to
   millions of years per second to watch the neighbourhood rearrange. The scene lists upcoming
   close passes: Ross 248 becoming our nearest star in about 36,000 years, and Gliese 710 passing
@@ -521,7 +522,7 @@ The map shows **5,676 real nebulae** from professional catalogues:
 Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the Crab, Cassiopeia A, the Veil, the Horsehead, the Pipe, the Iris and others. The names are matched to the catalogues through the SIMBAD astronomy database, not typed in by hand. The Crescent and Witch Head nebulae, Barnard's Loop, the Gum Nebula, the Lambda Orionis Ring, the Spaghetti Nebula (Simeis 147) and M43 aren't in these catalogues: they're added from `scripts/build-famous-objects.mjs` (below). The California Nebula is still left unlabelled. Toggle the layer with **Real nebulae** in the Galaxy Map panel, or **Nebulae** in the Sky tab.
 
 ### 326 light-years of real stars (Gaia)
-Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 44,500 stars from ESA Gaia DR3.
+Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 45,500 stars from ESA Gaia DR4.
 - **Real positions and motions:** each star sits at its measured position and moves with its real velocity, from Gaia's proper motion plus its radial velocity. About 10% have no radial velocity, so they move only across the sky.
 - **Real structure:** the Hyades show up as a clump 47 parsecs away.
 - **Colours** come from Gaia's temperatures.
@@ -706,9 +707,9 @@ Select a rocky planet or moon and press **🛬 Land** to stand on its surface (`
 
 ## Real stars around the Sun (Gaia)
 
-The Galaxy Map shows 61,673 real stars around the Sun from ESA's Gaia DR3: every star brighter
+The Galaxy Map shows 61,033 real stars around the Sun from ESA's Gaia DR4: every star brighter
 than magnitude 8 whose parallax is measured to 20% or better.
-- **Where and what:** each star sits at its measured distance (after Gaia's parallax zero-point),
+- **Where and what:** each star sits at its measured distance (after the parallax bias DR4 gives for each star),
   in its real colour, sized by its luminosity.
 - **What you can see:** zoom in on "You are here" to find the real neighbourhood: the Pleiades and
   Hyades, the blue giants of Orion and Scorpius–Centaurus, and the Gould Belt. The procedural
@@ -1139,8 +1140,9 @@ change; a test checks they are current.
   reprojected from HEALPix by `python3 -I scripts/build-cmb.py` (needs numpy and ImageMagick).
 - Spacecraft trajectories: NASA/JPL Horizons, state vectors every 10 days (rebuild with
   `node scripts/build-spacecraft.mjs`).
-- Nearby-star distances and motions: ESA **Gaia DR3** (Gaia Collaboration, Vallenari et al.
-  2023), from the Gaia archive TAP service, cross-matched to HYG by `node scripts/build-stars.mjs`.
+- Nearby-star distances and motions: ESA **Gaia DR4** (Gaia Collaboration 2026), from the Gaia
+  archive TAP service, cross-matched to HYG by `node scripts/build-stars.mjs`; stars whose DR4
+  fit is poor (RUWE > 10) keep their catalogue values.
   This work has made use of data from the European Space Agency (ESA) mission Gaia, processed
   by the Gaia Data Processing and Analysis Consortium (DPAC).
 - Halley's 2061 return: NASA/JPL Horizons (rebuild with `node scripts/build-halley.mjs`).
@@ -1190,11 +1192,11 @@ change; a test checks they are current.
   - Jellyfish Nebula (IC 443): KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block.
   - Horsehead Nebula (B33): ESO.
   - M78: ESO/Igor Chekalin.
-- Stars within 100 pc: ESA Gaia DR3 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
+- Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
   with names and the brightest stars from HYG v4.1.
-- Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,673
-  stars), ESA Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023) via the Gaia archive, with the
-  Lindegren et al. (2021) parallax zero-point (rebuild with `node scripts/build-gaia-bright.mjs`).
+- Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,033
+  stars), ESA Gaia DR4 (Gaia Collaboration 2026) via the Gaia archive, with each star's
+  tentative parallax bias (rebuild with `node scripts/build-gaia-bright.mjs`).
 - Famous objects the catalogues miss (`public/data/famous-objects.json`, rebuild with
   `node scripts/build-famous-objects.mjs`): record-breaking and strange stars (UY Scuti,
   Stephenson 2-18, Tabby's Star, Przybylski's Star, WISE 0855−0714, Scholz's Star, the magnetar

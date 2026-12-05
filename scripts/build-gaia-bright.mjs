@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Build public/data/gaia-bright.bin: every star brighter than Gaia G = 8 whose parallax is measured
- * to better than 20% (about 62,000 stars, out to a few thousand light-years), from ESA Gaia DR4
+ * to better than 20% (about 61,000 stars, out to a few thousand light-years), from ESA Gaia DR4
  * (gea.esac.esa.int TAP). They are drawn on the Galaxy Map around the Sun.
  *
  * - Distances are 1 / (parallax − tentative_parallax_bias): DR4 gives each star its own parallax
@@ -54,7 +54,7 @@ const unreliable = all.filter((r) => r[col.unreliable_astrometry] === 'true').le
 const rows = all.filter((r) => r[col.unreliable_astrometry] !== 'true');
 console.log(`Gaia DR4: ${rows.length} stars brighter than G = ${MAX_G} with parallax_over_error > ${MIN_POE}, ${added.length} of them binaries from the non-single-star tables (median parallax bias ${MEDIAN_BIAS.toFixed(4)} mas; ${unreliable} with unreliable astrometry left out)`);
 
-// Colour → temperature from this sample's own GSP-Phot temperatures (bins of 0.05 mag).
+// Colour → temperature from this sample's own DR4 temperatures (bins of 0.05 mag).
 const bins = new Map();
 for (const r of rows) {
   const c = num(r[col.bp_rp]), t = num(r[col.teff]);

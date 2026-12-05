@@ -707,9 +707,9 @@ Select a rocky planet or moon and press **🛬 Land** to stand on its surface (`
 
 ## Real stars around the Sun (Gaia)
 
-The Galaxy Map shows 61,673 real stars around the Sun from ESA's Gaia DR3: every star brighter
+The Galaxy Map shows 61,033 real stars around the Sun from ESA's Gaia DR4: every star brighter
 than magnitude 8 whose parallax is measured to 20% or better.
-- **Where and what:** each star sits at its measured distance (after Gaia's parallax zero-point),
+- **Where and what:** each star sits at its measured distance (after the parallax bias DR4 gives for each star),
   in its real colour, sized by its luminosity.
 - **What you can see:** zoom in on "You are here" to find the real neighbourhood: the Pleiades and
   Hyades, the blue giants of Orion and Scorpius–Centaurus, and the Gould Belt. The procedural
@@ -1194,9 +1194,9 @@ change; a test checks they are current.
   - M78: ESO/Igor Chekalin.
 - Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
   with names and the brightest stars from HYG v4.1.
-- Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,673
-  stars), ESA Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023) via the Gaia archive, with the
-  Lindegren et al. (2021) parallax zero-point (rebuild with `node scripts/build-gaia-bright.mjs`).
+- Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,033
+  stars), ESA Gaia DR4 (Gaia Collaboration 2026) via the Gaia archive, with each star's
+  tentative parallax bias (rebuild with `node scripts/build-gaia-bright.mjs`).
 - Famous objects the catalogues miss (`public/data/famous-objects.json`, rebuild with
   `node scripts/build-famous-objects.mjs`): record-breaking and strange stars (UY Scuti,
   Stephenson 2-18, Tabby's Star, Przybylski's Star, WISE 0855−0714, Scholz's Star, the magnetar

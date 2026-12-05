@@ -163,7 +163,7 @@ Plan, in priority order:
   census doesn't seem to contain it, and the only shared alias was on an unrelated cluster.
 - [x] J4. Reflection-nebula distances from their illuminating stars (SIMBAD TAP parallaxes, 140 of 158)
 - [x] J5. Stars within 100 pc from Gaia (`scripts/build-stars-100pc.mjs`, `src/sim/gaia100.ts`): 44,529
-  stars as particles. Particles now have per-scene `particleCullDistance` and `absorbParticles`
+  stars as particles (45,481 since the DR4 refresh, section BV). Particles now have per-scene `particleCullDistance` and `absorbParticles`
   settings (saved with the scene), since the old fixed 5,000 AU cull deleted distant stars.
 - [x] J6. Multi-core particle forces (`src/sim/particleKernel.ts`, `parallel.ts`, `forceWorker.ts`): the
   physics worker splits the particle–body loop with helper workers over SharedArrayBuffer +
@@ -208,6 +208,40 @@ Plan, in priority order:
     test.
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
+
+### BV. Gaia DR4: the star data refreshed
+Item 2 of the user's Gaia DR4 list. Every star dataset that came from Gaia DR3 now comes from DR4.
+- [x] `scripts/gaia-tap.mjs`, the archive helper shared by the star scripts.
+  - `gaiaQuery` runs each query in 32 slices of source_id (slices of sky). It checks every slice
+    against a `COUNT(*)`, because a synchronous query can stop early without an error.
+  - A slice that times out or comes back short is halved, down to depth 7. Finished slices are
+    cached in `node_modules/.cache/gaia/<name>.parts/`, so a stopped run carries on.
+  - Anonymous async jobs are cut off at 60 s, so they're no use for these queries.
+  - `gaiaBinaryAstrometry` / `missingBinaries`: binaries whose fit comes from DR4's non-single-star
+    tables (`astrometry_origin` = nss_acceleration_astro, nss_two_body_orbit, nss_multiple_orbits,
+    nss_vim_fl) have a NULL parallax in gaia_source, so they are joined in. A star with several
+    solutions keeps the most precise one.
+  - Most orbit solutions are also copied into gaia_source, so the joined stars are deduplicated
+    against the main rows.
+- Distances are 1 / (parallax − `tentative_parallax_bias`), DR4's per-star bias (median −0.057
+  mas). Stars with `unreliable_astrometry` = true are left out (mostly crowded-field junk).
+  Temperatures come from `teff`. The epoch is J2017.5.
+- [x] Stars within 100 pc (`build-stars-100pc.mjs`): 45,481 (was 44,529).
+  - 3,338 of them are binaries from the NSS tables; 607 unreliable stars were dropped.
+- [x] Nearby stars (`build-stars.mjs`): 1,438 of the 1,900 within 20 pc take DR4 distances and
+  motions (1,434 from DR3 before).
+  - Stars fitted as single stars with RUWE > 10 keep their catalogue values (274). Those are
+    mostly hidden companions, where DR4 and DR3 can disagree by 6–26%.
+  - Checked against DR3: parallaxes agree within 5% except for 9 stars. Alula Australis moved
+    from 34.0 to 28.1 ly.
+- [x] Galaxy Map stars (`build-gaia-bright.mjs`): 61,033 (was 61,673), 5,261 of them binaries from
+  the NSS tables, 294 unreliable stars dropped.
+  - Of these, 59,008 match a DR3 star: the median distance ratio is 1.000, with 90% within about
+    6%. The median temperature fell from 5,011 K to 4,900 K (DR4's teff).
+- Credits now say DR4 (README, `STAR_CREDIT`, gaia100, the Galaxy Map, notices). The other
+  DR3 credits are third-party catalogues built on DR3 (Hunt & Reffert, Canbay et al.) and stay.
+- Next on the list: planet candidates, RR Lyrae and Miras, binaries and flares, M31/M33/LMC/SMC
+  stars, quasars and lenses.
 
 ### BU. Empty space, real bodies to place, launch at them
 - [x] Presets `void` ("Empty space (nothing)", no bodies at all) and `impact-lab` (Earth alone,
@@ -1320,6 +1354,7 @@ and the 62,000 Gaia stars (sections F–J). Ideas for the next rounds are at the
 ### W. More Gaia stars
 - [x] `scripts/build-gaia-bright.mjs` writes public/data/gaia-bright.bin (602 KB).
   - Query: Gaia DR3, G < 8, parallax_over_error > 5; MAXREC raised past the 50,000 default.
+    Now DR4 (section BV).
   - Binary struct of arrays: l, b, d (pc), Teff, G.
 - `src/sim/gaiaBright.ts`: decode/encode, loadGaiaBright, gaiaPoints.
 - Wiring: GalaxyView.setGaiaStars / setGaiaVisible, App.showGaiaOnMap (Milky Way only), checkbox

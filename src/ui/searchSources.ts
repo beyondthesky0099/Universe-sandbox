@@ -22,23 +22,31 @@ import { lightYears, normalize, type SearchAction, type SearchEntry } from './se
 const NEBULA_KIND: Record<Nebula['kind'], string> = { hii: 'HII region', pn: 'Planetary nebula', snr: 'Supernova remnant', dark: 'Dark nebula', refl: 'Reflection nebula' };
 
 /** Nebulae: to the Galaxy Map when the distance is known, otherwise to the Sky tab. */
-/** Famous features known by their own names, inside catalogued nebulae. */
-const NEBULA_NICKNAMES: Record<string, string[]> = {
-  // The Hubble (1995, 2014) and Webb (2022) pictures of its pillars of gas and dust.
-  'Eagle Nebula (M16)': ['Pillars of Creation'],
-};
+/**
+ * Famous features inside catalogued nebulae, with places of their own: search flies to them close
+ * up, from Earth's side, so a Webb close-up there (scripts/build-webb-insets.mjs) fills the view.
+ */
+export const NEBULA_FEATURES: { name: string; nebula: string; l: number; b: number; sizePc: number; detail: string }[] = [
+  // The Hubble (1995, 2014) and Webb (2022) pictures; the position is the centre of Webb's.
+  { name: 'Pillars of Creation', nebula: 'Eagle Nebula (M16)', l: 16.9344, b: 0.7491, sizePc: 1, detail: 'columns of gas and dust in the Eagle Nebula, seen up close by Webb' },
+];
 
 export function nebulaEntries(list: Nebula[]): SearchEntry[] {
-  return list.map((n) => ({
+  const features: SearchEntry[] = NEBULA_FEATURES.flatMap((f) => {
+    const n = list.find((x) => x.name === f.nebula);
+    if (!n?.distanceKpc) return [];
+    return [{ name: f.name, kind: 'Nebula', detail: `${f.detail}, ${lightYears(n.distanceKpc)} away`, rank: 70, action: { type: 'map', l: f.l, b: f.b, dKpc: n.distanceKpc, sizePc: f.sizePc } }];
+  });
+  return [...features, ...list.map((n): SearchEntry => ({
     name: n.name ?? n.id,
-    aliases: n.name ? [n.id, ...(NEBULA_NICKNAMES[n.name] ?? [])] : undefined,
+    aliases: n.name ? [n.id] : undefined,
     kind: NEBULA_KIND[n.kind],
     detail: n.distanceKpc ? `${lightYears(n.distanceKpc)} away${n.distanceNote ? `, the distance of its ${n.distanceNote.replace(/ \(.*$/, '')}` : ''}` : 'on the sky (distance unknown)',
     rank: n.name ? 60 : 0,
     action: n.distanceKpc
       ? { type: 'map', l: n.l, b: n.b, dKpc: n.distanceKpc, sizePc: n.radiusDeg > 0 ? n.distanceKpc * 1000 * Math.tan((n.radiusDeg * Math.PI) / 180) * 2 : undefined }
       : { type: 'sky', v: galacticToEcliptic(n.l, n.b), radiusDeg: n.radiusDeg },
-  }));
+  }))];
 }
 
 const CLUSTER_KIND: Record<StarCluster['kind'], string> = { open: 'Open cluster', group: 'Moving group', globular: 'Globular cluster' };

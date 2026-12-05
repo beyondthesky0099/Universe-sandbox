@@ -41,6 +41,18 @@ index.add(
 const top = (q: string): SearchEntry => index.search(q)[0];
 
 describe('the Messier catalogue', () => {
+  it('goes to the Pillars of Creation up close, inside the Eagle Nebula', () => {
+    const pillars = index.search('pillars of creation')[0];
+    expect(pillars.name).toBe('Pillars of Creation');
+    const eagle = index.search('eagle nebula')[0];
+    expect(eagle.name).toBe('Eagle Nebula (M16)');
+    if (pillars.action.type !== 'map' || eagle.action.type !== 'map') throw new Error('not on the map');
+    // At the Eagle's distance, within its radius of its centre, and framed far closer.
+    expect(pillars.action.dKpc).toBe(eagle.action.dKpc);
+    expect(Math.hypot(pillars.action.l - eagle.action.l, pillars.action.b - eagle.action.b)).toBeLessThan(0.3);
+    expect(pillars.action.sizePc!).toBeLessThan(eagle.action.sizePc! / 5);
+  });
+
   it('finds all 110 Messier objects by their M number', () => {
     const missing: string[] = [];
     for (let n = 1; n <= 110; n++) {

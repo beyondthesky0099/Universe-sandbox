@@ -585,9 +585,10 @@ In these views daylight doesn't matter (radio telescopes work by day), the stars
 and the catalogue outlines hide. The maps are built by `node scripts/build-sky-bands.mjs`, through
 the CDS hips2fits service and NASA SkyView.
 
-The **Galaxy Map** (Galaxy pane) and the **Universe** map (Find pane) have the same Wavelength
-menu. Only what shines in that light stays on the map, each layer still following its checkbox,
-and a note says what you're seeing:
+The **Galaxy Map** and the **Universe** map have the same choice: the 🌈 switch just under the view
+tabs (also in the Galaxy pane and the Universe's Find pane). One wavelength applies to both maps.
+Only what shines in that light stays on the map, each layer still following its checkbox, and a
+note under the switch says what you're seeing:
 - **Galaxy Map:** the Milky Way's stars, glow and dust change with the light. In radio and gamma
   rays the stars go almost dark, and pulsars, masers and the giant bubbles stay. In the far
   infrared the dust lanes glow instead of blocking. In the near infrared you see through the dust to

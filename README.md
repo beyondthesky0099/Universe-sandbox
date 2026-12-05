@@ -585,6 +585,20 @@ In these views daylight doesn't matter (radio telescopes work by day), the stars
 and the catalogue outlines hide. The maps are built by `node scripts/build-sky-bands.mjs`, through
 the CDS hips2fits service and NASA SkyView.
 
+The **Galaxy Map** (Galaxy pane) and the **Universe** map (Find pane) have the same Wavelength
+menu. Only what shines in that light stays on the map, each layer still following its checkbox,
+and a note says what you're seeing:
+- **Galaxy Map:** the Milky Way's stars, glow and dust change with the light. In radio and gamma
+  rays the stars go almost dark, and pulsars, masers and the giant bubbles stay. In the far
+  infrared the dust lanes glow instead of blocking. In the near infrared you see through the dust to
+  the stars. In X-rays the X-ray binaries, the hot Local Bubble and the eROSITA bubbles remain; in
+  gamma rays, the Fermi bubbles.
+- **Universe:** ordinary galaxies dim where they're faint. Radio keeps the radio lobes, quasars,
+  blazars and fast radio bursts. Microwaves bring up the afterglow of the Big Bang and the galaxy
+  clusters. X-rays keep the clusters (their hot gas), the active nuclei and the gamma-ray bursts;
+  gamma rays the blazars and the bursts. In radio, hydrogen, the infrared, X-rays and gamma rays
+  the Zone of Avoidance goes, since that light passes through the Milky Way's dust.
+
 ### Point your phone at the sky
 On a phone or tablet, open the Sky tab and press **📱 Point at the sky**, then hold the phone up.
 The view follows the phone through its motion sensors, so whatever it points at is what the

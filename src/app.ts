@@ -56,6 +56,7 @@ import { PhotoUI } from './app/photo';
 import { VrUI } from './app/vr';
 import { MegaSimUI } from './app/megaSim';
 import { SkyUI } from './app/sky';
+import { WavelengthUI } from './app/wavelength';
 import { PointSkyUI } from './app/pointSky';
 import { CosmicTimeUI } from './app/cosmicTime';
 import { OnlineUI } from './app/online';
@@ -91,6 +92,7 @@ export class App {
   readonly vrUI = new VrUI(this);
   readonly megaSimUI = new MegaSimUI(this);
   readonly skyUI = new SkyUI(this);
+  readonly wavelengthUI = new WavelengthUI(this);
   readonly pointSkyUI = new PointSkyUI(this);
   readonly cosmicTimeUI = new CosmicTimeUI(this);
   readonly onlineUI = new OnlineUI(this);
@@ -552,6 +554,7 @@ export class App {
       this.wormholeUI.render();
     } else if (this.view === 'cosmos') {
       this.travelUI.tickTrip(dt);
+      this.wavelengthUI.tick(dt);
       this.cosmos.update(dt);
       this.renderView(this.cosmos.scene, this.cosmos.camera, []);
       if (this.frames % 15 === 0) $('stats').textContent = `${Math.round(this.fps)} fps${this.autoResolution && this.adaptiveRes.scale < 1 ? ` · ${Math.round(this.adaptiveRes.scale * 100)}% res` : ''}`;
@@ -569,6 +572,7 @@ export class App {
       }
     } else {
       this.travelUI.tickTrip(dt);
+      this.wavelengthUI.tick(dt);
       this.galaxy.update(dt);
       this.renderView(this.galaxy.scene, this.galaxy.camera, []);
       if (!this.transitioning && !this.trip && !this.galaxy.animating && this.galaxy.cameraDistance > GALAXY_EXIT_DISTANCE) void this.cosmosUI.openCosmos(true);

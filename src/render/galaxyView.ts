@@ -11,6 +11,7 @@ import { NebulaRaymarch, type NebulaShape, type NebulaVolumeSpec } from './nebul
 import { createStarfield } from './starfield';
 import { relativisticSprite, relativity, RELATIVITY_PARS } from './relativity';
 import { accretionTexture, glowTexture, ringTexture } from './textures';
+import { VISIBLE_GALAXY, type GalaxyBandLook } from '../sim/bandLayers';
 
 const VERTEX = /* glsl */ `
   attribute float size;
@@ -31,37 +32,50 @@ const VERTEX = /* glsl */ `
 
 const FRAGMENT = /* glsl */ `
   uniform float uOpacity;
+  uniform vec3 uTint;
   varying vec3 vColor;
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float d = dot(c, c) * 4.0;
     if (d > 1.0) discard;
     float a = (exp(-d * 6.0) + 0.2 * exp(-d * 1.5)) * (1.0 - smoothstep(0.5, 1.0, d));
-    gl_FragColor = vec4(vColor, a * uOpacity);
+    gl_FragColor = vec4(vColor * uTint, a * uOpacity);
   }
 `;
 
-/** Dust: soft dark blobs drawn with normal blending so they obscure what's behind. */
+/**
+ * Dust: soft dark blobs drawn with normal blending so they obscure what's behind. In the infrared
+ * (sim/bandLayers.ts) the dust glows itself: uTint is then its colour instead of near-black.
+ */
 const DUST_FRAGMENT = /* glsl */ `
   uniform float uOpacity;
+  uniform vec3 uTint;
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float d = dot(c, c) * 4.0;
     if (d > 1.0) discard;
     float a = (1.0 - smoothstep(0.0, 1.0, d)) * uOpacity;
-    gl_FragColor = vec4(0.02, 0.015, 0.012, a);
+    gl_FragColor = vec4(uTint, a);
   }
 `;
 
 /** Opacity of the procedural star layer (faded while a nebula volume is in view: updateVolumes). */
 const STAR_OPACITY = 0.75;
 const GLOW_OPACITY = 0.06;
+const DUST_OPACITY = 0.22;
+const DUST_COLOR = new THREE.Vector3(0.02, 0.015, 0.012);
 
 function pointsMaterial(opacity: number, maxSize: number, fragment = FRAGMENT, additive = true): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: fragment,
-    uniforms: { uScale: { value: 300 }, uOpacity: { value: opacity }, uMaxSize: { value: maxSize }, uBeta: relativity.uBeta },
+    uniforms: {
+      uScale: { value: 300 },
+      uOpacity: { value: opacity },
+      uMaxSize: { value: maxSize },
+      uBeta: relativity.uBeta,
+      uTint: { value: fragment === DUST_FRAGMENT ? DUST_COLOR.clone() : new THREE.Vector3(1, 1, 1) },
+    },
     transparent: true,
     depthWrite: false,
     depthTest: false,
@@ -367,7 +381,7 @@ export class GalaxyView {
     this.setExoHosts([]); // the app adds real hosts for the Milky Way
     const { stars, glow, dust, nebulae } = this.data;
     this.glow = pointCloud(glow.positions, glow.colors, glow.sizes, pointsMaterial(GLOW_OPACITY, 36));
-    this.dust = pointCloud(dust.positions, undefined, dust.sizes, pointsMaterial(0.22, 60, DUST_FRAGMENT, false));
+    this.dust = pointCloud(dust.positions, undefined, dust.sizes, pointsMaterial(DUST_OPACITY, 60, DUST_FRAGMENT, false));
     this.stars = pointCloud(stars.positions, stars.colors, stars.sizes, pointsMaterial(STAR_OPACITY, 18));
     this.originalColors = stars.colors.slice();
     this.glow.renderOrder = 1;
@@ -633,6 +647,12 @@ export class GalaxyView {
     this.scene.add(this.gaia);
   }
 
+  /**
+   * How the Galaxy's own stars, its glow and its dust look in a wavelength (sim/bandLayers.ts);
+   * VISIBLE_GALAXY for visible light. Applied in updateVolumes.
+   */
+  bandLook: Omit<GalaxyBandLook, 'layers' | 'note'> = VISIBLE_GALAXY;
+
   setGaiaVisible(on: boolean): void {
     if (this.gaia) this.gaia.visible = on;
   }
@@ -892,10 +912,26 @@ export class GalaxyView {
       if (v) v.opacity = 0;
       for (const [layer, i] of c.fade) layer.setFade(i, others);
     }
-    if (this.stars) (this.stars.material as THREE.ShaderMaterial).uniforms.uOpacity.value = STAR_OPACITY * (1 - 0.97 * focus);
+    const look = this.bandLook;
+    if (this.stars) {
+      const u = (this.stars.material as THREE.ShaderMaterial).uniforms;
+      u.uOpacity.value = Math.min(1, STAR_OPACITY * look.stars) * (1 - 0.97 * focus);
+      (u.uTint.value as THREE.Vector3).set(...look.starTint);
+    }
+    if (this.gaia) (this.gaia.material as THREE.ShaderMaterial).uniforms.uTint.value.set(...look.starTint);
+    if (this.dust) {
+      const u = (this.dust.material as THREE.ShaderMaterial).uniforms;
+      // In the infrared the dust lanes glow instead of blocking (sim/bandLayers.ts).
+      u.uOpacity.value = DUST_OPACITY * (look.dustGlow ? 0.7 : look.dust);
+      (u.uTint.value as THREE.Vector3).copy(look.dustGlow ? new THREE.Vector3(...look.dustGlow) : DUST_COLOR);
+    }
     // The same for the disc's diffuse glow and its stand-in nebulae: towards the inner Galaxy (the
     // Eagle, the Lagoon) the whole bright disc lies right behind the nebula you came to see.
-    if (this.glow) (this.glow.material as THREE.ShaderMaterial).uniforms.uOpacity.value = GLOW_OPACITY * (1 - 0.8 * focus);
+    if (this.glow) {
+      const u = (this.glow.material as THREE.ShaderMaterial).uniforms;
+      u.uOpacity.value = GLOW_OPACITY * look.glow * (1 - 0.8 * focus);
+      (u.uTint.value as THREE.Vector3).set(...look.glowTint);
+    }
     // A cluster's swarm of stars inside a photographed nebula (NGC 6611 in the Eagle) is already in
     // the photograph; drawn on top as well it piles up into a white knot.
     if (this.swarms) (this.swarms.material as THREE.ShaderMaterial).uniforms.uOpacity.value = 1 - 0.8 * focus;

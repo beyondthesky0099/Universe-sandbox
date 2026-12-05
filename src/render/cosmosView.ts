@@ -502,6 +502,20 @@ export class CosmosView {
     if (this.webPoints) this.webPoints.visible = on;
   }
 
+  /**
+   * Brightness of the ordinary galaxies, the Local Volume's and the cosmic web's, in a wavelength
+   * (sim/bandLayers.ts); 1 in visible light.
+   */
+  /** How much brighter the afterglow shows from inside it: 1, or more when looking in microwaves. */
+  cmbGlow = 1;
+
+  setGalaxyBrightness(k: number): void {
+    const galaxies = this.kindPoints.get('galaxy');
+    if (galaxies) (galaxies.material as THREE.ShaderMaterial).uniforms.uOpacity.value = k;
+    if (this.webPoints) (this.webPoints.material as THREE.ShaderMaterial).uniforms.uOpacity.value = 0.85 * k;
+    this.shapes?.setBrightness(k);
+  }
+
   setViewport(width: number, height: number, pixelRatio: number): void {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -706,7 +720,7 @@ export class CosmosView {
       // (Back in time the shell shrinks with everything else: from outside it, it glows.)
       const outside = this.camera.position.length() > CMB_RADIUS_MPC * (this.scaleFactor ?? 1);
       const near = THREE.MathUtils.smoothstep(camDist, 1, 25);
-      (this.cmb.material as THREE.ShaderMaterial).uniforms.uOpacity.value = outside ? 1 : 0.04 + 0.11 * near;
+      (this.cmb.material as THREE.ShaderMaterial).uniforms.uOpacity.value = outside ? 1 : Math.min(1, (0.04 + 0.11 * near) * this.cmbGlow);
     }
   }
 }

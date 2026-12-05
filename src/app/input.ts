@@ -415,6 +415,7 @@ export class InputUI {
     $('tab-system').addEventListener('click', () => void this.app.switchToSandbox());
     $('tab-sky').addEventListener('click', () => void this.app.skyUI.openSky());
     this.app.skyUI.wireSkyPanel();
+    this.app.wavelengthUI.wire();
     this.app.pointSkyUI.wire();
     this.app.cosmicTimeUI.wire();
     $('btn-play').addEventListener('click', () => this.app.setRunning(!this.app.running));

@@ -271,6 +271,11 @@ export class GalaxyShapes {
   }
 
   /** Screen pixels per map unit at unit distance: (height / 2) / tan(fov / 2). */
+  /** Brightness in a wavelength (sim/bandLayers.ts): scales the gain, 2.2 in visible light. */
+  setBrightness(k: number): void {
+    this.material.uniforms.uGain.value = 2.2 * k;
+  }
+
   setPxPerUnit(v: number): void {
     this.material.uniforms.uPxPerUnit.value = v;
   }

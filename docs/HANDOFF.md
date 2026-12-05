@@ -238,8 +238,24 @@ The user asked "Can we see everything in diff em spectra". First step: the Sky t
   - the files and credits;
   - the plane brighter than the poles in six bands;
   - the LMC in hydrogen and infrared, Vela in X-rays, and Orion in Hα.
-- [ ] Next steps, if the user wants more: the Galaxy Map and Universe views in other wavelengths
-  (e.g. pulsars and radio galaxies in radio, X-ray binaries and clusters in X-rays).
+- [x] Then "Put it in Galaxy Map and Universe views also":
+  - `src/sim/bandLayers.ts`: per band, `GALAXY_BANDS` (layers kept; stars, glow and dust
+    brightness and tint; `dustGlow` where the dust emits; which pair of giant `bubbles`) and
+    `COSMOS_BANDS` (layers kept; galaxy brightness; `cmb` boost). Each has a note.
+  - `src/app/wavelength.ts` (`WavelengthUI`): the `#galaxy-band` and `#cosmos-band` selects.
+    - A layer shows when its checkbox is on AND the band keeps it.
+    - It reapplies after each checkbox's own listener (input.ts). While a band is on, it also
+      reapplies every 0.5 s from the frame loop, so layers that load later obey it. Not during
+      cosmic history's before-the-first-stars hiding.
+  - GalaxyView:
+    - `bandLook` is applied in `updateVolumes`.
+    - The point shaders gained `uTint`. The dust shader's `uTint` is its colour: near-black, or
+      the glow colour in the infrared.
+    - `GalacticBubbles.only` shows just the Fermi or the eROSITA pair.
+  - CosmosView:
+    - `setGalaxyBrightness(k)` scales the galaxy points, the web points and `GalaxyShapes` gain.
+    - `cmbGlow` multiplies the afterglow's opacity from inside it.
+  - Tests: tests/bandLayers.test.ts.
 
 ### BX. What Webb (JWST) adds
 The user asked "Did we use JWST?" and then listed what was missing. Done on branch `claude/jwst`:

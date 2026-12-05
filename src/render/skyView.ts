@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { kelvinToRgb } from '../sim/color';
 import { dateToJdTT, discOverlap, span, topocentric, type Eclipse } from '../sim/eclipse';
 import { altAzToScene, skyAt, skyMatrix, type Observer, type SkySnapshot } from '../sim/sky';
+import { galacticToEcliptic } from '../sim/nebulae';
 import { temperatureFromBV, type BrightStar } from '../sim/stars';
 import { labelHitDepth, textSprite } from './galaxyView';
 import { dotTexture } from './textures';
@@ -10,6 +11,7 @@ const DEG = Math.PI / 180;
 const R_SKY = 5;
 const R_STARS = 4;
 const R_BODIES = 3.6;
+const R_BAND = 4.6;
 const R_GROUND = 3;
 
 const PLANET_COLORS: Record<string, string> = {
@@ -218,6 +220,51 @@ export class SkyView {
     if (this.snapshot) this.place();
   }
 
+  /**
+   * The sky in another wavelength (sim/skyBands.ts): a survey map of the whole sky, galactic
+   * equirectangular, drawn in place of the dome's colour; undefined goes back to visible light.
+   * Stars fade to a hint (most aren't bright outside visible light) and nebula photographs hide.
+   */
+  private band?: THREE.Mesh;
+  setBand(map: THREE.Texture | undefined): void {
+    if (!map) {
+      if (this.band) this.band.visible = false;
+    } else {
+      // No mipmaps: at the seam (l = 0°) the read position jumps across the map.
+      map.minFilter = THREE.LinearFilter;
+      map.generateMipmaps = false;
+      map.colorSpace = THREE.SRGBColorSpace;
+      if (!this.band) {
+        this.band = new THREE.Mesh(
+          new THREE.SphereGeometry(R_BAND, 64, 32),
+          new THREE.ShaderMaterial({
+            side: THREE.BackSide,
+            depthWrite: false,
+            uniforms: { uMap: { value: map }, uToGal: { value: new THREE.Matrix3() } },
+            vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: `
+              uniform sampler2D uMap; uniform mat3 uToGal; varying vec3 vDir;
+              void main() {
+                vec3 g = uToGal * normalize(vDir);
+                float l = atan(g.y, g.x);
+                vec2 uv = vec2(fract(l / 6.2831853), 0.5 + asin(clamp(g.z, -1.0, 1.0)) / 3.1415927);
+                gl_FragColor = vec4(texture2D(uMap, uv).rgb, 1.0);
+                #include <colorspace_fragment>
+              }`,
+          }),
+        );
+        this.band.renderOrder = -19;
+        this.scene.add(this.band);
+      }
+      (this.band.material as THREE.ShaderMaterial).uniforms.uMap.value = map;
+      this.band.visible = true;
+    }
+    if (this.snapshot) this.place();
+  }
+  get bandShown(): boolean {
+    return !!this.band?.visible;
+  }
+
   setOutlinesVisible(key: string, on: boolean): void {
     const layer = this.outlineLayers.get(key);
     if (!layer) return;
@@ -333,15 +380,28 @@ export class SkyView {
     const dome = (this.dome.material as THREE.ShaderMaterial).uniforms;
     dome.sunDir.value.copy(sunDir);
     dome.light.value = light;
-    // Stars fade out in twilight; only the brightest planets and the Moon survive daylight.
-    const dark = Math.max(1 - THREE.MathUtils.smoothstep(sun.alt, -16, -2), (1 - light) * 0.9);
+    // Stars fade out in twilight; only the brightest planets and the Moon survive daylight. In
+    // another wavelength the daylight doesn't matter (radio telescopes work by day) and the stars
+    // are only a faint guide.
+    const band = this.bandShown;
+    if (band) {
+      // Scene direction → galactic: (M · G)ᵀ, M ecliptic → scene, G galactic → ecliptic.
+      const cols = [galacticToEcliptic(0, 0), galacticToEcliptic(90, 0), galacticToEcliptic(0, 90)];
+      const A = [0, 1, 2].map((r) => [0, 1, 2].map((c) => m[r * 3] * cols[c][0] + m[r * 3 + 1] * cols[c][1] + m[r * 3 + 2] * cols[c][2]));
+      ((this.band!.material as THREE.ShaderMaterial).uniforms.uToGal.value as THREE.Matrix3).set(A[0][0], A[1][0], A[2][0], A[0][1], A[1][1], A[2][1], A[0][2], A[1][2], A[2][2]);
+    }
+    const dark = band ? 0.15 : Math.max(1 - THREE.MathUtils.smoothstep(sun.alt, -16, -2), (1 - light) * 0.9);
     this.starMaterials.forEach((mat, i) => (mat.opacity = i === 0 ? Math.max(dark, 0.05) : dark));
-    for (const l of this.starLabels) (l.sprite.material as THREE.SpriteMaterial).opacity = dark * 0.85;
+    for (const l of this.starLabels) (l.sprite.material as THREE.SpriteMaterial).opacity = band ? 0 : dark * 0.85;
     // Nebulae are faint: they show only in a dark sky.
-    for (const m of this.images.values()) (m.material as THREE.MeshBasicMaterial).opacity = dark * 0.9;
+    for (const m of this.images.values()) (m.material as THREE.MeshBasicMaterial).opacity = band ? 0 : dark * 0.9;
+    // The catalogue outlines would cover a survey's own picture (thousands of them along the
+    // Milky Way add up to a white stripe): hidden while it shows.
+    const outline = band ? 0 : dark;
     for (const layer of this.outlineLayers.values()) {
-      for (const l of layer.labels) (l.sprite.material as THREE.SpriteMaterial).opacity = dark * 0.8;
-      (layer.points.material as THREE.ShaderMaterial).uniforms.uOpacity.value = dark;
+      // (Hundreds of labels along the Milky Way, however faint, add up to a white stripe.)
+      for (const l of layer.labels) (l.sprite.material as THREE.SpriteMaterial).opacity = band ? 0 : outline * 0.8;
+      (layer.points.material as THREE.ShaderMaterial).uniforms.uOpacity.value = outline;
     }
     for (const o of snap.objects) {
       const b = this.bodies.get(o.name);

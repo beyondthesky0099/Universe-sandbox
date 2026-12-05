@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+import { loadSkyBands } from '../sim/skyBands';
 import { moonPhaseName, skyAt } from '../sim/sky';
 import { dateToJdTT, eclipsePath, greatestEclipse, jdTTToDate, loadEclipses, localCircumstances, shadowAt, topocentric, type Eclipse } from '../sim/eclipse';
 import { $, toast } from '../ui/dom';
@@ -8,6 +10,37 @@ import type { App } from '../app';
 /** The Sky view (planetarium): time, place, the list of what is up, and eclipses. */
 export class SkyUI {
   constructor(private readonly app: App) {}
+
+  /** Survey maps already loaded, by band key. */
+  private readonly bandMaps = new Map<string, Promise<THREE.Texture>>();
+
+  /** Show the sky in another wavelength ('' for visible light), with what shows in it and its credit. */
+  async showBand(key: string): Promise<void> {
+    const info = $('sky-band-info');
+    if (!key) {
+      this.app.sky.setBand(undefined);
+      info.textContent = '';
+      return;
+    }
+    const band = (await loadSkyBands()).bands.find((b) => b.key === key);
+    if (!band) return;
+    info.textContent = 'Loading the survey…';
+    let map = this.bandMaps.get(key);
+    if (!map) {
+      map = new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}${band.file}`);
+      this.bandMaps.set(key, map);
+      map.catch(() => this.bandMaps.delete(key));
+    }
+    try {
+      const tex = await map;
+      // Another band may have been chosen while this one loaded.
+      if ($<HTMLSelectElement>('sky-band').value !== key) return;
+      this.app.sky.setBand(tex);
+      info.textContent = `${band.name}, ${band.wavelength}: ${band.what} Survey: ${band.credit}.`;
+    } catch {
+      info.textContent = 'Couldn’t load this survey.';
+    }
+  }
 
   async openSky(): Promise<void> {
     if (this.app.view === 'sky') return;
@@ -236,6 +269,14 @@ export class SkyUI {
         if (t.sun.alt > -1) this.app.sky.lookAt(t.sun.alt, t.sun.az);
       }
     });
+    // Other wavelengths (sim/skyBands.ts): the list fills in once the survey index loads.
+    void loadSkyBands()
+      .then((data) => {
+        const select = $<HTMLSelectElement>('sky-band');
+        for (const b of data.bands) select.add(new Option(`${b.name} (${b.wavelength})`, b.key));
+      })
+      .catch(() => undefined);
+    $<HTMLSelectElement>('sky-band').addEventListener('change', (e) => void this.showBand((e.target as HTMLSelectElement).value));
     $<HTMLInputElement>('opt-sky-nebulae').addEventListener('change', (e) => this.app.sky.setOutlinesVisible('nebulae', (e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-sky-clusters').addEventListener('change', (e) => this.app.sky.setOutlinesVisible('clusters', (e.target as HTMLInputElement).checked));
     $('sky-speed').addEventListener('change', () => (this.app.skySpeed = Number($<HTMLSelectElement>('sky-speed').value)));

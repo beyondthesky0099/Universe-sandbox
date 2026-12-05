@@ -131,6 +131,10 @@
           </div>
         </section>
         <section data-pane="layers" data-icon="✨" data-title="Layers">
+          <label class="small" title="See the whole sky as telescopes do in other kinds of light: real all-sky surveys, from radio waves to gamma rays, at their true positions">Wavelength
+            <select id="sky-band"><option value="">Visible light (what your eyes see)</option></select>
+          </label>
+          <p class="muted small" id="sky-band-info"></p>
           <label class="check" title="Every catalogued HII region (pink), planetary nebula (teal), supernova remnant (pale blue), dark nebula (brown) and reflection nebula (blue), outlined at its real size"><input id="opt-sky-nebulae" type="checkbox" checked /> <span id="sky-nebula-count">Nebulae from real catalogues</span></label>
           <label class="check" title="Open clusters and moving groups from Gaia (gold) and globular clusters (orange), outlined at their half-member radius"><input id="opt-sky-clusters" type="checkbox" checked /> <span id="sky-cluster-count">Star clusters</span></label>
         </section>

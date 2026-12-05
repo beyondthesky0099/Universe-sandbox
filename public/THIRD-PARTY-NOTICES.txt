@@ -560,6 +560,20 @@ SOFTWARE.
   model (Konietzka et al. 2024, Nature 628, 62; Harvard Dataverse doi:10.7910/DVN/F98QHY, CC0);
   and the Local Bubble's shell (Pelgrims et al. 2020, A&A 636, L17; doi:10.7910/DVN/RHPVNC, CC0).
   The 68 NANOGrav 15-year pulsars are from Agazie et al. 2023 (ApJL 951, L9, table 5).
+- The sky in other wavelengths (`node scripts/build-sky-bands.mjs`): reprojected by the CDS hips2fits
+  service (Fernique et al. 2015, A&A 578, A114) and NASA SkyView (HEASARC). The surveys:
+  - 408 MHz: Haslam et al. 1982 (A&AS 47, 1), reprocessed by Remazeilles et al. 2015 (MNRAS 451,
+    4311), LAMBDA/NASA.
+  - 21 cm: HI4PI Collaboration 2016 (A&A 594, A116).
+  - Microwave: the WMAP map above.
+  - CO: Dame, Hartmann & Thaddeus 2001 (ApJ 547, 792).
+  - Far infrared: IRAS/IRIS (Miville-Deschênes & Lagache 2005, ApJS 157, 302).
+  - 12 µm: Meisner & Finkbeiner 2014 (ApJ 781, 5), from NASA's WISE.
+  - 3.4–4.6 µm: unWISE (Lang 2014, AJ 147, 108; Meisner et al. 2017, AJ 153, 38).
+  - Hα: Finkbeiner 2003 (ApJS 146, 407).
+  - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
+  - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
+  - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
 - Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
   Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
   (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).

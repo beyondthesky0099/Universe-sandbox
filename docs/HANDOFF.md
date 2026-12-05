@@ -209,6 +209,28 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### BW. Checking the Milky Way's surroundings (Sagittarius Stream, distant outlines)
+The user sent a phone screenshot of the Universe view around the Milky Way and asked whether it
+is correct. Checked against the papers and in a headless render:
+- [x] Correct: the Magellanic Stream's great circle (Nidever et al. 2008 pole; it crosses the south
+  Galactic pole, trails 140°, with the Leading Arm 60° ahead) and Gaia–Enceladus (8–11 Gyr, about
+  30 kpc; its shape is illustrative and labelled so). The long pale trail that seems to run past the
+  halo toward Andromeda is the Sagittarius trailing arm (all within 117 kpc of the Sun), drawn in
+  perspective.
+- [x] Fixed, the Sagittarius Stream (`localStructures.ts`, `SGR_APOCENTRES`): the trailing
+  apocentre was at stream longitude −170°, but Belokurov et al. (2014) measure it at Λ̃ = 170.5°,
+  which is −189.5° going backwards along the trailing arm. The two apocentre distances (47.8 and
+  102.5 kpc) are measured from the Galactic Centre, but they had been used as distances from the
+  Sun. `sagittariusHeliocentric` converts them along each line of sight (R0 = 8.2 kpc).
+  - Result: 51.9 and 95.0 kpc from the Sun. The apocentres are 99.2° apart seen from the Sun (the
+    paper gives 99.3°) and 92.9° seen from the Centre (93.2 ± 3.5°). Both lie in the northern sky.
+- [x] Fixed, stray lines: the outlines of the Quipu (orange), the Big Ring and the Giant Arc (blue)
+  and the Hercules–Corona Borealis region lie hundreds of Mpc away or more. They used to show,
+  unlabelled, while the camera sat by the Milky Way. They now fade out within about 3–12 Mpc of
+  the Sun (`cosmicShapes.ts` update).
+- Tests: tests/structures.test.ts (apocentre distances, the angles between them, north, each the
+  farthest point of its arm).
+
 ### BV. Gaia DR4: the star data refreshed
 Item 2 of the user's Gaia DR4 list. Every star dataset that came from Gaia DR3 now comes from DR4.
 - [x] `scripts/gaia-tap.mjs`, the archive helper shared by the star scripts.

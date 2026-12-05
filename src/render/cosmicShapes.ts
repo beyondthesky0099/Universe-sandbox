@@ -576,9 +576,12 @@ export class CosmicShapes {
       (v.material as THREE.ShaderMaterial).uniforms.uOpacity.value = (r > 250 ? 0.3 : 0.8) * k;
       v.visible = k > 0.01;
     }
+    // These outlines are hundreds of Mpc away or more, with no label close in: around the Milky Way
+    // and the Local Group they would only be stray lines across the sky.
+    const local = THREE.MathUtils.smoothstep(d0, 3, 12);
     for (const s of this.shapes) {
       const d = camera.position.distanceTo(s.centre);
-      const k = THREE.MathUtils.smoothstep(d, s.near * 0.5, s.near) * (1 - THREE.MathUtils.smoothstep(d, s.far, s.far * 2));
+      const k = local * THREE.MathUtils.smoothstep(d, s.near * 0.5, s.near) * (1 - THREE.MathUtils.smoothstep(d, s.far, s.far * 2));
       ((s.obj as THREE.Line).material as THREE.LineBasicMaterial).opacity = s.strength * k;
     }
   }

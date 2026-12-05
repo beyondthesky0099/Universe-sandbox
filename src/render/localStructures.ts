@@ -19,9 +19,11 @@ import { galacticToCosmos } from '../sim/galaxies';
  * - The Sagittarius Stream: stars torn from the Sagittarius Dwarf, wrapped around the Galaxy along
  *   the great circle of the Sagittarius coordinate system (pole at l = 273.75°, b = −13.46°,
  *   longitude 0 at the dwarf; Majewski et al. 2003, ApJ 599, 1082). The leading arm runs north
- *   over the Galactic pole, out to its apocentre at 48 kpc; the trailing arm runs south and out to
- *   102 kpc (Belokurov et al. 2014, MNRAS 437, 116). The distances between are interpolated
- *   through those, so the run is a sketch, not a map.
+ *   over the Galactic pole, out to its apocentre 47.8 kpc from the Galactic Centre at stream
+ *   longitude 71.3°; the trailing arm runs south, then wraps round into the northern sky to its
+ *   apocentre 102.5 kpc from the Centre at 170.5° the other way (Belokurov et al. 2014, MNRAS 437,
+ *   116, who measure 99° between the two as seen from the Sun). The distances between are
+ *   interpolated through those, so the run is a sketch, not a map.
  * - Gaia–Enceladus: the debris of a galaxy that merged with ours 8–11 billion years ago (Helmi et
  *   al. 2018, Nature 563, 85; Belokurov et al. 2018, MNRAS 478, 611), a cloud of stars filling the
  *   inner halo to about 30 kpc, flattened (axis ratio 0.7). Its stars' places are illustrative.
@@ -58,10 +60,41 @@ export function sagittariusToGalactic(L: number, B: number): [number, number] {
   return [((Math.atan2(d.y, d.x) / DEG) % 360 + 360) % 360, Math.asin(THREE.MathUtils.clamp(d.z, -1, 1)) / DEG];
 }
 
+/** The Sun's distance from the Galactic Centre (kpc), as in galacticToCosmos's Galactic Centre. */
+const R0_KPC = 8.2;
+
+/** Distance from the Sun (kpc) of the point at stream longitude L that lies `rKpc` from the Galactic Centre. */
+function sagittariusHeliocentric(L: number, rKpc: number): number {
+  const [l, b] = sagittariusToGalactic(L, 0);
+  const along = R0_KPC * galUnit(l, b).x; // the Centre's distance along the line of sight
+  return along + Math.sqrt(along * along - R0_KPC * R0_KPC + rKpc * rKpc);
+}
+
+/**
+ * The Sagittarius Stream's apocentres (Belokurov et al. 2014): stream longitude (positive along the
+ * leading arm) and distance from the Galactic Centre. Their longitudes are the paper's Λ̃ (the
+ * trailing one, 170.5°, reached going backwards: −189.5°).
+ */
+export const SGR_APOCENTRES = { leading: { L: 71.3, rKpc: 47.8 }, trailing: { L: -189.5, rKpc: 102.5 } };
+
+/** [longitude, kpc from the Sun] along the stream: the dwarf at 28 kpc, through the apocentres. */
+const SGR_TRACK: [number, number][] = [
+  [-220, 70],
+  [SGR_APOCENTRES.trailing.L, sagittariusHeliocentric(SGR_APOCENTRES.trailing.L, SGR_APOCENTRES.trailing.rKpc)],
+  [-140, 72],
+  [-100, 42],
+  [-50, 27],
+  [0, 28],
+  [40, 38],
+  [SGR_APOCENTRES.leading.L, sagittariusHeliocentric(SGR_APOCENTRES.leading.L, SGR_APOCENTRES.leading.rKpc)],
+  [110, 40],
+  [150, 26],
+  [200, 15],
+];
+
 /** Heliocentric distance (kpc) along the Sagittarius Stream: through the measured apocentres. */
 export function sagittariusDistance(L: number): number {
-  // [longitude, kpc]: the dwarf at 28 kpc, the leading apocentre 48 kpc at 71°, the trailing 102 kpc at −170°.
-  const track: [number, number][] = [[-220, 70], [-170, 102], [-140, 72], [-100, 42], [-50, 27], [0, 28], [40, 38], [71, 48], [110, 40], [150, 26], [200, 15]];
+  const track = SGR_TRACK;
   if (L <= track[0][0]) return track[0][1];
   for (let i = 1; i < track.length; i++)
     if (L <= track[i][0]) {

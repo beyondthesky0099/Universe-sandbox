@@ -61,19 +61,35 @@ export class WavelengthUI {
           const select = $<HTMLSelectElement>(id);
           for (const b of data.bands) if (table[b.key]) select.add(new Option(`${b.name} (${b.wavelength})`, b.key));
         }
+        // The on-screen switch: short names, so it stays small on a phone.
+        const chip = $<HTMLSelectElement>('band-chip-select');
+        for (const b of data.bands) if (GALAXY_BANDS[b.key] && COSMOS_BANDS[b.key]) chip.add(new Option(b.name, b.key));
       })
       .catch(() => undefined);
-    $<HTMLSelectElement>('galaxy-band').addEventListener('change', (e) => this.setGalaxyBand((e.target as HTMLSelectElement).value));
-    $<HTMLSelectElement>('cosmos-band').addEventListener('change', (e) => this.setCosmosBand((e.target as HTMLSelectElement).value));
+    // One wavelength for both maps: choosing it in either pane, or on the switch, sets both.
+    for (const id of ['galaxy-band', 'cosmos-band', 'band-chip-select'])
+      $<HTMLSelectElement>(id).addEventListener('change', (e) => {
+        this.setBand((e.target as HTMLSelectElement).value);
+        // On a phone the pane with the note is closed: say under the switch what you're looking at.
+        if (id === 'band-chip-select') this.showNote();
+      });
+    $('band-chip-note').addEventListener('click', () => $('band-chip-note').classList.add('hidden'));
     // A checkbox changed while a band is chosen: its own listener (input.ts) ran first; apply the band on top.
     for (const [, id] of GALAXY_CHECKS) $<HTMLInputElement>(id).addEventListener('change', () => this.galaxyBand && this.applyGalaxy());
     for (const [, id] of COSMOS_CHECKS) $<HTMLInputElement>(id).addEventListener('change', () => this.cosmosBand && this.applyCosmos());
+  }
+
+  /** The wavelength of both maps ('' for visible light). */
+  setBand(key: string): void {
+    this.setGalaxyBand(key);
+    this.setCosmosBand(key);
   }
 
   setGalaxyBand(key: string): void {
     this.galaxyBand = GALAXY_BANDS[key] ? key : '';
     $<HTMLSelectElement>('galaxy-band').value = this.galaxyBand;
     $('galaxy-band-info').textContent = GALAXY_BANDS[this.galaxyBand]?.note ?? '';
+    this.syncChip();
     this.applyGalaxy();
   }
 
@@ -81,7 +97,27 @@ export class WavelengthUI {
     this.cosmosBand = COSMOS_BANDS[key] ? key : '';
     $<HTMLSelectElement>('cosmos-band').value = this.cosmosBand;
     $('cosmos-band-info').textContent = COSMOS_BANDS[this.cosmosBand]?.note ?? '';
+    this.syncChip();
     this.applyCosmos();
+  }
+
+  private noteTimer?: ReturnType<typeof setTimeout>;
+
+  /** The chosen band's note under the switch, for a while (tap to hide). */
+  private showNote(): void {
+    const note = (this.app.view === 'cosmos' ? COSMOS_BANDS : GALAXY_BANDS)[this.galaxyBand]?.note;
+    const el = $('band-chip-note');
+    el.textContent = note ?? '';
+    el.classList.toggle('hidden', !note);
+    clearTimeout(this.noteTimer);
+    if (note) this.noteTimer = setTimeout(() => el.classList.add('hidden'), 12000);
+  }
+
+  /** The on-screen switch shows the band of the map in view, outlined while it isn't visible light. */
+  private syncChip(): void {
+    const band = this.app.view === 'cosmos' ? this.cosmosBand : this.galaxyBand;
+    $<HTMLSelectElement>('band-chip-select').value = band;
+    $('band-chip').classList.toggle('active', !!band);
   }
 
   /** From the frame loop: keep late-loading layers in step with the chosen band. */

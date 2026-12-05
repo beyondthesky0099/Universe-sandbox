@@ -2121,6 +2121,53 @@ a {
   color: var(--text);
 }
 
+/* The wavelength switch of the Galaxy Map and the Universe (app/wavelength.ts), under the view tabs. */
+.band-chip {
+  position: absolute;
+  top: calc(var(--top-h) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 24px));
+}
+.band-chip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 13px;
+}
+.band-chip select {
+  max-width: 210px;
+  border-radius: 999px;
+}
+.band-chip.active label {
+  border-color: var(--accent);
+}
+#band-chip-note {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+}
+
 /* Travel controls fold into a small button until wanted. */
 #travel-bar:not(.open) .travel-controls,
 #travel-bar.open #travel-toggle {

@@ -708,6 +708,8 @@ export class App {
     $('tab-sky').classList.toggle('active', view === 'sky');
     $('labels').classList.toggle('hidden', view !== 'system');
     $('travel-bar').classList.toggle('hidden', view !== 'galaxy' && view !== 'cosmos');
+    $('band-chip').classList.toggle('hidden', view !== 'galaxy' && view !== 'cosmos');
+    $('band-chip-note').classList.add('hidden'); // its note is about the map you left
     if (view !== 'system') {
       $('ship-panel').classList.add('hidden');
       document.body.classList.remove('ship-flying');

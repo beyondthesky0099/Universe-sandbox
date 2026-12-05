@@ -256,6 +256,12 @@ The user asked "Can we see everything in diff em spectra". First step: the Sky t
     - `setGalaxyBrightness(k)` scales the galaxy points, the web points and `GalaxyShapes` gain.
     - `cmbGlow` multiplies the afterglow's opacity from inside it.
   - Tests: tests/bandLayers.test.ts.
+- [x] Then "I can't switch between diff EM spectra in Universe and Galaxy?": on a phone the menu
+  sat in a closed pane under a long paragraph.
+  - Added an on-screen switch, `#band-chip`, under the view tabs. It shows in the Galaxy Map and
+    the Universe only (App.setView), and is outlined while a band other than visible light is on.
+  - The band's note shows under the switch (`#band-chip-note`) for 12 s; tap it to hide it.
+  - One band now applies to both maps (`WavelengthUI.setBand`), from the switch or either pane.
 
 ### BX. What Webb (JWST) adds
 The user asked "Did we use JWST?" and then listed what was missing. Done on branch `claude/jwst`:

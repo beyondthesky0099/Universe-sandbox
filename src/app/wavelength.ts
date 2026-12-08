@@ -35,6 +35,8 @@ const COSMOS_CHECKS: [CosmosLayer, string][] = [
   ['jwst', 'opt-cosmos-jwst'],
   ['lrd', 'opt-cosmos-lrd'],
   ['frbs', 'opt-cosmos-frbs'],
+  ['planck', 'opt-cosmos-planck'],
+  ['desi', 'opt-cosmos-desi'],
   ['cmb', 'opt-cmb'],
 ];
 
@@ -185,6 +187,12 @@ export class WavelengthUI {
           break;
         case 'frbs':
           c.setFrbsVisible(on);
+          break;
+        case 'planck':
+          c.setPlanckVisible(on);
+          break;
+        case 'desi':
+          c.setDesiVisible(on);
           break;
         case 'cmb':
           c.setCmbVisible(on);

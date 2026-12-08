@@ -36,6 +36,8 @@ export type CosmosLayer =
   | 'jwst'
   | 'lrd'
   | 'frbs'
+  | 'planck'
+  | 'desi'
   | 'cmb';
 
 type Rgb = [number, number, number];
@@ -191,7 +193,7 @@ export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
     note: 'Hydrogen 21 cm traces the gas in spiral galaxies: radio telescopes map the cosmic web in it, and through the Milky Way, so the Zone of Avoidance closes.',
   },
   microwave: {
-    layers: ['cmb', 'cluster', 'laniakea', 'dark'],
+    layers: ['cmb', 'cluster', 'planck', 'laniakea', 'dark'],
     galaxies: 0.15,
     cmb: 4,
     note: 'Microwaves show the afterglow of the Big Bang at the edge of what we can see; galaxy clusters cast shadows in it where their hot gas scatters it (the Sunyaev–Zel\'dovich effect).',
@@ -212,22 +214,22 @@ export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
     note: 'Mid infrared picks out the hot dust around feeding black holes, in Seyferts and quasars, and Webb\'s MIRI sees the earliest galaxies and the little red dots in it.',
   },
   nearir: {
-    layers: ['web', 'cluster', 'jwst', 'lrd', 'laniakea', 'dark', 'quasar'],
+    layers: ['web', 'desi', 'cluster', 'jwst', 'lrd', 'laniakea', 'dark', 'quasar'],
     galaxies: 1.1,
     note: 'Near infrared is the light of a galaxy\'s stars, little dimmed by dust: the redshift survey of the cosmic web (2MASS) was made in it, and Webb sees the first galaxies in it.',
   },
   halpha: {
-    layers: ['web', 'seyfert', 'laniakea', 'dark', 'zoa'],
+    layers: ['web', 'desi', 'seyfert', 'laniakea', 'dark', 'zoa'],
     galaxies: 0.6,
     note: 'Hydrogen-alpha shows where galaxies are forming stars now, and the glowing gas around active nuclei.',
   },
   uv: {
-    layers: ['web', 'quasar', 'seyfert', 'laniakea', 'dark', 'zoa'],
+    layers: ['web', 'desi', 'quasar', 'seyfert', 'laniakea', 'dark', 'zoa'],
     galaxies: 0.5,
     note: 'Ultraviolet comes from young, hot stars and from the discs around feeding black holes: quasars are bright in it, quiet old galaxies faint.',
   },
   xray: {
-    layers: ['cluster', 'quasar', 'seyfert', 'blazar', 'grbs', 'dark', 'laniakea'],
+    layers: ['cluster', 'planck', 'quasar', 'seyfert', 'blazar', 'grbs', 'dark', 'laniakea'],
     galaxies: 0.1,
     note: 'In X-rays galaxy clusters are huge clouds of gas at 100 million degrees, more massive than all their galaxies, and active nuclei and gamma-ray bursts shine; ordinary galaxies are faint.',
   },

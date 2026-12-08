@@ -10,6 +10,8 @@ import { greatWallCount, HCB, inGreatWall, type Grb } from '../sim/grbs';
 import { bootesVoid, voidCensus } from '../sim/voids';
 import { type JwstGalaxies, type LittleRedDots, redshiftColour } from '../sim/jwstGalaxies';
 import type { LocalGalaxy, WebGalaxy } from '../sim/galaxies';
+import { planckMassText, planckName, type PlanckCluster } from '../sim/planckClusters';
+import { DESI_SLICE_DEC, DESI_TRACERS, type DesiSample } from '../sim/desi';
 
 /**
  * Shapes in the Universe view that labels alone can't show:
@@ -436,6 +438,145 @@ export class CosmicShapes {
   }
 
   /**
+   * DESI's cosmic web (sim/desi.ts): its four tracers in their own colours, nested ever deeper:
+   * bright galaxies (warm white), luminous red galaxies (orange), star-forming galaxies (blue) and
+   * quasars (violet). One label per tracer, at its median distance towards DESI's northern field.
+   * Seen from outside, the whole survey stacks up along every line of sight into a haze, so it is
+   * drawn faint; its thin slice along the celestial equator (setDesiSlice) is what shows the web.
+   */
+  private desiLayer?: THREE.Group;
+  private desiDots?: THREE.Points;
+  private desiSlice?: THREE.Group;
+  private desiSliceOn = false;
+  private desiOn = true;
+  /** The slice's middle and the direction it is seen face-on from (the celestial north pole). */
+  desiSliceView?: { centre: THREE.Vector3; normal: THREE.Vector3; radius: number };
+  setDesi(sample: DesiSample): void {
+    const colours = [
+      [1.0, 0.88, 0.7],
+      [1.0, 0.55, 0.32],
+      [0.45, 0.68, 1.0],
+      [0.8, 0.5, 1.0],
+    ];
+    const n = sample.z.length;
+    const col = new Float32Array(n * 3);
+    let i = 0;
+    sample.counts.forEach((count, t) => {
+      // Faint: hundreds of thousands of points add up along each line of sight.
+      const c = colours[t].map((x) => x * 0.3);
+      for (let k = 0; k < count; k++, i++) col.set(c, i * 3);
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(sample.positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    this.desiDots = new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.desiDots.frustumCulled = false;
+    const g = new THREE.Group();
+    g.add(this.desiDots);
+    let start = 0;
+    sample.counts.forEach((count, t) => {
+      const zs = Array.from(sample.z.subarray(start, start + count)).sort((a, b) => a - b);
+      start += count;
+      const tracer = DESI_TRACERS[t];
+      const s = textSprite(
+        `DESI ${tracer.name}: ${(tracer.inDr1 / 1e6).toFixed(1)} million to redshift ${tracer.zMax} (1 in ${Math.round(tracer.inDr1 / count)} shown)`,
+        `#${new THREE.Color(...colours[t]).getHexString()}`,
+        0.75,
+      );
+      // Towards the middle of DESI's northern footprint (RA 185°, Dec +35°), at the tracer's median distance.
+      s.position.copy(eq(185, 35 + 6 * t, comovingDistance(zs[zs.length >> 1] ?? 0.1)));
+      s.userData.priority = 680 - t;
+      g.add(s);
+    });
+    // The slice: every bright (warm white) and red (orange) galaxy within 1° of the equator.
+    const m = sample.slice.z.length;
+    const sc = new Float32Array(m * 3);
+    // Faint enough that only filaments, where many galaxies overlap, add up to bright; nearer ones
+    // fainter still, since the slice packs more galaxies into each pixel near its apex.
+    const sp = sample.slice.positions;
+    for (let k = 0; k < m; k++) {
+      const d = Math.hypot(sp[k * 3], sp[k * 3 + 1], sp[k * 3 + 2]);
+      const w = 0.04 * THREE.MathUtils.clamp((d / 2500) ** 1.5, 0.08, 1);
+      sc.set(colours[k < sample.slice.counts[0] ? 0 : 1].map((x) => x * w), k * 3);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(sample.slice.positions, 3));
+    sg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+    const sliceDots = new THREE.Points(sg, new THREE.PointsMaterial({ size: 1.2, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sliceDots.frustumCulled = false;
+    const centre = new THREE.Vector3();
+    const p = sample.slice.positions;
+    for (let k = 0; k < m; k++) centre.add(new THREE.Vector3(p[k * 3], p[k * 3 + 1], p[k * 3 + 2]));
+    centre.divideScalar(Math.max(m, 1));
+    let radius = 0;
+    for (let k = 0; k < m; k += 97) radius = Math.max(radius, centre.distanceTo(new THREE.Vector3(p[k * 3], p[k * 3 + 1], p[k * 3 + 2])));
+    this.desiSliceView = { centre, normal: eq(0, 90, 1), radius };
+    const label = textSprite(
+      `DESI's slice: all ${m.toLocaleString('en-US')} of its bright and red galaxies within ${DESI_SLICE_DEC}° of the celestial equator, out to 8 billion years ago. The filaments and voids of the cosmic web`,
+      '#ffd9a8',
+      0.85,
+    );
+    label.position.copy(centre).addScaledVector(eq(0, 90, 1), radius * 0.15);
+    label.userData.priority = 900;
+    this.desiSlice = new THREE.Group();
+    this.desiSlice.add(sliceDots, label);
+    this.desiSlice.visible = this.desiSliceOn;
+    g.add(this.desiSlice);
+    this.desiLayer = g;
+    g.visible = this.desiOn;
+    this.group.add(g);
+  }
+  /** Show DESI's thin slice in place of its whole (faint) survey. */
+  setDesiSlice(on: boolean): void {
+    this.desiSliceOn = on;
+    if (this.desiSlice) this.desiSlice.visible = on;
+  }
+  setDesiVisible(on: boolean): void {
+    this.desiOn = on;
+    if (this.desiLayer) this.desiLayer.visible = on;
+  }
+
+  /**
+   * Galaxy clusters Planck found by their shadow in the cosmic microwave background
+   * (sim/planckClusters.ts), each at its distance: ice-blue points, bigger for heavier clusters
+   * (three sizes), the famous ones and the heaviest named.
+   */
+  private planckLayer?: THREE.Group;
+  private planckOn = true;
+  setPlanckClusters(clusters: PlanckCluster[]): void {
+    const g = new THREE.Group();
+    const at = (c: PlanckCluster) => new THREE.Vector3(...galacticToCosmos(c[1], c[2], comovingDistance(c[3])));
+    for (const [lo, hi, size] of [
+      [0, 4, 4],
+      [4, 8, 6.5],
+      [8, Infinity, 9],
+    ] as const) {
+      const pts = clusters.filter((c) => c[4] >= lo && c[4] < hi).map(at);
+      const dots = new THREE.Points(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.PointsMaterial({ color: 0x9fd8ff, size, map: dotTexture(), sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+      );
+      dots.frustumCulled = false;
+      g.add(dots);
+    }
+    const heaviest = new Set([...clusters].sort((a, b) => b[4] - a[4]).slice(0, 6));
+    for (const c of clusters) {
+      if (!c[7] && !heaviest.has(c)) continue;
+      const s = textSprite(`${planckName(c)}: ${planckMassText(c[4])} · redshift ${c[3]}`, '#bfe6ff', 0.7);
+      s.position.copy(at(c));
+      s.userData.priority = c[7] ? 760 : 740;
+      g.add(s);
+    }
+    this.planckLayer = g;
+    g.visible = this.planckOn;
+    this.group.add(g);
+  }
+  setPlanckVisible(on: boolean): void {
+    this.planckOn = on;
+    if (this.planckLayer) this.planckLayer.visible = on;
+  }
+
+  /**
    * Galaxies with Webb (NIRSpec) redshifts (sim/jwstGalaxies.ts), each at its distance and coloured by
    * redshift: every deep field is a thin beam back towards the Big Bang. The well-known fields are named.
    */
@@ -629,6 +770,21 @@ export class CosmicShapes {
       const g = THREE.MathUtils.smoothstep(d0, 150, 1200);
       (this.jwstDots!.material as THREE.PointsMaterial).opacity = 0.9 * g;
       for (const o of this.jwstLayer.children) if (o !== this.jwstDots) o.visible = g > 0.5;
+    }
+    if (this.desiLayer?.visible) {
+      // Beyond the 2MASS web (which ends at ~200 Mpc): it fades in as the view zooms out past it.
+      const g = THREE.MathUtils.smoothstep(d0, 120, 900);
+      this.desiDots!.visible = !this.desiSliceOn;
+      (this.desiDots!.material as THREE.PointsMaterial).opacity = g;
+      for (const o of this.desiLayer.children) if (o !== this.desiDots && o !== this.desiSlice) o.visible = g > 0.5 && !this.desiSliceOn;
+    }
+    if (this.planckLayer?.visible) {
+      // Hundreds of millions to billions of light-years away: they show as the view zooms out.
+      const g = THREE.MathUtils.smoothstep(d0, 40, 300);
+      for (const o of this.planckLayer.children) {
+        if (o instanceof THREE.Points) (o.material as THREE.PointsMaterial).opacity = 0.9 * g;
+        else o.visible = g > 0.5;
+      }
     }
     if (this.lrdLayer?.visible) {
       const g = THREE.MathUtils.smoothstep(d0, 150, 1200);

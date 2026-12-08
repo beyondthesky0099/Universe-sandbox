@@ -23,6 +23,8 @@ import { LaniakeaView } from './laniakeaView';
 import { CosmicShapes } from './cosmicShapes';
 import type { Grb } from '../sim/grbs';
 import type { JwstGalaxies, LittleRedDots } from '../sim/jwstGalaxies';
+import type { PlanckCluster } from '../sim/planckClusters';
+import type { DesiSample } from '../sim/desi';
 import { LocalStructures } from './localStructures';
 import type { LqgQuasar } from '../sim/structures';
 import { BulletCluster } from './bulletCluster';
@@ -353,6 +355,31 @@ export class CosmosView {
 
   setLittleRedDots(data: LittleRedDots): void {
     this.cosmicShapes.setLittleRedDots(data);
+  }
+
+  setDesi(sample: DesiSample): void {
+    this.cosmicShapes.setDesi(sample);
+  }
+
+  setDesiVisible(on: boolean): void {
+    this.cosmicShapes.setDesiVisible(on);
+  }
+
+  /** DESI's thin slice instead of its whole survey; turning it on flies out to see it face-on. */
+  showDesiSlice(on: boolean): void {
+    this.cosmicShapes.setDesiSlice(on);
+    const view = this.cosmicShapes.desiSliceView;
+    if (!on || !view) return;
+    const toPos = view.centre.clone().addScaledVector(view.normal, view.radius * 1.3);
+    this.anim = { fromTarget: this.controls.target.clone(), toTarget: view.centre.clone(), fromPos: this.camera.position.clone(), toPos, t: 0, speed: 0.5 };
+  }
+
+  setPlanckClusters(clusters: PlanckCluster[]): void {
+    this.cosmicShapes.setPlanckClusters(clusters);
+  }
+
+  setPlanckVisible(on: boolean): void {
+    this.cosmicShapes.setPlanckVisible(on);
   }
 
   setLittleRedDotsVisible(on: boolean): void {

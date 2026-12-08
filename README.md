@@ -531,6 +531,13 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
   - `node scripts/build-webb-insets.mjs` builds it, after `build-nebula-photos.mjs`. The Carina "Cosmic Cliffs" (NGC 3324) and the Tarantula Nebula (in the Large Magellanic Cloud) have no nebula volume on the map yet to lay a Webb picture into.
 - Toggles: "Webb deep fields (JWST)" and "Little red dots (JWST)" on the Universe tab.
 
+### The cosmic web out to billions of light-years (DESI) and Planck's clusters
+
+- **DESI:** 400,750 galaxies and quasars from the first data release of the Dark Energy Spectroscopic Instrument (1 in 24 of its 9.8 million), each at the comoving distance for its redshift: bright galaxies in warm white (to redshift 0.6), red galaxies in orange (to 1.1), star-forming galaxies in blue (to 1.6) and quasars in violet (to 3.5, seen as they were 12 billion years ago). Zoom out past a billion light-years to see it.
+  - Seen from outside, the whole survey piles up along every line of sight, so it's drawn faint. **Only DESI's slice, face-on** shows instead every bright and red galaxy within 1° of the celestial equator (about 420,000) and flies out to look down on that sheet: the filaments and voids of the cosmic web, reaching back 8 billion years.
+- **Planck SZ clusters:** the 1,094 galaxy clusters of the second Planck catalogue with a redshift and a mass, found by the shadow their hot gas casts on the cosmic microwave background (the Sunyaev–Zel'dovich effect). Ice blue, bigger for heavier clusters, the farthest seen as it was 7.8 billion years ago; the Coma Cluster, the Bullet Cluster, El Gordo and other famous ones are named. They show in the microwave and X-ray views too.
+- Toggles: "Deep cosmic web (DESI)", "Only DESI's slice, face-on" and "Planck SZ clusters" on the Universe tab.
+
 ### 326 light-years of real stars (Gaia)
 Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 45,500 stars from ESA Gaia DR4.
 - **Real positions and motions:** each star sits at its measured position and moves with its real velocity, from Gaia's proper motion plus its radial velocity. About 10% have no radial velocity, so they move only across the sky.
@@ -1364,6 +1371,33 @@ change; a test checks they are current.
 - Little red dots (`node scripts/build-little-red-dots.mjs`): Kocevski et al. 2024 (ApJ, "The Rise of
   Faint, Red AGN at z>4", arXiv:2404.03576), Table 3 as the authors publish it
   (github.com/dalekocevski/Kocevski24).
+- The cosmic web beyond 700 million light-years (`node scripts/build-desi.mjs`): the large-scale
+  structure clustering catalogues (LSScats v1.5: BGS_BRIGHT, LRG, ELG_LOPnotqso, QSO) of DESI Data
+  Release 1 (DESI Collaboration 2025, "Data Release 1 of the Dark Energy Spectroscopic Instrument",
+  arXiv:2503.14745), **CC BY 4.0**, from data.desi.lbl.gov. A random sample, plus every bright and red
+  galaxy within 1° of the celestial equator.
+  This research used data obtained with the Dark Energy Spectroscopic Instrument (DESI). DESI
+  construction and operations is managed by the Lawrence Berkeley National Laboratory. This material
+  is based upon work supported by the U.S. Department of Energy, Office of Science, Office of
+  High-Energy Physics, under Contract No. DE–AC02–05CH11231, and by the National Energy Research
+  Scientific Computing Center, a DOE Office of Science User Facility under the same contract.
+  Additional support for DESI was provided by the U.S. National Science Foundation (NSF), Division of
+  Astronomical Sciences under Contract No. AST-0950945 to the NSF's National Optical-Infrared Astronomy
+  Research Laboratory; the Science and Technology Facilities Council of the United Kingdom; the Gordon
+  and Betty Moore Foundation; the Heising-Simons Foundation; the French Alternative Energies and Atomic
+  Energy Commission (CEA); the National Council of Humanities, Science and Technology of Mexico
+  (CONAHCYT); the Ministry of Science and Innovation of Spain (MICINN), and by the DESI Member
+  Institutions: www.desi.lbl.gov/collaborating-institutions. The DESI collaboration is honored to be
+  permitted to conduct scientific research on I'oligam Du'ag (Kitt Peak), a mountain with particular
+  significance to the Tohono O'odham Nation. Any opinions, findings, and conclusions or
+  recommendations expressed in this material are those of the author(s) and do not necessarily
+  reflect the views of the U.S. National Science Foundation, the U.S. Department of Energy, or any of
+  the listed funding agencies.
+- Planck SZ clusters (`node scripts/build-planck-clusters.mjs`): the second Planck catalogue of
+  Sunyaev–Zel'dovich sources, PSZ2 (Planck Collaboration 2016, A&A 594, A27), through VizieR
+  (J/A+A/594/A27), the clusters with a redshift and an SZ mass. Based on observations obtained with
+  Planck (www.esa.int/Planck), an ESA science mission with instruments and contributions directly
+  funded by ESA Member States, NASA, and Canada.
 - Planet Nine's hypothetical orbit: Brown & Batygin 2021 (AJ 162, 219). The zodiacal cloud: the
   fan model's r^−1.3 density (Kelsall et al. 1998, ApJ 508, 44). Chicxulub: Collins et al. 2020
   (Nature Communications 11, 1480). The Hubble Ultra Deep Field: Beckwith et al. 2006 (AJ 132, 1729).

@@ -11,6 +11,8 @@ import { JWST_CREDIT, loadJwstGalaxies, loadLittleRedDots, LRD_CREDIT } from '..
 import { loadSaraswati } from '../sim/saraswati';
 import { loadHugeLqg } from '../sim/structures';
 import { loadFrbs } from '../sim/frbs';
+import { loadPlanckClusters, PLANCK_CREDIT } from '../sim/planckClusters';
+import { DESI_CREDIT, loadDesi } from '../sim/desi';
 import { MILKY_WAY_SEED } from '../procgen/galaxy';
 import { fmt } from '../sim/units';
 import { $, escapeHtml, setFacts, toast } from '../ui/dom';
@@ -129,6 +131,24 @@ export class CosmosUI {
               this.updateCosmosInfo();
             })
             .catch(() => undefined);
+          // DESI's cosmic web, out to quasars at redshift 3.5 (sim/desi.ts).
+          void loadDesi()
+            .then((sample) => {
+              this.app.cosmos.setDesi(sample);
+              this.app.cosmos.setDesiVisible($<HTMLInputElement>('opt-cosmos-desi').checked);
+              this.desiCount = sample.z.length;
+              this.updateCosmosInfo();
+            })
+            .catch(() => undefined);
+          // Galaxy clusters Planck found by their shadow in the afterglow (sim/planckClusters.ts).
+          void loadPlanckClusters()
+            .then((clusters) => {
+              this.app.cosmos.setPlanckClusters(clusters);
+              this.app.cosmos.setPlanckVisible($<HTMLInputElement>('opt-cosmos-planck').checked);
+              this.planckCount = clusters.length;
+              this.updateCosmosInfo();
+            })
+            .catch(() => undefined);
           // Fast radio bursts with host redshifts (sim/frbs.ts).
           void loadFrbs()
             .then((bursts) => {
@@ -144,7 +164,7 @@ export class CosmosUI {
             })
             .catch(() => undefined);
           this.app.cosmosLoaded = true;
-          $('cosmos-credit').textContent = `${GALAXY_CREDIT} ${JWST_CREDIT} ${LRD_CREDIT}`;
+          $('cosmos-credit').textContent = `${GALAXY_CREDIT} ${DESI_CREDIT} ${PLANCK_CREDIT} ${JWST_CREDIT} ${LRD_CREDIT}`;
           this.updateCosmosInfo();
           new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/cmb.jpg`, (tex) => {
             this.app.cosmos.setCmb(tex);
@@ -180,6 +200,8 @@ export class CosmosUI {
   /** How many Webb galaxies are on the map, once loaded. */
   private jwstCount = 0;
   private lrdCount = 0;
+  private planckCount = 0;
+  private desiCount = 0;
 
   updateCosmosInfo(): void {
     const all = this.app.cosmos.local;
@@ -195,6 +217,8 @@ export class CosmosUI {
       `${n.toLocaleString('en-US')} real galaxies of the Local Volume (out to 85 million light-years) at their measured distances and true sizes, plus ${named.toLocaleString('en-US')} named galaxies beyond it (every NGC, IC, UGC, ESO and Markarian galaxy in the 2MASS survey) placed by redshift` +
       (web ? `, and ${web.toLocaleString('en-US')} more tracing the cosmic web out to about 700 million light-years, placed by their redshift.` : '. Loading the cosmic web…') +
       ` Beyond that: ${clusters} rich galaxy clusters (Abell) and the active galactic nuclei of the Véron-Cetty & Véron catalogue: ${quasars.toLocaleString('en-US')} quasars and record holders (violet), out to the most distant galaxy known, ${seyferts.toLocaleString('en-US')} Seyfert galaxies and LINERs (magenta) and ${blazars} blazars (mint), each at the comoving distance for its redshift; ${hosts} of the named galaxies carry such a nucleus themselves, M87, M77 and Centaurus A among them, with the measured mass of the black hole where a paper has one.` +
+      (this.desiCount ? ` DESI carries the cosmic web much deeper: ${this.desiCount.toLocaleString('en-US')} of the 9.8 million galaxies and quasars in its first data release (1 in 24), bright galaxies in warm white, red galaxies in orange, star-forming galaxies in blue and quasars in violet, the farthest seen as they were 12 billion years ago. Zoom out past a billion light-years to see its filaments and voids.` : '') +
+      (this.planckCount ? ` Planck adds ${this.planckCount.toLocaleString('en-US')} galaxy clusters it found by the faint shadow their hot gas casts in the cosmic microwave background (ice blue, bigger for heavier ones), the farthest seen as it was 7.8 billion years ago.` : '') +
       (this.jwstCount ? ` Webb's deep fields reach further: ${this.jwstCount.toLocaleString('en-US')} galaxies with JWST spectroscopic redshifts, from pale blue nearby to deep red beyond redshift 10.` : '') +
       (this.lrdCount ? ` In the same fields lie ${this.lrdCount} "little red dots" (larger red points): compact objects of the young universe, most seen as they were within 1.5 billion years of the Big Bang. Many are thought to be black holes growing inside dense gas, far more of them than anyone expected.` : '') +
       ' Up close, each galaxy is drawn at its measured tilt and position angle (HyperLEDA) with a bulge, disc, arms and dust to suit its type; the arm pattern and which edge is nearer are illustrative.';

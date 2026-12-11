@@ -575,7 +575,25 @@ SOFTWARE.
   - Hα: Finkbeiner 2003 (ApJS 146, 407).
   - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
   - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
+  - X-rays (eROSITA): the eRASS1 count and exposure maps of eROSITA-DE DR1 (Merloni et al. 2024,
+    A&A 682, A34). This work is based on data from eROSITA, the soft X-ray instrument aboard SRG, a
+    joint Russian-German science mission supported by the Russian Space Agency (Roskosmos), in the
+    interests of the Russian Academy of Sciences represented by its Space Research Institute (IKI),
+    and the Deutsches Zentrum für Luft- und Raumfahrt (DLR). The SRG spacecraft was built by
+    Lavochkin Association (NPOL) and its subcontractors, and is operated by NPOL with support from
+    the Max Planck Institute for Extraterrestrial Physics (MPE). The development and construction
+    of the eROSITA X-ray instrument was led by MPE, with contributions from the Dr. Karl Remeis
+    Observatory Bamberg & ECAP (FAU Erlangen-Nuernberg), the University of Hamburg Observatory, the
+    Leibniz Institute for Astrophysics Potsdam (AIP), and the Institute for Astronomy and
+    Astrophysics of the University of Tübingen, with the support of DLR and the Max Planck Society.
+    The Argelander Institute for Astronomy of the University of Bonn and the Ludwig Maximilians
+    Universität Munich also participated in the science preparation for eROSITA. The eROSITA data
+    shown here were processed using the eSASS software system developed by the German eROSITA
+    consortium.
   - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
+- eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
+  catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
+  (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
 - Fermi gamma-ray sources (`node scripts/build-fermi.mjs`), from the Fermi Science Support Center
   (NASA, public domain): the 4FGL-DR4 catalogue (Abdollahi et al. 2022, ApJS 260, 53; Ballet et al.
   2023, arXiv:2307.12546), the 4LAC-DR3 blazars (Ajello et al. 2022, ApJS 263, 24) and the third

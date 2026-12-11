@@ -11,6 +11,7 @@ import { bootesVoid, voidCensus } from '../sim/voids';
 import { type JwstGalaxies, type LittleRedDots, redshiftColour } from '../sim/jwstGalaxies';
 import type { LocalGalaxy, WebGalaxy } from '../sim/galaxies';
 import { planckMassText, planckName, type PlanckCluster } from '../sim/planckClusters';
+import type { ErositaClusters } from '../sim/erositaClusters';
 import { DESI_SLICE_DEC, DESI_TRACERS, type DesiSample } from '../sim/desi';
 import { fermiClassName, type FermiAgn } from '../sim/fermi';
 
@@ -578,6 +579,50 @@ export class CosmicShapes {
   }
 
   /**
+   * Galaxy clusters eROSITA found by their hot gas's X-rays (sim/erositaClusters.ts), each at its
+   * distance: warm gold points, bigger for heavier clusters (three sizes). The heaviest few are named,
+   * with Planck's name for them where it has one.
+   */
+  private erositaLayer?: THREE.Group;
+  private erositaOn = true;
+  setErositaClusters(data: ErositaClusters): void {
+    const g = new THREE.Group();
+    const at = (c: ErositaClusters['clusters'][number]) => eq(c[0], c[1], comovingDistance(c[2]));
+    for (const [lo, hi, size] of [
+      [0, 2, 2.5],
+      [2, 5, 4],
+      [5, Infinity, 6],
+    ] as const) {
+      const pts = data.clusters.filter((c) => c[3] >= lo && c[3] < hi).map(at);
+      const dots = new THREE.Points(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.PointsMaterial({ color: 0xffbe6b, size, map: dotTexture(), sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+      );
+      dots.frustumCulled = false;
+      g.add(dots);
+    }
+    // Planck's layer already names the famous clusters: here the three heaviest and the eight
+    // heaviest with Abell names.
+    const names = new Map(data.named);
+    const abell = data.named.filter(([, n]) => n.startsWith('Abell ')).slice(0, 8).map(([k]) => k);
+    for (const i of new Set([0, 1, 2, ...abell])) {
+      const c = data.clusters[i];
+      if (!c) continue;
+      const s = textSprite(`${names.get(i) ?? 'eROSITA cluster'}: ${planckMassText(c[3])} · X-rays ${c[4]}×10⁴⁴ erg/s · redshift ${c[2]}`, '#ffd59a', 0.7);
+      s.position.copy(at(c));
+      s.userData.priority = names.has(i) ? 745 : 735;
+      g.add(s);
+    }
+    this.erositaLayer = g;
+    g.visible = this.erositaOn;
+    this.group.add(g);
+  }
+  setErositaVisible(on: boolean): void {
+    this.erositaOn = on;
+    if (this.erositaLayer) this.erositaLayer.visible = on;
+  }
+
+  /**
    * Fermi's gamma-ray active galaxies with redshifts (sim/fermi.ts), each at its distance: flat-spectrum
    * radio quasars pink, BL Lac objects violet, the rest (blazars of uncertain type, radio galaxies)
    * lilac; bigger where brighter in gamma rays. The brightest are named.
@@ -826,6 +871,14 @@ export class CosmicShapes {
       const g = THREE.MathUtils.smoothstep(d0, 40, 300);
       for (const o of this.planckLayer.children) {
         if (o instanceof THREE.Points) (o.material as THREE.PointsMaterial).opacity = 0.9 * g;
+        else o.visible = g > 0.5;
+      }
+    }
+    if (this.erositaLayer?.visible) {
+      // Like Planck's: most are billions of light-years away.
+      const g = THREE.MathUtils.smoothstep(d0, 40, 300);
+      for (const o of this.erositaLayer.children) {
+        if (o instanceof THREE.Points) (o.material as THREE.PointsMaterial).opacity = 0.85 * g;
         else o.visible = g > 0.5;
       }
     }

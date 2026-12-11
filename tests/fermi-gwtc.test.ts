@@ -71,3 +71,27 @@ describe('GWTC mergers', () => {
     expect(synthesizeChirp(e).redshift).toBe(e.z);
   });
 });
+
+describe('eROSITA clusters', () => {
+  const ero = json('erosita-clusters.json') as import('../src/sim/erositaClusters').ErositaClusters;
+  // Galactic longitude (°) of a J2000 position.
+  const galacticL = (ra: number, dec: number) => {
+    const D = Math.PI / 180, a = ra * D - 192.85948 * D, d = dec * D, dG = 27.12825 * D;
+    const l = 122.93192 - Math.atan2(Math.cos(d) * Math.sin(a), Math.sin(d) * Math.cos(dG) - Math.cos(d) * Math.sin(dG) * Math.cos(a)) / D;
+    return ((l % 360) + 360) % 360;
+  };
+  it('has the eRASS1 clusters with redshifts and real masses, heaviest first, in the released half of the sky', () => {
+    expect(ero.count).toBe(12247);
+    expect(ero.clusters.length).toBeGreaterThan(10000);
+    for (let i = 1; i < ero.clusters.length; i++) expect(ero.clusters[i][3]).toBeLessThanOrEqual(ero.clusters[i - 1][3]);
+    expect(ero.clusters[0][3]).toBeLessThan(30); // no placeholder masses
+    let west = 0;
+    for (const [ra, dec, z] of ero.clusters) {
+      expect(z).toBeGreaterThan(0);
+      const l = galacticL(ra, dec);
+      if (l >= 179 && l <= 360.5) west++;
+    }
+    expect(west / ero.clusters.length).toBeGreaterThan(0.99);
+    expect(ero.named.map(([, n]) => n)).toContain('Bullet Cluster');
+  });
+});

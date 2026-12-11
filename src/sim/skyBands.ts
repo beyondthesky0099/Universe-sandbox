@@ -11,6 +11,8 @@ export interface SkyBand {
   credit: string;
   /** Path under the app's base URL. */
   file: string;
+  /** Only in the Sky tab: a second map of a band the Galaxy and Universe maps already have. */
+  skyOnly?: boolean;
 }
 
 export interface SkyBands {

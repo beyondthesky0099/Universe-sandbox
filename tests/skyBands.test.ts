@@ -26,7 +26,7 @@ function brightness(key: string, l: number, b: number, r = 1.5): number {
 
 describe('the sky in other wavelengths', () => {
   it('has a survey for each part of the spectrum, from radio to gamma rays, each credited', () => {
-    expect(data.bands.map((b) => b.key)).toEqual(['radio', 'hydrogen', 'microwave', 'co', 'farir', 'midir', 'nearir', 'halpha', 'uv', 'xray', 'gamma']);
+    expect(data.bands.map((b) => b.key)).toEqual(['radio', 'hydrogen', 'microwave', 'co', 'farir', 'midir', 'nearir', 'halpha', 'uv', 'xray', 'xray-erosita', 'gamma']);
     for (const b of data.bands) {
       expect(existsSync(`public/${b.file}`), b.file).toBe(true);
       expect(b.credit.length).toBeGreaterThan(20);
@@ -48,6 +48,9 @@ describe('the sky in other wavelengths', () => {
     for (const key of ['hydrogen', 'nearir', 'farir']) expect(brightness(key, 280.5, -32.9, 1), key).toBeGreaterThan(2 * brightness(key, 280.5, -45, 1));
     // Vela's supernova remnant (l 263.9°, b −3.3°) in X-rays, against the same latitude across the sky.
     expect(brightness('xray', 263.9, -3.3, 2)).toBeGreaterThan(1.5 * brightness('xray', 83.9, -3.3, 2));
+    // eROSITA: Vela bright, and nothing in the half of the sky that isn't public (l 0–180°).
+    expect(brightness('xray-erosita', 263.9, -3.3, 2)).toBeGreaterThan(2 * brightness('xray-erosita', 300, -60, 2));
+    expect(brightness('xray-erosita', 90, 30, 5)).toBeLessThan(2);
     // Orion's HII regions in Hα (M42 at l 209.0°, b −19.4°), against the same latitude opposite.
     expect(brightness('halpha', 209.0, -19.4, 1)).toBeGreaterThan(3 * brightness('halpha', 29.0, -19.4, 1));
   });

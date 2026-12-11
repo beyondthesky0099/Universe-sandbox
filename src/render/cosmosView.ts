@@ -28,6 +28,7 @@ import type { JwstGalaxies, LittleRedDots } from '../sim/jwstGalaxies';
 import type { PlanckCluster } from '../sim/planckClusters';
 import type { DesiSample } from '../sim/desi';
 import type { FermiAgn } from '../sim/fermi';
+import type { ErositaClusters } from '../sim/erositaClusters';
 import { LocalStructures } from './localStructures';
 import type { LqgQuasar } from '../sim/structures';
 import { BulletCluster } from './bulletCluster';
@@ -372,6 +373,12 @@ export class CosmosView {
     this.cosmicShapes.setDesiVisible(on);
   }
 
+  setErositaClusters(data: ErositaClusters): void {
+    this.cosmicShapes.setErositaClusters(data);
+  }
+  setErositaVisible(on: boolean): void {
+    this.cosmicShapes.setErositaVisible(on);
+  }
   setFermi(list: FermiAgn[]): void {
     this.cosmicShapes.setFermi(list);
   }

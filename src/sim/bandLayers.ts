@@ -38,6 +38,7 @@ export type CosmosLayer =
   | 'lrd'
   | 'frbs'
   | 'planck'
+  | 'erosita'
   | 'desi'
   | 'euclid'
   | 'gammaAgn'
@@ -232,9 +233,9 @@ export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
     note: 'Ultraviolet comes from young, hot stars and from the discs around feeding black holes: quasars are bright in it, quiet old galaxies faint.',
   },
   xray: {
-    layers: ['cluster', 'planck', 'quasar', 'seyfert', 'blazar', 'grbs', 'dark', 'laniakea'],
+    layers: ['cluster', 'planck', 'erosita', 'quasar', 'seyfert', 'blazar', 'grbs', 'dark', 'laniakea'],
     galaxies: 0.1,
-    note: 'In X-rays galaxy clusters are huge clouds of gas at 100 million degrees, more massive than all their galaxies, and active nuclei and gamma-ray bursts shine; ordinary galaxies are faint.',
+    note: 'In X-rays galaxy clusters are huge clouds of gas at 100 million degrees, more massive than all their galaxies: the gold dots are the 10,000 eROSITA found in its released half of the sky. Active nuclei and gamma-ray bursts shine too; ordinary galaxies are faint.',
   },
   gamma: {
     layers: ['gammaAgn', 'blazar', 'grbs', 'laniakea', 'dark'],

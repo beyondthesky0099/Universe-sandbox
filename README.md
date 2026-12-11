@@ -547,6 +547,11 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
 - Euclid's dark-matter maps from weak lensing aren't public yet: its first data release (November 2026) left out weak lensing, which is due in June 2027. Its quick and first releases also carry a non-commercial licence, so they're left out.
 - Toggle: "Euclid pictures" on the Universe tab (also in the visible and near-infrared views).
 
+### X-ray clusters (eROSITA)
+
+- **10,441 galaxy clusters and groups** from eROSITA's first all-sky X-ray survey (eRASS1), at their real distances in the Universe view: gold dots, bigger for heavier clusters. eROSITA sees the clusters' gas, at tens of millions of degrees; that's ten times as many clusters as Planck found. They fill only half the sky, Galactic longitudes 180–360°, because only the German half of the survey is public. Clusters that Planck also found carry its names (the Bullet Cluster, El Gordo, Abell 1689…). Toggle: "X-ray clusters (eROSITA)" (also in the X-ray view).
+- The Sky tab's X-ray choice also has the eRASS1 map itself: see **Other wavelengths** above.
+
 ### The real gamma-ray sky (Fermi)
 
 - **Gamma-ray blazars:** 1,869 active galaxies with measured redshifts from Fermi's 4LAC-DR3 catalogue, almost all of them blazars, placed at their real distances in the Universe view. Pink are flat-spectrum radio quasars, violet BL Lac objects; bigger dots are brighter in gamma rays. The 12 brightest, led by 3C 454.3, are labelled. Toggle: "Gamma-ray blazars (Fermi)" (also in the gamma-ray view).
@@ -599,7 +604,10 @@ really is on your sky, and each comes with a note on what you're seeing and its 
 - far, mid and near-infrared;
 - hydrogen-alpha;
 - ultraviolet;
-- X-rays;
+- X-rays from ROSAT's all-sky survey, and a sharper, deeper map from eROSITA's first survey
+  (eRASS1). It covers only the half of the sky that eROSITA's German team has released, Galactic
+  longitudes 180–360°: the eROSITA bubbles, Vela, the Large Magellanic Cloud and thousands of
+  clusters and black holes;
 - gamma rays.
 
 In these views daylight doesn't matter (radio telescopes work by day), the stars dim to a guide,
@@ -1376,7 +1384,25 @@ change; a test checks they are current.
   - Hα: Finkbeiner 2003 (ApJS 146, 407).
   - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
   - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
+  - X-rays (eROSITA): the eRASS1 count and exposure maps of eROSITA-DE DR1 (Merloni et al. 2024,
+    A&A 682, A34). This work is based on data from eROSITA, the soft X-ray instrument aboard SRG, a
+    joint Russian-German science mission supported by the Russian Space Agency (Roskosmos), in the
+    interests of the Russian Academy of Sciences represented by its Space Research Institute (IKI),
+    and the Deutsches Zentrum für Luft- und Raumfahrt (DLR). The SRG spacecraft was built by
+    Lavochkin Association (NPOL) and its subcontractors, and is operated by NPOL with support from
+    the Max Planck Institute for Extraterrestrial Physics (MPE). The development and construction
+    of the eROSITA X-ray instrument was led by MPE, with contributions from the Dr. Karl Remeis
+    Observatory Bamberg & ECAP (FAU Erlangen-Nuernberg), the University of Hamburg Observatory, the
+    Leibniz Institute for Astrophysics Potsdam (AIP), and the Institute for Astronomy and
+    Astrophysics of the University of Tübingen, with the support of DLR and the Max Planck Society.
+    The Argelander Institute for Astronomy of the University of Bonn and the Ludwig Maximilians
+    Universität Munich also participated in the science preparation for eROSITA. The eROSITA data
+    shown here were processed using the eSASS software system developed by the German eROSITA
+    consortium.
   - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
+- eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
+  catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
+  (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
 - Fermi gamma-ray sources (`node scripts/build-fermi.mjs`), from the Fermi Science Support Center
   (NASA, public domain): the 4FGL-DR4 catalogue (Abdollahi et al. 2022, ApJS 260, 53; Ballet et al.
   2023, arXiv:2307.12546), the 4LAC-DR3 blazars (Ajello et al. 2022, ApJS 263, 24) and the third

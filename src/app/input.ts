@@ -398,6 +398,7 @@ export class InputUI {
       }
       this.app.cosmos.showDesiSlice(on);
     });
+    $<HTMLInputElement>('opt-cosmos-erosita').addEventListener('change', (e) => this.app.cosmos.setErositaVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-planck').addEventListener('change', (e) => this.app.cosmos.setPlanckVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-grbs').addEventListener('change', (e) => this.app.cosmos.setGrbsVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-dark').addEventListener('change', (e) => this.app.cosmos.setDarkMatterVisible((e.target as HTMLInputElement).checked));

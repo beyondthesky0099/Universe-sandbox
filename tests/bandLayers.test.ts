@@ -7,12 +7,15 @@ const manifest = JSON.parse(readFileSync(new URL('../public/data/sky-bands.json'
 
 describe('wavelength views of the Galaxy Map and the Universe map', () => {
   it('cover every band of the sky surveys, each with a note', () => {
-    for (const b of manifest.bands) {
+    const bands = manifest.bands.filter((b) => !b.skyOnly);
+    for (const b of bands) {
       expect(GALAXY_BANDS[b.key]?.note.length, b.key).toBeGreaterThan(40);
       expect(COSMOS_BANDS[b.key]?.note.length, b.key).toBeGreaterThan(40);
     }
-    expect(Object.keys(GALAXY_BANDS).sort()).toEqual(manifest.bands.map((b) => b.key).sort());
-    expect(Object.keys(COSMOS_BANDS).sort()).toEqual(manifest.bands.map((b) => b.key).sort());
+    expect(Object.keys(GALAXY_BANDS).sort()).toEqual(bands.map((b) => b.key).sort());
+    expect(Object.keys(COSMOS_BANDS).sort()).toEqual(bands.map((b) => b.key).sort());
+    // A Sky-tab-only map is a second look at a band the maps have.
+    expect(manifest.bands.find((b) => b.key === 'xray-erosita')?.skyOnly).toBe(true);
   });
 
   it('show everything in visible light', () => {

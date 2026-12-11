@@ -388,6 +388,7 @@ export class InputUI {
     $<HTMLInputElement>('opt-cosmos-lrd').addEventListener('change', (e) => this.app.cosmos.setLittleRedDotsVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-jwst').addEventListener('change', (e) => this.app.cosmos.setJwstVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-desi').addEventListener('change', (e) => this.app.cosmos.setDesiVisible((e.target as HTMLInputElement).checked));
+    $<HTMLInputElement>('opt-cosmos-euclid').addEventListener('change', (e) => this.app.cosmos.setEuclidVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-desi-slice').addEventListener('change', (e) => {
       const on = (e.target as HTMLInputElement).checked;
       if (on) {

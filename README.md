@@ -538,6 +538,15 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
 - **Planck SZ clusters:** the 1,094 galaxy clusters of the second Planck catalogue with a redshift and a mass, found by the shadow their hot gas casts on the cosmic microwave background (the Sunyaev–Zel'dovich effect). Ice blue, bigger for heavier clusters, the farthest seen as it was 7.8 billion years ago; the Coma Cluster, the Bullet Cluster, El Gordo and other famous ones are named. They show in the microwave and X-ray views too.
 - Toggles: "Deep cosmic web (DESI)", "Only DESI's slice, face-on" and "Planck SZ clusters" on the Universe tab.
 
+### Euclid's pictures up close
+
+- **Real pictures of galaxies and lenses:** ESA's Euclid telescope photographed 11 targets in its Early Release Observations and the Einstein ring in NGC 6505. Each picture is laid into the Universe view at its galaxy, facing Earth and as wide as the patch of sky it shows. Fly to one from Earth's side (search for it, or click its name) and the picture takes over from the drawn galaxy. From other angles the drawn galaxy comes back, since a flat picture would give itself away.
+  - Galaxies: IC 342 (the "Hidden Galaxy"), NGC 6822, IC 10, NGC 2403, Holmberg II and NGC 6744, plus the Dorado Group (NGC 1549 and NGC 1553).
+  - Clusters: the Perseus Cluster and Abell 2764, and the lensing cluster Abell 2390, whose mass bends the light of galaxies behind it into arcs.
+  - The Einstein ring in NGC 6505: the light of a galaxy far behind it (4.4 billion light-years away), bent into a perfect ring.
+- Euclid's dark-matter maps from weak lensing aren't public yet: its first data release (November 2026) left out weak lensing, which is due in June 2027. Its quick and first releases also carry a non-commercial licence, so they're left out.
+- Toggle: "Euclid pictures" on the Universe tab (also in the visible and near-infrared views).
+
 ### 326 light-years of real stars (Gaia)
 Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 45,500 stars from ESA Gaia DR4.
 - **Real positions and motions:** each star sits at its measured position and moves with its real velocity, from Gaia's proper motion plus its radial velocity. About 10% have no radial velocity, so they move only across the sky.
@@ -1393,6 +1402,12 @@ change; a test checks they are current.
   recommendations expressed in this material are those of the author(s) and do not necessarily
   reflect the views of the U.S. National Science Foundation, the U.S. Department of Energy, or any of
   the listed funding agencies.
+- Euclid pictures (`node scripts/build-euclid-photos.mjs`): ESA/Euclid/Euclid Consortium/NASA, image
+  processing by J.-C. Cuillandre (CEA Paris-Saclay) and G. Anselmi; the Einstein ring in NGC 6505 also
+  T. Li (O'Riordan et al. 2025, A&A 694, A145). **CC BY-SA 3.0 IGO.** The Euclid Early Release
+  Observations (Cuillandre et al. 2025, A&A 697, A6) and the Einstein ring, cut from the CDS HiPS
+  surveys (CDS/P/Euclid/ERO/color, CDS/P/Euclid/NGC6505-Einstein-Ring) with the CDS hips2fits service,
+  each sky background subtracted; positions from the CDS Sesame name resolver.
 - Planck SZ clusters (`node scripts/build-planck-clusters.mjs`): the second Planck catalogue of
   Sunyaev–Zel'dovich sources, PSZ2 (Planck Collaboration 2016, A&A 594, A27), through VizieR
   (J/A+A/594/A27), the clusters with a redshift and an SZ mass. Based on observations obtained with

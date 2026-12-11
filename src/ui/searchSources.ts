@@ -8,6 +8,8 @@ import type { StarCluster } from '../sim/clusters';
 import type { Eclipse } from '../sim/eclipse';
 import type { ExoCatalog } from '../sim/exoplanets';
 import type { Flyby } from '../sim/flybys';
+import { euclidWidth, type EuclidPhoto } from '../sim/euclidPhotos';
+import { comovingDistance } from '../sim/cosmology';
 import { agnNucleusLabel, agnTypeLabel, COSMIC_STRUCTURES, displayName, isFamous, type LocalGalaxy } from '../sim/galaxies';
 import type { GwEvent } from '../sim/gwEvents';
 import { galacticToEcliptic, type Nebula } from '../sim/nebulae';
@@ -269,6 +271,25 @@ export function galaxyEntries(list: LocalGalaxy[]): SearchEntry[] {
       detail: g.name === 'Milky Way' ? 'our galaxy' : `${g.bh ? `black hole of ${g.bh.estimate ? 'perhaps ' : ''}${g.bh.mass >= 1e9 ? `${+(g.bh.mass / 1e9).toPrecision(2)} billion` : `${+(g.bh.mass / 1e6).toPrecision(2)} million`} M☉ · ` : ''}${lightYears(g.d * 1000)} away`,
       rank: isFamous(g) ? 80 + (g.note ? 10 : 0) + (g.bh ? 5 : 0) : active ? (g.vmag !== undefined ? Math.max(0, 17.5 - g.vmag) * 4 : 5) : Math.max(0, (g.lk ?? 8) - 8) * 5,
       action: { type: 'galaxy', name: g.name },
+    };
+  });
+}
+
+/**
+ * Euclid's pictures (sim/euclidPhotos.ts): one laid into a galaxy on the map flies to that galaxy;
+ * one of something the map doesn't hold (Abell 2390) flies to its place.
+ */
+export function euclidEntries(photos: EuclidPhoto[]): SearchEntry[] {
+  return photos.map((p) => {
+    const d = comovingDistance(p.z ?? 0);
+    return {
+      name: p.name,
+      aliases: p.dims.length > 1 ? p.dims.map((n) => n.replace(/^([A-Z]+)0*(\d)/, '$1 $2')) : /Einstein/.test(p.name) ? ['Einstein ring'] : undefined,
+      kind: 'Euclid picture',
+      detail: p.what,
+      rank: 75,
+      // Close enough that the picture fills most of the view.
+      action: p.at ? { type: 'galaxy', name: p.at } : { type: 'cosmos', l: p.l, b: p.b, dMpc: d, viewMpc: euclidWidth(p, d) * 1.15 },
     };
   });
 }

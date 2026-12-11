@@ -78,6 +78,7 @@ import { SpawnUI } from './app/spawn';
 import { LaunchUI } from './app/launch';
 import { InputUI } from './app/input';
 import { LayoutUI } from './app/layout';
+import { LayerTogglesUI } from './app/layerToggles';
 import { TutorialUI } from './app/tutorial';
 
 /**
@@ -113,6 +114,7 @@ export class App {
   readonly spawnUI = new SpawnUI(this);
   readonly launchUI = new LaunchUI(this);
   readonly inputUI = new InputUI(this);
+  readonly layerTogglesUI = new LayerTogglesUI();
   readonly layoutUI = new LayoutUI(this);
   readonly tutorialUI = new TutorialUI(this);
 
@@ -361,6 +363,7 @@ export class App {
     this.launchUI.bind();
     this.layoutUI.bind();
     this.inputUI.bindInput();
+    this.layerTogglesUI.wire();
     window.addEventListener('resize', () => this.resize());
     this.applyQuality(this.quality);
 

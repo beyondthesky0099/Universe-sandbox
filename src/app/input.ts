@@ -11,8 +11,9 @@ import { loadVoyagerEncounter, loadVoyagerEncounters } from '../sim/voyager';
 import { synthesizeChirp } from '../sim/gwChirp';
 import { loadHalley2061, loadHalleyReturn } from '../sim/halley';
 import { getSolarData, loadSolarData } from '../sim/solarSystemData';
+import { loadRubinAsteroids } from '../sim/rubinAsteroids';
 import { perihelionDate } from '../sim/interstellar';
-import { loadSolarSystemOnDate, PRESETS } from '../sim/presets';
+import { loadRubinAsteroidsScene, loadSolarSystemOnDate, PRESETS } from '../sim/presets';
 import { ENGINES, KMS_TO_AU_YR } from '../sim/spaceship';
 import { fmt, KPC_MYR_GRAVITY_SCALE } from '../sim/units';
 import { $, escapeHtml, isTyping, toast } from '../ui/dom';
@@ -388,6 +389,8 @@ export class InputUI {
     $<HTMLInputElement>('opt-cosmos-lrd').addEventListener('change', (e) => this.app.cosmos.setLittleRedDotsVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-jwst').addEventListener('change', (e) => this.app.cosmos.setJwstVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-desi').addEventListener('change', (e) => this.app.cosmos.setDesiVisible((e.target as HTMLInputElement).checked));
+    $<HTMLInputElement>('opt-cosmos-fermi').addEventListener('change', (e) => this.app.cosmos.setFermiVisible((e.target as HTMLInputElement).checked));
+    $<HTMLInputElement>('opt-cosmos-euclid').addEventListener('change', (e) => this.app.cosmos.setEuclidVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-desi-slice').addEventListener('change', (e) => {
       const on = (e.target as HTMLInputElement).checked;
       if (on) {
@@ -396,13 +399,15 @@ export class InputUI {
       }
       this.app.cosmos.showDesiSlice(on);
     });
+    $<HTMLInputElement>('opt-cosmos-giant-radio').addEventListener('change', (e) => this.app.cosmos.setGiantRadioVisible((e.target as HTMLInputElement).checked));
+    $<HTMLInputElement>('opt-cosmos-erosita').addEventListener('change', (e) => this.app.cosmos.setErositaVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-planck').addEventListener('change', (e) => this.app.cosmos.setPlanckVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-grbs').addEventListener('change', (e) => this.app.cosmos.setGrbsVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-dark').addEventListener('change', (e) => this.app.cosmos.setDarkMatterVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-zoa').addEventListener('change', (e) => this.app.cosmos.setZoneOfAvoidanceVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-laniakea').addEventListener('change', (e) => this.app.cosmos.setLaniakeaVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-real-nebulae').addEventListener('change', (e) => this.app.galaxy.setRealLayerVisible('nebulae', (e.target as HTMLInputElement).checked));
-    for (const [id, layer] of [['opt-real-neighbourhood', 'neighbourhood'], ['opt-real-hvs', 'hypervelocity'], ['opt-real-nanograv', 'nanograv']] as const)
+    for (const [id, layer] of [['opt-real-neighbourhood', 'neighbourhood'], ['opt-real-hvs', 'hypervelocity'], ['opt-real-nanograv', 'nanograv'], ['opt-real-fermi', 'fermi']] as const)
       $<HTMLInputElement>(id).addEventListener('change', (e) => this.app.galaxy.extras.setVisible(layer, (e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-real-bubbles').addEventListener('change', (e) => (this.app.galaxy.bubblesOn = (e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-real-clusters').addEventListener('change', (e) => this.app.galaxy.setRealLayerVisible('clusters', (e.target as HTMLInputElement).checked));
@@ -562,8 +567,16 @@ export class InputUI {
     $('btn-exoplanets').addEventListener('click', () => void this.app.realDataUI.openExoBrowser());
     void loadGwEvents()
       .then((events) => {
-        $('gw-select').innerHTML = events
-          .map((e, i) => `<option value="${i}">${e.name} · ${e.kind === 'BNS' ? 'neutron stars' : e.kind === 'NSBH' ? 'neutron star + black hole' : 'black holes'} · ${e.m1} + ${e.m2} M☉</option>`)
+        // Grouped: the famous ones, then each observing run (newest first). Values index `events`.
+        const option = (e: (typeof events)[number], i: number) =>
+          `<option value="${i}">${e.name} · ${e.kind === 'BNS' ? 'neutron stars' : e.kind === 'NSBH' ? 'neutron star + black hole' : 'black holes'} · ${e.m1} + ${e.m2} M☉</option>`;
+        const groups = new Map<string, string[]>();
+        events.forEach((e, i) => {
+          const g = e.group ?? 'Famous';
+          groups.set(g, [...(groups.get(g) ?? []), option(e, i)]);
+        });
+        $('gw-select').innerHTML = [...groups]
+          .map(([g, opts]) => `<optgroup label="${g === 'Famous' ? 'Famous detections' : `${g}: ${opts.length} mergers`}">${opts.join('')}</optgroup>`)
           .join('');
       })
       .catch(() => ($('gw-select').innerHTML = '<option value="">GW events unavailable</option>'));
@@ -674,6 +687,19 @@ export class InputUI {
         this.app.loadScenario({ name: "Halley's return (2061)", description: "Comet Halley's real 2061 return from JPL Horizons, with the planets on that date.", load: () => loadHalley2061(this.app.sim, h), origin: { kind: 'sol' } });
       } catch {
         toast("Couldn't load Halley's data.");
+      }
+    });
+    $('btn-rubin').addEventListener('click', async () => {
+      try {
+        const [data] = await Promise.all([loadRubinAsteroids(), loadSolarData()]);
+        this.app.loadScenario({
+          name: "Rubin's new asteroids",
+          description: `The asteroids, Kuiper belt objects and near-Earth objects the Vera C. Rubin Observatory discovered up to ${data.asOf}, on their orbits today.`,
+          load: () => loadRubinAsteroidsScene(this.app.sim, data, new Date()),
+          origin: { kind: 'sol' },
+        });
+      } catch {
+        toast("Couldn't load Rubin's asteroids.");
       }
     });
     $('btn-visit').addEventListener('click', () => void this.app.realDataUI.visitSelected());

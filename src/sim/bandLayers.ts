@@ -13,6 +13,7 @@ export type GalaxyLayer =
   | 'neighbourhood'
   | 'hypervelocity'
   | 'nanograv'
+  | 'fermi'
   | 'pulsars'
   | 'xray'
   | 'wr'
@@ -37,7 +38,11 @@ export type CosmosLayer =
   | 'lrd'
   | 'frbs'
   | 'planck'
+  | 'erosita'
+  | 'giantRadio'
   | 'desi'
+  | 'euclid'
+  | 'gammaAgn'
   | 'cmb';
 
 type Rgb = [number, number, number];
@@ -170,22 +175,22 @@ export const GALAXY_BANDS: Record<string, GalaxyBandLook> = {
     note: 'X-rays come from gas at millions of degrees: black holes and neutron stars feeding on a companion, supernova remnants, the hot Local Bubble around the Sun and the eROSITA bubbles above and below the centre.',
   },
   gamma: {
-    layers: ['bubbles', 'pulsars', 'nanograv', 'xray', 'novae'],
+    layers: ['bubbles', 'fermi', 'xray', 'novae'],
     stars: 0.02,
     glow: 1.4,
     glowTint: [0.8, 0.5, 1],
     starTint: [0.85, 0.6, 1],
     dust: 0,
     bubbles: 'fermi',
-    note: 'Gamma rays come from cosmic rays hitting the gas of the disc, from pulsars and from the Fermi bubbles; novae flash in them too.',
+    note: 'Gamma rays come from cosmic rays hitting the gas of the disc, from the Fermi bubbles and from pulsars: the dots are the ones Fermi sees pulsing in gamma rays. Novae flash in them too.',
   },
 };
 
 export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
   radio: {
-    layers: ['radio', 'quasar', 'blazar', 'seyfert', 'frbs', 'laniakea', 'dark'],
+    layers: ['radio', 'giantRadio', 'quasar', 'blazar', 'seyfert', 'frbs', 'laniakea', 'dark'],
     galaxies: 0.25,
-    note: 'In radio the ordinary galaxies fade: what shines are the jets and lobes of black holes, in radio galaxies, quasars and blazars, and the fast radio bursts.',
+    note: 'In radio the ordinary galaxies fade: what shines are the jets and lobes of black holes, in radio galaxies (the giants LOFAR found among them, lobes millions of light-years long), quasars and blazars, and the fast radio bursts.',
   },
   hydrogen: {
     layers: ['web', 'laniakea', 'dark'],
@@ -214,7 +219,7 @@ export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
     note: 'Mid infrared picks out the hot dust around feeding black holes, in Seyferts and quasars, and Webb\'s MIRI sees the earliest galaxies and the little red dots in it.',
   },
   nearir: {
-    layers: ['web', 'desi', 'cluster', 'jwst', 'lrd', 'laniakea', 'dark', 'quasar'],
+    layers: ['web', 'desi', 'euclid', 'cluster', 'jwst', 'lrd', 'laniakea', 'dark', 'quasar'],
     galaxies: 1.1,
     note: 'Near infrared is the light of a galaxy\'s stars, little dimmed by dust: the redshift survey of the cosmic web (2MASS) was made in it, and Webb sees the first galaxies in it.',
   },
@@ -229,14 +234,14 @@ export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
     note: 'Ultraviolet comes from young, hot stars and from the discs around feeding black holes: quasars are bright in it, quiet old galaxies faint.',
   },
   xray: {
-    layers: ['cluster', 'planck', 'quasar', 'seyfert', 'blazar', 'grbs', 'dark', 'laniakea'],
+    layers: ['cluster', 'planck', 'erosita', 'quasar', 'seyfert', 'blazar', 'grbs', 'dark', 'laniakea'],
     galaxies: 0.1,
-    note: 'In X-rays galaxy clusters are huge clouds of gas at 100 million degrees, more massive than all their galaxies, and active nuclei and gamma-ray bursts shine; ordinary galaxies are faint.',
+    note: 'In X-rays galaxy clusters are huge clouds of gas at 100 million degrees, more massive than all their galaxies: the gold dots are the 10,000 eROSITA found in its released half of the sky. Active nuclei and gamma-ray bursts shine too; ordinary galaxies are faint.',
   },
   gamma: {
-    layers: ['blazar', 'quasar', 'grbs', 'laniakea', 'dark'],
+    layers: ['gammaAgn', 'blazar', 'grbs', 'laniakea', 'dark'],
     galaxies: 0.05,
-    note: 'In gamma rays the extragalactic sky is blazars, jets pointed right at us, and gamma-ray bursts, the brightest explosions there are.',
+    note: 'In gamma rays the extragalactic sky is blazars, jets pointed right at us: the dots are the ones Fermi has seen with known distances. Gamma-ray bursts, the brightest explosions there are, flash in it too.',
   },
 };
 

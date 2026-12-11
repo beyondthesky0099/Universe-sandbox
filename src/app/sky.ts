@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { loadSkyBands } from '../sim/skyBands';
+import { alertSummary, equatorialToEcliptic, fetchRubinAlerts, RUBIN_ALERT_CREDIT, type RubinAlert, type RubinAlertKind } from '../sim/rubinAlerts';
 import { moonPhaseName, skyAt } from '../sim/sky';
 import { dateToJdTT, eclipsePath, greatestEclipse, jdTTToDate, loadEclipses, localCircumstances, shadowAt, topocentric, type Eclipse } from '../sim/eclipse';
-import { $, toast } from '../ui/dom';
+import { $, escapeHtml, toast } from '../ui/dom';
 import { prefs } from '../ui/galaxyStore';
 import { SKY_PLACES } from './shared';
 import type { App } from '../app';
@@ -288,6 +289,60 @@ export class SkyUI {
       this.app.sky.lookAt(Math.max(o.alt, 5), o.az);
       this.renderSkyList();
     });
+    // Rubin's latest alerts (sim/rubinAlerts.ts), fetched live when asked.
+    $('btn-rubin-alerts').addEventListener('click', () => void this.loadRubinAlerts());
+    $<HTMLInputElement>('opt-sky-rubin').addEventListener('change', (e) => this.app.sky.setOutlinesVisible('rubin', (e.target as HTMLInputElement).checked));
+    const pickAlert = (e: Event) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-rubin]');
+      const a = li && this.rubinAlerts[Number(li.dataset.rubin)];
+      if (a) this.showRubinAlert(a);
+    };
+    $('rubin-list').addEventListener('click', pickAlert);
+    $('rubin-list').addEventListener('keydown', (e) => (e as KeyboardEvent).key === 'Enter' && pickAlert(e));
+  }
+
+  private rubinAlerts: RubinAlert[] = [];
+  private static readonly RUBIN_COLORS: Record<RubinAlertKind, [number, number, number]> = {
+    supernova: [1, 0.55, 0.3],
+    transient: [1, 0.85, 0.4],
+    bright: [0.55, 0.85, 1],
+    flare: [1, 0.4, 0.4],
+  };
+
+  /** Fetch Rubin's alerts of the last three nights, list them and mark them on the sky. */
+  async loadRubinAlerts(): Promise<void> {
+    const btn = $<HTMLButtonElement>('btn-rubin-alerts');
+    btn.disabled = true;
+    $('rubin-info').textContent = 'Asking the Fink broker for Rubin’s latest alerts…';
+    try {
+      const { alerts, total } = await fetchRubinAlerts();
+      this.rubinAlerts = alerts;
+      this.app.sky.setOutlines(
+        'rubin',
+        alerts.map((a) => ({ v: equatorialToEcliptic(a.ra, a.dec), radiusDeg: 0.03, color: SkyUI.RUBIN_COLORS[a.kind], label: a.tns ? a.name : undefined })),
+        '#ffd0a0',
+      );
+      this.app.sky.setOutlinesVisible('rubin', $<HTMLInputElement>('opt-sky-rubin').checked);
+      const now = new Date();
+      $('rubin-list').innerHTML = alerts
+        .map((a, i) => `<li data-rubin="${i}" tabindex="0"><b>${escapeHtml(a.name)}</b> <span class="small">${escapeHtml(alertSummary(a, now))}</span></li>`)
+        .join('');
+      $('rubin-info').textContent = alerts.length
+        ? `${alerts.length} of ${total.toLocaleString('en-US')} objects with alerts in the last three nights. Pick one to turn to it. ${RUBIN_ALERT_CREDIT}`
+        : 'No alerts in the last three nights (Rubin may be closed for the Moon or the weather).';
+    } catch {
+      $('rubin-info').textContent = 'Couldn’t reach the Fink broker. Try again later.';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  private showRubinAlert(a: RubinAlert): void {
+    // Ringed at the size of one Rubin image: its camera sees 3.5° across.
+    const alt = this.app.sky.goToSky(equatorialToEcliptic(a.ra, a.dec), 1.75);
+    const where = alt === undefined ? '' : alt > 0 ? ` It is ${Math.round(alt)}° above your horizon now.` : ' It is below your horizon now.';
+    const tns = a.tns ? ` Transient Name Server: ${a.name}.` : '';
+    $('rubin-info').textContent = `${a.name}: ${alertSummary(a, new Date())}.${where}${tns} The big ring is one Rubin image, 3.5° across. ${RUBIN_ALERT_CREDIT}`;
   }
 
   renderSkyList(): void {

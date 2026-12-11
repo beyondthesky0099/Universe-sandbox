@@ -21,10 +21,15 @@ import { GalaxyShapes } from './galaxyShapes';
 import { RadioLobeLayer, type LobePlacement } from './radioLobes';
 import { LaniakeaView } from './laniakeaView';
 import { CosmicShapes } from './cosmicShapes';
+import { EuclidPhotos } from './euclidPhotos';
+import type { EuclidPhoto } from '../sim/euclidPhotos';
 import type { Grb } from '../sim/grbs';
 import type { JwstGalaxies, LittleRedDots } from '../sim/jwstGalaxies';
 import type { PlanckCluster } from '../sim/planckClusters';
 import type { DesiSample } from '../sim/desi';
+import type { FermiAgn } from '../sim/fermi';
+import type { ErositaClusters } from '../sim/erositaClusters';
+import type { GiantRadioGalaxies } from '../sim/giantRadioGalaxies';
 import { LocalStructures } from './localStructures';
 import type { LqgQuasar } from '../sim/structures';
 import { BulletCluster } from './bulletCluster';
@@ -177,7 +182,7 @@ export class CosmosView {
 
   constructor(domElement: HTMLElement) {
     this.camera = new THREE.PerspectiveCamera(55, 1, 1e-5, 1e5);
-    this.scene.add(this.cosmicShapes.group, this.nearMilkyWay.group, this.bullet.group);
+    this.scene.add(this.cosmicShapes.group, this.nearMilkyWay.group, this.bullet.group, this.euclid.group);
     this.controls = new OrbitControls(this.camera, domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
@@ -302,6 +307,10 @@ export class CosmosView {
   /** The Milky Way's dark-matter halo and the Magellanic Stream; the Bullet Cluster. */
   private readonly nearMilkyWay = new LocalStructures();
   private readonly bullet = new BulletCluster();
+  /** Euclid's pictures, laid in where they belong (euclidPhotos.ts). */
+  private readonly euclid = new EuclidPhotos();
+  private euclidLabels: THREE.Sprite[] = [];
+  private euclidDimmed = new Set<string>();
 
   setDarkMatterVisible(on: boolean): void {
     this.nearMilkyWay.setHaloVisible(on);
@@ -363,6 +372,25 @@ export class CosmosView {
 
   setDesiVisible(on: boolean): void {
     this.cosmicShapes.setDesiVisible(on);
+  }
+
+  setErositaClusters(data: ErositaClusters): void {
+    this.cosmicShapes.setErositaClusters(data);
+  }
+  setGiantRadioGalaxies(data: GiantRadioGalaxies): void {
+    this.cosmicShapes.setGiantRadioGalaxies(data);
+  }
+  setGiantRadioVisible(on: boolean): void {
+    this.cosmicShapes.setGiantRadioVisible(on);
+  }
+  setErositaVisible(on: boolean): void {
+    this.cosmicShapes.setErositaVisible(on);
+  }
+  setFermi(list: FermiAgn[]): void {
+    this.cosmicShapes.setFermi(list);
+  }
+  setFermiVisible(on: boolean): void {
+    this.cosmicShapes.setFermiVisible(on);
   }
 
   /** DESI's thin slice instead of its whole survey; turning it on flies out to see it face-on. */
@@ -502,7 +530,7 @@ export class CosmosView {
       const host = lobeHost(lobe, this.local);
       const centre = host ? this.position(this.local.indexOf(host)) : new THREE.Vector3(...galacticToCosmos(lobe.l, lobe.b, comovingDistance(lobe.z)));
       const d = centre.length();
-      if (host) host.radioLobes = { sizeKpc: lobeSizeKpc(lobe, host.zd ? undefined : host.d), lasDeg: lobe.lasDeg, survey: lobe.survey, fr: lobe.fr, ref: lobe.sizeRef };
+      if (host) host.radioLobes = { sizeKpc: lobeSizeKpc(lobe, host.zd ? undefined : host.d), lasDeg: lobe.lasDeg, survey: lobe.survey, measured: lobe.measured, fr: lobe.fr, ref: lobe.sizeRef };
       return { index, centre: [centre.x, centre.y, centre.z], side: 2 * d * Math.tan(((lobe.fieldDeg / 2) * Math.PI) / 180) };
     });
     this.lobes = new RadioLobeLayer(atlas, texture, placements);
@@ -592,13 +620,16 @@ export class CosmosView {
   /** A comfortable viewing distance for a galaxy (Mpc). */
   viewDistance(index: number): number {
     const g = this.local[index];
+    // A galaxy in one of Euclid's pictures: close enough for the picture to fill most of the view.
+    const photo = this.euclid.photoAt(g.name);
+    if (photo) return this.euclidDistance(photo.width);
     const sizeMpc = (g.name === 'Milky Way' ? 30 : (g.size ?? 2)) / 1000;
     return Math.max(0.02, sizeMpc * 5);
   }
 
   flyTo(index: number, distance = this.viewDistance(index), speed = 0.8): void {
     const to = this.position(index);
-    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    const dir = this.euclidSide(to) ?? this.camera.position.clone().sub(this.controls.target).normalize();
     this.anim = { fromTarget: this.controls.target.clone(), toTarget: to, fromPos: this.camera.position.clone(), toPos: to.clone().add(dir.multiplyScalar(distance)), t: 0, speed };
   }
 
@@ -650,11 +681,12 @@ export class CosmosView {
   }
 
   flyToPoint(to: THREE.Vector3, distance: number, speed = 0.8): void {
-    let dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    const side = this.euclidSide(to);
+    let dir = side ?? this.camera.position.clone().sub(this.controls.target).normalize();
     // Far structures are seen from our side (as they appear from Earth), so the camera never ends
     // up outside the microwave background with nothing but its blotches in view.
     // 35° off the line to us, so our own bright neighbourhood isn't in the middle of the view.
-    if (to.clone().addScaledVector(dir, distance).length() > CMB_RADIUS_MPC * 0.7) {
+    if (!side && to.clone().addScaledVector(dir, distance).length() > CMB_RADIUS_MPC * 0.7) {
       const back = to.clone().negate().normalize();
       const side = new THREE.Vector3().crossVectors(back, Math.abs(back.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize();
       dir = back.applyAxisAngle(side, (35 * Math.PI) / 180);
@@ -717,6 +749,56 @@ export class CosmosView {
     return best;
   }
 
+  /** Lay in Euclid's pictures, each at the distance of the map entry it shows. */
+  setEuclidPhotos(photos: EuclidPhoto[], baseUrl: string): void {
+    this.euclid.set(photos, baseUrl, (name) => {
+      const i = this.indexOf(name);
+      return i === -1 ? undefined : this.position(i);
+    });
+    for (const sprite of this.euclidLabels) {
+      this.scene.remove(sprite);
+      const k = this.labels.findIndex((l) => l.sprite === sprite);
+      if (k !== -1) this.labels.splice(k, 1);
+    }
+    this.euclidLabels = [];
+    // Pictures of more than one galaxy, or of something the map doesn't name, get their own label.
+    for (const { photo, centre, width } of this.euclid.photos) {
+      const g = photo.at ? this.local[this.indexOf(photo.at)] : undefined;
+      if (g && photo.dims.length === 1 && isFamous(g)) continue;
+      const sprite = textSprite(`${photo.name} (Euclid)`, '#9fe3d6', 0.75);
+      sprite.position.copy(centre);
+      sprite.userData.goto = { distance: this.euclidDistance(width) };
+      sprite.userData.priority = 78;
+      this.labels.push({ sprite, min: width * 0.3, max: Math.max(width * 400, 5) });
+      this.scene.add(sprite);
+      this.euclidLabels.push(sprite);
+    }
+  }
+
+  setEuclidVisible(on: boolean): void {
+    this.euclid.setVisible(on);
+  }
+
+  /** Distance at which a picture `width` across fills most of the view. */
+  private euclidDistance(width: number): number {
+    return (width * 0.6) / Math.tan(((this.camera.fov / 2) * Math.PI) / 180);
+  }
+
+  /** For a destination in one of Euclid's pictures: the direction to view it from (Earth's side). */
+  private euclidSide(to: THREE.Vector3): THREE.Vector3 | undefined {
+    for (const { centre, width } of this.euclid.photos) if (centre.distanceTo(to) < width * 0.5) return to.clone().negate().normalize();
+    return undefined;
+  }
+
+  private updateEuclid(): void {
+    // Back in time the map shrinks with the universe and the pictures would no longer fit: hide them.
+    const now = this.scaleFactor === undefined || this.scaleFactor > 0.99;
+    const dims = this.euclid.update(this.camera, this.pxPerUnit, now);
+    for (const name of this.euclidDimmed) if (!dims.has(name)) this.shapes?.setShow(name, 1);
+    this.euclidDimmed = new Set(dims.keys());
+    for (const [name, v] of dims) this.shapes?.setShow(name, 1 - v);
+  }
+
   update(dt: number): void {
     this.declutter.update(this.scene, this.camera, dt);
     if (this.anim) {
@@ -739,6 +821,7 @@ export class CosmosView {
     for (const l of this.labels) l.sprite.visible = !crowded && camDist >= l.min && camDist <= l.max && (!l.kind || this.kindVisible[l.kind]);
     this.laniakea?.update(this.camera);
     this.cosmicShapes.update(this.camera);
+    this.updateEuclid();
     this.nearMilkyWay.update(this.camera);
     if (this.bulletOn) this.bullet.update(this.camera);
     if (this.cmb) {

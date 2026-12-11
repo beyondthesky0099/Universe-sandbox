@@ -411,10 +411,12 @@ important ones stay and the rest fade out until you zoom in and there's room for
     warped in tilt and twist exactly as measured, with the red and blue high-velocity masers on
     its edges and the systemic masers in front. The camera starts where Earth is, and the masers
     fade when you fly round, because they beam only towards us.
-  - **Radio lobes.** Tick *Radio lobes* in the Universe pane to see 38 radio galaxies' lobes in
-    real radio-survey pictures (NVSS, SUMSS, GLEAM, WENSS), at their true size and angle around
-    their galaxies: Cygnus A's two lobes 180 kpc apart, Centaurus A's 8° across the sky (half a
-    million parsecs), M87's halo. The galaxy panel gives the size.
+  - **Radio lobes.** Tick *Radio lobes* in the Universe's Layers pane to see 38 radio galaxies' lobes in
+    real radio-survey pictures (LOFAR, NVSS, SUMSS, GLEAM, WENSS), at their true size and angle
+    around their galaxies: Cygnus A's two lobes 180 kpc apart, Centaurus A's 8° across the sky (half
+    a million parsecs), M87's halo. Seven of them (3C 31, 3C 236, 3C 285, 3C 293, NGC 6109,
+    3C 338, 3C 465) are LOFAR's 144 MHz pictures from LoTSS-DR2, seven times sharper than NVSS,
+    with the jets' twists and bent tails. The galaxy panel gives the size.
   - **All 402 known Galactic novae and 1,601 other cataclysmic variables.** Novae (orange-red,
     recurrent ones deeper red) sit at Schaefer's best distances; the rest have Gaia DR3 distances.
     Zoom in to one and the white dwarf appears with its accretion disc (none for a polar, whose
@@ -494,7 +496,7 @@ The map shows **5,676 real nebulae** from professional catalogues:
 - Colours are the light each kind really emits: HII regions glow pink-red in hydrogen-alpha, planetary nebulae teal in doubly ionised oxygen, and reflection nebulae blue from scattered starlight. Each cloud is a few overlapping puffs spread through its volume, so it has depth as you orbit it. Clouds too small to see from far away are drawn at a minimum size and dimmed to match.
 - Nebulae show their **real photographs** from the Digitized Sky Survey where the plates capture them: the 55 named ones (Orion, Carina, Lagoon, Eagle, the Crab, the Helix, the Horsehead, ...) and about 200 more glowing nebulae, plus 419 dark clouds on the Sky tab. The red plate is shown in red, the blue plate in blue and the fainter of the two in green, so stars stay white and hydrogen glow stays red. In emission nebulae the blue plate's excess over the red is the oxygen [O III] glow at 501 nm, which looks teal, so it adds to green too: the Ring, the Helix and the Cat's Eye show their teal centres, while reflection nebulae stay blue.
   - Each named nebula also has its own 512-pixel picture, four times sharper than its tile, loaded only when you fly up to it (phones too).
-  - **The best-known nebulae use observatory photographs up close** (28 of them: Orion from Hubble, the Lagoon, Omega and Eagle from ESO's VLT Survey Telescope, the Southern Ring from Webb, the Ring, the Crab and Cassiopeia A from Hubble, the Trifid and the Rosette from DECam, ...), from the image archives of ESO, ESA/Hubble, ESA/Webb and NSF NOIRLab (CC BY 4.0). `node scripts/build-nebula-photos.mjs` reprojects each one into the survey picture's frame from the sky coordinates the archive gives for it. It checks the placement against the plates (mirror image, rotation, small shifts) and fills any corner the photograph doesn't reach from the plates. The photographer's credit shows at the bottom of the screen while the nebula fills the view. The far view uses the same picture.
+  - **The best-known nebulae use observatory photographs up close** (33 of them: Orion from Hubble, the Lagoon, Omega, Eagle and the Vela supernova remnant from ESO's VLT Survey Telescope, the Southern Ring from Webb, the Ring, the Crab, Cassiopeia A, the Eskimo and the Lobster's star cluster from Hubble, Tycho's supernova remnant in Chandra's X-rays, the Trifid and the Rosette from DECam, the Heart from Kitt Peak, ...), from the image archives of ESO, ESA/Hubble, ESA/Webb and NSF NOIRLab (CC BY 4.0). `node scripts/build-nebula-photos.mjs` reprojects each one into the survey picture's frame from the sky coordinates the archive gives for it. It checks the placement against the plates (mirror image, rotation, small shifts) and fills any corner the photograph doesn't reach from the plates. The photographer's credit shows at the bottom of the screen while the nebula fills the view. The far view uses the same picture.
   - `node scripts/build-nebula-images.mjs` photographs every nebula with a distance that is at least 1.2′ in radius, then keeps only the fields where the plates show diffuse light.
   - Most HII regions were found by WISE in the infrared and are hidden behind dust in visible light; their photographs show only stars, so they keep their emission-colour clouds.
   - Phones load only the named nebulae's page (1 MB); desktops load all four pages (5 MB).
@@ -519,7 +521,7 @@ The map shows **5,676 real nebulae** from professional catalogues:
 
 **Sky tab:** every nebula is outlined at its real position and angular size, and fades out in daylight. The 55 named ones show their Digitized Sky Survey photographs on the sky, at their true size and orientation.
 
-Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the Crab, Cassiopeia A, the Veil, the Horsehead, the Pipe, the Iris and others. The names are matched to the catalogues through the SIMBAD astronomy database, not typed in by hand. The Crescent and Witch Head nebulae, Barnard's Loop, the Gum Nebula, the Lambda Orionis Ring, the Spaghetti Nebula (Simeis 147) and M43 aren't in these catalogues: they're added from `scripts/build-famous-objects.mjs` (below). The California Nebula is still left unlabelled. Toggle the layer with **Real nebulae** in the Galaxy Map panel, or **Nebulae** in the Sky tab.
+Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the Crab, Cassiopeia A, the Veil, the Horsehead, the Pipe, the Iris and others. The names are matched to the catalogues through the SIMBAD astronomy database, not typed in by hand. The Crescent and Witch Head nebulae, Barnard's Loop, the Gum Nebula, the Lambda Orionis Ring, the Spaghetti Nebula (Simeis 147) and M43 aren't in these catalogues: they're added from `scripts/build-famous-objects.mjs` (below). The California Nebula is still left unlabelled. Toggle the layer with **Real nebulae** in the Galaxy Map's Layers pane, or **Nebulae** in the Sky tab.
 
 ### What Webb (JWST) adds
 
@@ -538,6 +540,39 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
 - **Planck SZ clusters:** the 1,094 galaxy clusters of the second Planck catalogue with a redshift and a mass, found by the shadow their hot gas casts on the cosmic microwave background (the Sunyaev–Zel'dovich effect). Ice blue, bigger for heavier clusters, the farthest seen as it was 7.8 billion years ago; the Coma Cluster, the Bullet Cluster, El Gordo and other famous ones are named. They show in the microwave and X-ray views too.
 - Toggles: "Deep cosmic web (DESI)", "Only DESI's slice, face-on" and "Planck SZ clusters" on the Universe tab.
 
+### Euclid's pictures up close
+
+- **Real pictures of galaxies and lenses:** ESA's Euclid telescope photographed 11 targets in its Early Release Observations and the Einstein ring in NGC 6505. Each picture is laid into the Universe view at its galaxy, facing Earth and as wide as the patch of sky it shows. Fly to one from Earth's side (search for it, or click its name) and the picture takes over from the drawn galaxy. From other angles the drawn galaxy comes back, since a flat picture would give itself away.
+  - Galaxies: IC 342 (the "Hidden Galaxy"), NGC 6822, IC 10, NGC 2403, Holmberg II and NGC 6744, plus the Dorado Group (NGC 1549 and NGC 1553).
+  - Clusters: the Perseus Cluster and Abell 2764, and the lensing cluster Abell 2390, whose mass bends the light of galaxies behind it into arcs.
+  - The Einstein ring in NGC 6505: the light of a galaxy far behind it (4.4 billion light-years away), bent into a perfect ring.
+- Euclid's dark-matter maps from weak lensing aren't public yet: its first data release (November 2026) left out weak lensing, which is due in June 2027. Its quick and first releases also carry a non-commercial licence, so they're left out.
+- Toggle: "Euclid pictures" on the Universe tab (also in the visible and near-infrared views).
+
+### Layers: turn surveys on and off
+Both maps have a **🧩 Layers** pane with every survey and catalogue as a checkbox, grouped by
+kind. In the Universe: the cosmic web, DESI, Euclid and Webb; Abell, Planck and eROSITA clusters;
+quasars, Seyferts, blazars, Fermi, radio lobes and LOFAR's giants; gamma-ray and fast radio bursts;
+Laniakea, the Zone of Avoidance, dark matter and the microwave background. In the Galaxy Map: Gaia
+stars, Cepheids, Wolf–Rayet and hypervelocity stars; nebulae, clusters, the Local Bubble, the
+bubbles and masers; pulsars, X-ray binaries and novae. **All on** and **All off** switch them
+together (All off leaves the plain map), and every choice is remembered for your next visit. The
+wavelength menu is in the same pane.
+
+### X-ray clusters (eROSITA)
+
+- **10,441 galaxy clusters and groups** from eROSITA's first all-sky X-ray survey (eRASS1), at their real distances in the Universe view: gold dots, bigger for heavier clusters. eROSITA sees the clusters' gas, at tens of millions of degrees; that's ten times as many clusters as Planck found. They fill only half the sky, Galactic longitudes 180–360°, because only the German half of the survey is public. Clusters that Planck also found carry its names (the Bullet Cluster, El Gordo, Abell 1689…). Toggle: "X-ray clusters (eROSITA)" (also in the X-ray view).
+- The Sky tab's X-ray choice also has the eRASS1 map itself: see **Other wavelengths** above.
+
+### Giant radio galaxies (LOFAR)
+
+- **2,060 giant radio galaxies** from LOFAR's Two-metre Sky Survey (LoTSS-DR2; Oei et al. 2023), at their real distances in the Universe view: coral dots, bigger for longer lobes. Each is a galaxy whose black hole has blown radio lobes more than 0.7 Mpc (2.3 million light-years) end to end. Alcyoneus, 5 Mpc (16 million light-years), and the three longest are labelled. They cover only the part of the northern sky the survey has mapped. Toggle: "Giant radio galaxies (LOFAR)" (also in the radio view).
+
+### The real gamma-ray sky (Fermi)
+
+- **Gamma-ray blazars:** 1,869 active galaxies with measured redshifts from Fermi's 4LAC-DR3 catalogue, almost all of them blazars, placed at their real distances in the Universe view. Pink are flat-spectrum radio quasars, violet BL Lac objects; bigger dots are brighter in gamma rays. The 12 brightest, led by 3C 454.3, are labelled. Toggle: "Gamma-ray blazars (Fermi)" (also in the gamma-ray view).
+- **Gamma-ray pulsars:** the 231 pulsars of Fermi's third pulsar catalogue (3PC) with known distances, on the Galaxy Map: pink for millisecond pulsars, violet for young ones, 32 of which are silent in radio, like Geminga. A pulsar's card shows its gamma-ray power. Toggle: "Gamma-ray pulsars (Fermi)" (also in the gamma-ray view).
+
 ### 326 light-years of real stars (Gaia)
 Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 45,500 stars from ESA Gaia DR4.
 - **Real positions and motions:** each star sits at its measured position and moves with its real velocity, from Gaia's proper motion plus its radial velocity. About 10% have no radial velocity, so they move only across the sky.
@@ -555,7 +590,7 @@ Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) 
 
 **Sky tab:** every cluster is outlined at its real size.
 
-49 famous clusters are labelled, among them all of Messier's open clusters, matched through SIMBAD by catalogue designation and position: the Pleiades, the Hyades, the Beehive, the Double Cluster, the Jewel Box, Omega Centauri, 47 Tucanae, M13 and others. Toggle them with **Real star clusters** in the Galaxy Map panel, or **Star clusters** in the Sky tab.
+49 famous clusters are labelled, among them all of Messier's open clusters, matched through SIMBAD by catalogue designation and position: the Pleiades, the Hyades, the Beehive, the Double Cluster, the Jewel Box, Omega Centauri, 47 Tucanae, M13 and others. Toggle them with **Real star clusters** in the Galaxy Map's Layers pane, or **Star clusters** in the Sky tab.
 
 The 145 globular clusters with distances, and the open clusters with at least 300 Gaia members or a name, are also drawn as balls of stars at their measured sizes. Each is a Plummer sphere whose half-light radius is the catalogue's (Harris for globulars, Hunt & Reffert for open clusters), so flying to M13 or the Pleiades shows a cluster of stars rather than a dot. The stars are a representative sample: their number follows the cluster's brightness or membership, and their colours its age. They are not the cluster's real individual stars.
 
@@ -585,7 +620,10 @@ really is on your sky, and each comes with a note on what you're seeing and its 
 - far, mid and near-infrared;
 - hydrogen-alpha;
 - ultraviolet;
-- X-rays;
+- X-rays from ROSAT's all-sky survey, and a sharper, deeper map from eROSITA's first survey
+  (eRASS1). It covers only the half of the sky that eROSITA's German team has released, Galactic
+  longitudes 180–360°: the eROSITA bubbles, Vela, the Large Magellanic Cloud and thousands of
+  clusters and black holes;
 - gamma rays.
 
 In these views daylight doesn't matter (radio telescopes work by day), the stars dim to a guide,
@@ -593,7 +631,7 @@ and the catalogue outlines hide. The maps are built by `node scripts/build-sky-b
 the CDS hips2fits service and NASA SkyView.
 
 The **Galaxy Map** and the **Universe** map have the same choice: the 🌈 switch just under the view
-tabs (also in the Galaxy pane and the Universe's Find pane). One wavelength applies to both maps.
+tabs (also in both maps' Layers panes). One wavelength applies to both maps.
 Only what shines in that light stays on the map, each layer still following its checkbox, and a
 note under the switch says what you're seeing:
 - **Galaxy Map:** the Milky Way's stars, glow and dust change with the light. In radio and gamma
@@ -619,6 +657,17 @@ in real time, at your location, and keeps the screen awake. North comes from the
 the compass heading is used). Compasses are easily thrown off by metal and phone cases, so if
 the stars don't line up with the real ones, drag sideways to turn the view until they do.
 
+### New from Rubin
+The Vera C. Rubin Observatory photographs the whole southern sky every few nights and sends an
+alert, within minutes, for anything that changed. In the Sky tab's *In the sky* pane, press
+**🔭 What's new** to fetch the last three nights of its public alerts from the Fink broker:
+supernovae (with their Transient Name Server names, and their type and redshift once
+spectroscopy has classified them), likely supernovae not yet confirmed, sources brightening in
+other galaxies, and flares on red dwarf stars. Up to 40 are listed and ringed on the sky
+(supernovae orange, other named transients gold, brightening sources blue, flares red); pick
+one to turn to it and see whether it is above your horizon. They are magnitude 16–24, far too
+faint for the eye. The list is live, so it needs an internet connection.
+
 ### Solar eclipses
 In the Sky tab, pick one of the 18 total, annular and hybrid eclipses of 2024–2035 and press
 **Watch**. You stand at the point of greatest eclipse just before totality: the sky darkens
@@ -638,10 +687,23 @@ away from the Sun and a curved dust tail trailing behind. The tail lengths are i
 The selected body's forecast also became more precise: it now finds the closest point between
 its samples, so fast encounters like this one are no longer missed.
 
+### Rubin's new asteroids
+Press **🔭 Rubin's new asteroids** for the Solar System today with the 24,790 objects the Vera C.
+Rubin Observatory discovered up to July 2026 (every object the Minor Planet Center credits to its
+observatory code X05 that has a JPL orbit under that designation): about 22,000 main-belt
+asteroids, 2,400 Kuiper belt objects beyond Neptune, Trojans and centaurs as particles, and as
+named bodies the 56 near-Earth objects (orange), 2025 MN45 (which spins once every 1.88
+minutes), the three largest Kuiper belt objects and the one whose orbit reaches farthest. Sizes
+are estimated from brightness. Many orbits rest on only weeks of observations and will still
+change.
+
 ### Real gravitational-wave events
-Pick one of 11 famous LIGO/Virgo/KAGRA detections and press **Replay merger**. The list
-includes GW150914 (the first ever), the neutron-star collision GW170817, GW190521 (the most
-massive), GW190814 (a lopsided pair) and the neutron star–black hole mergers. Each replay
+Pick a LIGO/Virgo/KAGRA detection and press **Replay merger**. The list starts with 11 famous
+ones: GW150914 (the first ever), the neutron-star collision GW170817, GW190521, GW190814 (a
+lopsided pair) and the neutron star–black hole mergers. After them come the rest of the GWTC
+catalogue, about 270 more mergers grouped by observing run, newest first: O4b (2024–25, from
+GWTC-5.0), O4a (2023–24, GWTC-4), O3b and O3a. They include GW231123, the heaviest pair
+yet (137 + 101 M☉). Each replay
 uses the event's published masses, and the panel shows its real distance and how much mass
 became gravitational-wave energy. The orbit and speed of light are scaled so the final orbits
 play out in seconds, and the pair merges at the innermost stable orbit (6GM/c²).
@@ -792,6 +854,12 @@ It is set with a slider in the black hole's panel (`src/sim/kerr.ts`).
   2008). Two equal holes give 0.69; LIGO measured GW150914's remnant at 0.67.
 - **Real values:** the galactic-core scene's hole spins at 0.94, as the Event Horizon Telescope's
   favoured Sgr A* models do.
+- **Real pictures:** a black hole's panel has the Event Horizon Telescope's images under
+  "📷 Real black holes, photographed", next to the simulated hole: M87* (2019) and Sgr A* (2022),
+  each also in polarised light, which traces their magnetic fields. Sgr A*'s own picture comes up
+  first in the S-stars scene. The caption compares the measured ring (42 and 51.8 micro-arcseconds)
+  with the shadow general relativity predicts for each hole's mass, and gives the selected hole's
+  shadow size.
 
 ## Realistic stars and planets
 
@@ -842,6 +910,15 @@ Zoom in on a neutron star and you see what its gravity and magnetism do (`src/si
   - Pulsars faster than 4 turns a second are slowed so the screen can show them.
 - **Its panel** gives the period, magnetic field, age, temperature, spin-down power, light
   cylinder, density, gravity, escape speed and how much of the surface you can see.
+- **Weighed and measured (NICER).** NASA's NICER X-ray telescope has measured both the mass and
+  the size of five millisecond pulsars, from how gravity bends the X-ray pulses from their hot
+  spots: PSR J0030+0451, J0740+6620 (2.07 M☉, the heaviest), J0437−4715 (the nearest), J1231−1411
+  and J0614−3329 (10.3 km, the smallest).
+  - Visit one from the Galaxy Map and it has its measured mass; its panel and its Galaxy Map card
+    give the mass and radius with their uncertainties and the paper.
+  - Its density, gravity, escape speed and light bending use the measured radius. Other neutron
+    stars use a typical 12 km.
+  - `node scripts/check-nicer.mjs` checks every number against the papers' abstracts on arXiv.
 
 - **Hear it.** 🔊 plays its radio pulses as sound, one click per turn, at the real spin rate.
   Slow pulsars tick, Vela buzzes, the Crab growls and millisecond pulsars hum a note.
@@ -1107,8 +1184,10 @@ change; a test checks they are current.
   `node scripts/build-saturn-rings.mjs`.
 - Gravitational-wave events: masses and distances from the LIGO/Virgo/KAGRA discovery papers.
   `node scripts/build-gw-events.mjs` checks every number against the paper's arXiv abstract.
-  The GWOSC catalogue API was unreachable from the build environment because of a TLS
-  certificate-chain error.
+- The other gravitational-wave mergers: the cumulative GWTC catalogue (GWTC-1 to GWTC-5.0) of
+  the LIGO Scientific, Virgo and KAGRA Collaborations, from the Gravitational Wave Open Science
+  Center (gwosc.org), CC BY 4.0. Source-frame masses, remnant masses, luminosity distances and
+  redshifts are the catalogue's median values. Rebuild with `node scripts/build-gw-catalog.mjs`.
 - Asteroid flybys: the JPL Close-Approach Data API with JPL Horizons starting states (rebuild
   with `node scripts/build-flybys.mjs`).
 - X-ray binaries: the Galactic HMXB catalogue (Fortin, García, Chaty & Coleiro 2023, A&A 671,
@@ -1160,7 +1239,10 @@ change; a test checks they are current.
   bright ones via SIMBAD; pictures from NASA's SkyView: the NRAO VLA Sky Survey (Condon et al.
   1998, AJ 115, 1693), the Sydney University Molonglo Sky Survey (Mauch et al. 2003, MNRAS 342,
   1117), GLEAM (Hurley-Walker et al. 2017, MNRAS 464, 1146) and WENSS (Rengelink et al. 1997,
-  A&AS 124, 259). Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
+  A&AS 124, 259); and, where it covers them, the LOFAR Two-metre Sky Survey DR2 (Shimwell et al.
+  2022, A&A 659, A1; CC BY-SA 4.0), via its HiPS map and the CDS hips2fits service. LOFAR is the
+  Low Frequency Array designed and constructed by ASTRON. The seven LoTSS tiles of
+  `public/data/radio-lobes.jpg` are adapted from it and shared under the same CC BY-SA 4.0 licence. Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
   1974 (DA 240, 3C 236), Waggett, Warner & Baldwin 1977 (NGC 6251), Ekers et al. 1983 (Fornax A),
   Junkes et al. 1993 (Centaurus A).
 - Black holes and pulsars: positions from SIMBAD; masses and distances from the discovery papers,
@@ -1195,6 +1277,14 @@ change; a test checks they are current.
   This work has made use of data from the European Space Agency (ESA) mission Gaia, processed
   by the Gaia Data Processing and Analysis Consortium (DPAC).
 - Halley's 2061 return: NASA/JPL Horizons (rebuild with `node scripts/build-halley.mjs`).
+- Rubin's asteroids (`node scripts/build-rubin-asteroids.mjs`): the discovery observations credited
+  to the NSF–DOE Vera C. Rubin Observatory (code X05) among its observations reported to the IAU
+  Minor Planet Center, from the Asteroid Institute's open export of them
+  (b612.ai/rubin-mpc-downloads, a B612 Foundation program); orbits from the NASA/JPL Small-Body
+  Database Query API.
+- Rubin's live alerts (Sky tab, fetched at run time, nothing bundled): NSF–DOE Vera C. Rubin
+  Observatory Legacy Survey of Space and Time alerts, via the Fink broker's public API
+  (api.lsst.fink-portal.org; Möller et al. 2021, MNRAS 501, 3272).
 - Nebulae: the WISE Catalog of Galactic HII Regions (Anderson et al. 2014, ApJS 212, 1), the
   Strasbourg-ESO Catalogue of Galactic Planetary Nebulae (Acker et al. 1992), Gaia EDR3 distances
   of planetary-nebula central stars (Gonzalez-Santamaria et al. 2021, A&A 656, A51), statistical
@@ -1240,6 +1330,11 @@ change; a test checks they are current.
   - Cassiopeia A: NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: Robert A. Fesen (Dartmouth College, USA) and James Long (ESA/Hubble).
   - Crab Nebula (M1): NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Jellyfish Nebula (IC 443): KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block.
+  - Eskimo Nebula: NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF).
+  - Tycho's Supernova Remnant: NASA/ESA, CXO and P. Ruiz-Lapuente (University of Barcelona).
+  - Vela Supernova Remnant: ESO/VPHAS+ team. Acknowledgement: Cambridge Astronomical Survey Unit.
+  - Heart Nebula: T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA).
+  - Lobster Nebula: NASA, ESA and Jesús Maíz Apellániz (Instituto de Astrofísica de Andalucía, Spain). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Horsehead Nebula (B33): ESO.
   - M78: ESO/Igor Chekalin.
 - Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
@@ -1357,7 +1452,41 @@ change; a test checks they are current.
   - Hα: Finkbeiner 2003 (ApJS 146, 407).
   - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
   - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
+  - X-rays (eROSITA): the eRASS1 count and exposure maps of eROSITA-DE DR1 (Merloni et al. 2024,
+    A&A 682, A34). This work is based on data from eROSITA, the soft X-ray instrument aboard SRG, a
+    joint Russian-German science mission supported by the Russian Space Agency (Roskosmos), in the
+    interests of the Russian Academy of Sciences represented by its Space Research Institute (IKI),
+    and the Deutsches Zentrum für Luft- und Raumfahrt (DLR). The SRG spacecraft was built by
+    Lavochkin Association (NPOL) and its subcontractors, and is operated by NPOL with support from
+    the Max Planck Institute for Extraterrestrial Physics (MPE). The development and construction
+    of the eROSITA X-ray instrument was led by MPE, with contributions from the Dr. Karl Remeis
+    Observatory Bamberg & ECAP (FAU Erlangen-Nuernberg), the University of Hamburg Observatory, the
+    Leibniz Institute for Astrophysics Potsdam (AIP), and the Institute for Astronomy and
+    Astrophysics of the University of Tübingen, with the support of DLR and the Max Planck Society.
+    The Argelander Institute for Astronomy of the University of Bonn and the Ludwig Maximilians
+    Universität Munich also participated in the science preparation for eROSITA. The eROSITA data
+    shown here were processed using the eSASS software system developed by the German eROSITA
+    consortium.
   - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
+- eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
+  catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
+  (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
+- Giant radio galaxies (`node scripts/build-giant-radio-galaxies.mjs`): Oei et al. 2023, A&A 672,
+  A163, via VizieR (J/A+A/672/A163), from the LOFAR Two-metre Sky Survey DR2 (Shimwell et al. 2022,
+  A&A 659, A1); Alcyoneus: Oei et al. 2022, A&A 660, A2.
+- Neutron-star masses and radii from NASA's NICER (`src/sim/nicer.ts`, checked by
+  `node scripts/check-nicer.mjs`): Riley et al. 2019 (ApJL 887, L21) and Miller et al. 2019 (ApJL
+  887, L24) for PSR J0030+0451; Riley et al. 2021 (arXiv:2105.06980) and Miller et al. 2021
+  (arXiv:2105.06979) for PSR J0740+6620; Choudhury et al. 2024 (arXiv:2407.06789) for PSR
+  J0437−4715; Salmi et al. 2024 (ApJ 976, 58) for PSR J1231−1411; Mauviard et al. 2025
+  (arXiv:2506.14883) for PSR J0614−3329.
+- Black hole images (`node scripts/build-eht-images.mjs`): EHT Collaboration, CC BY 4.0, via ESO
+  (eso1907a, eso2105a, eso2208-eht-mwa, eso2406a). Papers: Event Horizon Telescope Collaboration
+  2019 (ApJL 875, L1), 2021 (ApJL 910, L12), 2022 (ApJL 930, L12) and 2024 (ApJL 964, L25).
+- Fermi gamma-ray sources (`node scripts/build-fermi.mjs`), from the Fermi Science Support Center
+  (NASA, public domain): the 4FGL-DR4 catalogue (Abdollahi et al. 2022, ApJS 260, 53; Ballet et al.
+  2023, arXiv:2307.12546), the 4LAC-DR3 blazars (Ajello et al. 2022, ApJS 263, 24) and the third
+  pulsar catalogue, 3PC (Smith et al. 2023, ApJ 958, 191).
 - Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
   Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
   (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).
@@ -1393,6 +1522,12 @@ change; a test checks they are current.
   recommendations expressed in this material are those of the author(s) and do not necessarily
   reflect the views of the U.S. National Science Foundation, the U.S. Department of Energy, or any of
   the listed funding agencies.
+- Euclid pictures (`node scripts/build-euclid-photos.mjs`): ESA/Euclid/Euclid Consortium/NASA, image
+  processing by J.-C. Cuillandre (CEA Paris-Saclay) and G. Anselmi; the Einstein ring in NGC 6505 also
+  T. Li (O'Riordan et al. 2025, A&A 694, A145). **CC BY-SA 3.0 IGO.** The Euclid Early Release
+  Observations (Cuillandre et al. 2025, A&A 697, A6) and the Einstein ring, cut from the CDS HiPS
+  surveys (CDS/P/Euclid/ERO/color, CDS/P/Euclid/NGC6505-Einstein-Ring) with the CDS hips2fits service,
+  each sky background subtracted; positions from the CDS Sesame name resolver.
 - Planck SZ clusters (`node scripts/build-planck-clusters.mjs`): the second Planck catalogue of
   Sunyaev–Zel'dovich sources, PSZ2 (Planck Collaboration 2016, A&A 594, A27), through VizieR
   (J/A+A/594/A27), the clusters with a redshift and an SZ mass. Based on observations obtained with

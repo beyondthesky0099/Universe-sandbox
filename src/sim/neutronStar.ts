@@ -20,6 +20,8 @@
  * 150 ms), log B ~ N(12.65, 0.55)). The tilt of the magnetic axis is random (isotropic) unless known.
  */
 
+import { nicerFor, type NicerMeasurement } from './nicer';
+
 /** Neutron-star radius (km). NICER finds 12–13 km for 1.4 M☉ (Riley et al. 2019; Miller et al. 2019). */
 export const NS_RADIUS_KM = 12;
 /** GM☉/c² in km. */
@@ -230,10 +232,23 @@ export function formatYears(yr: number): string {
   return `${(yr / 1e9).toFixed(1)} billion years`;
 }
 
-/** A neutron star's facts: its pulsar (catalogued or typical), and what its gravity does. */
+/** NICER's measured mass and radius, as fact rows. */
+export function nicerFacts(m: NicerMeasurement): [string, string][] {
+  const pm = (v: number, plus: number, minus: number, unit: string) => (plus === minus ? `${v} ± ${plus} ${unit}` : `${v} (+${plus} −${minus}) ${unit}`);
+  return [
+    ['Mass (NICER)', `${pm(m.mass, m.massPlus, m.massMinus, 'M☉')}`],
+    ['Radius (NICER)', `${pm(m.radius, m.radiusPlus, m.radiusMinus, 'km')} at the equator${m.alt ? `; a second analysis gives ${m.alt.radius} km (${m.alt.paper})` : ''}`],
+    ['Measured by', `NASA's NICER from the bending of its X-ray pulses: ${m.paper} (arXiv:${m.arxiv})`],
+    ...(m.note ? ([['About', m.note]] as [string, string][]) : []),
+  ];
+}
+
+/** A neutron star's facts: its pulsar (catalogued or typical), and what its gravity does (with NICER's size where measured). */
 export function neutronFacts(body: { name: string; id: number; mass: number }): [string, string][] {
   const p = pulsarParams(body.name, body.id);
-  const u = compactness(body.mass);
+  const nicer = nicerFor(body.name);
+  const R = nicer?.radius ?? NS_RADIUS_KM;
+  const u = compactness(body.mass, R);
   const per = p.period < 1 ? `${(p.period * 1000).toPrecision(3)} ms (${Math.round(1 / p.period)} turns a second)` : `${p.period.toPrecision(3)} s`;
   const shown = displayPeriod(p.period) > p.period ? ', shown slowed to 4 a second' : '';
   const age = formatYears(p.age);
@@ -248,9 +263,9 @@ export function neutronFacts(body: { name: string; id: number; mass: number }): 
     ['Surface temperature', `about ${sci(surfaceTemperature(p.age), 'K')}`],
     ['Spin-down power', `${sci(spinDownPower(p.period, p.pdot) / 3.828e26, 'L☉')}`],
     ['Light cylinder', `${Math.round(lc).toLocaleString('en-US')} km (where the field would have to move at light speed)`],
-    ['Radius', `${NS_RADIUS_KM} km (shown enlarged)`],
-    ['Density', `${sci(meanDensity(body.mass) / 1000, 't/m³')}: a teaspoonful weighs ${((meanDensity(body.mass) * 5e-6) / 1e12).toFixed(1)} billion tonnes`],
-    ['Surface gravity', `${sci(surfaceGravity(body.mass) / 9.81, 'g')}`],
+    ...(nicer ? nicerFacts(nicer) : ([['Radius', `${NS_RADIUS_KM} km (typical; shown enlarged)`]] as [string, string][])),
+    ['Density', `${sci(meanDensity(body.mass, R) / 1000, 't/m³')}: a teaspoonful weighs ${((meanDensity(body.mass, R) * 5e-6) / 1e12).toFixed(1)} billion tonnes`],
+    ['Surface gravity', `${sci(surfaceGravity(body.mass, R) / 9.81, 'g')}`],
     ['Escape speed', `${Math.round(escapeSpeedC(u) * 100)}% of light speed`],
     ['Visible at once', `${Math.round(visibleFraction(u) * 100)}% of its surface (gravity bends the light)`],
     ['Light from the surface', `stretched ${Math.round(surfaceRedshift(u) * 100)}% redder by gravity`],

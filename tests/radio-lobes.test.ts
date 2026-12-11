@@ -25,6 +25,11 @@ describe('radio lobes of nearby radio galaxies', () => {
     const cyg = lobe('Cygnus A');
     expect(cyg.fr).toBe('II');
     expect(cyg.survey).toMatch(/NVSS/);
+    // Where LOFAR's LoTSS-DR2 covers a galaxy, its sharper picture is used; the size is still NVSS's.
+    const c31 = lobe('3C 31');
+    expect(c31.survey).toMatch(/LoTSS/);
+    expect(c31.measured).toMatch(/NVSS/);
+    expect(atlas.lobes.filter((l) => /LoTSS/.test(l.survey)).length).toBeGreaterThanOrEqual(5);
     expect(cyg.lasDeg * 60).toBeGreaterThan(2);
     expect(cyg.lasDeg * 60).toBeLessThan(3.5);
     // Its lobes lie along the jet, at position angle 105° east of north. Galactic north points at

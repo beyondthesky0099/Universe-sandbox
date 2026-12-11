@@ -323,8 +323,10 @@ SOFTWARE.
   `node scripts/build-saturn-rings.mjs`.
 - Gravitational-wave events: masses and distances from the LIGO/Virgo/KAGRA discovery papers.
   `node scripts/build-gw-events.mjs` checks every number against the paper's arXiv abstract.
-  The GWOSC catalogue API was unreachable from the build environment because of a TLS
-  certificate-chain error.
+- The other gravitational-wave mergers: the cumulative GWTC catalogue (GWTC-1 to GWTC-5.0) of
+  the LIGO Scientific, Virgo and KAGRA Collaborations, from the Gravitational Wave Open Science
+  Center (gwosc.org), CC BY 4.0. Source-frame masses, remnant masses, luminosity distances and
+  redshifts are the catalogue's median values. Rebuild with `node scripts/build-gw-catalog.mjs`.
 - Asteroid flybys: the JPL Close-Approach Data API with JPL Horizons starting states (rebuild
   with `node scripts/build-flybys.mjs`).
 - X-ray binaries: the Galactic HMXB catalogue (Fortin, García, Chaty & Coleiro 2023, A&A 671,
@@ -376,7 +378,10 @@ SOFTWARE.
   bright ones via SIMBAD; pictures from NASA's SkyView: the NRAO VLA Sky Survey (Condon et al.
   1998, AJ 115, 1693), the Sydney University Molonglo Sky Survey (Mauch et al. 2003, MNRAS 342,
   1117), GLEAM (Hurley-Walker et al. 2017, MNRAS 464, 1146) and WENSS (Rengelink et al. 1997,
-  A&AS 124, 259). Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
+  A&AS 124, 259); and, where it covers them, the LOFAR Two-metre Sky Survey DR2 (Shimwell et al.
+  2022, A&A 659, A1; CC BY-SA 4.0), via its HiPS map and the CDS hips2fits service. LOFAR is the
+  Low Frequency Array designed and constructed by ASTRON. The seven LoTSS tiles of
+  `public/data/radio-lobes.jpg` are adapted from it and shared under the same CC BY-SA 4.0 licence. Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
   1974 (DA 240, 3C 236), Waggett, Warner & Baldwin 1977 (NGC 6251), Ekers et al. 1983 (Fornax A),
   Junkes et al. 1993 (Centaurus A).
 - Black holes and pulsars: positions from SIMBAD; masses and distances from the discovery papers,
@@ -411,6 +416,14 @@ SOFTWARE.
   This work has made use of data from the European Space Agency (ESA) mission Gaia, processed
   by the Gaia Data Processing and Analysis Consortium (DPAC).
 - Halley's 2061 return: NASA/JPL Horizons (rebuild with `node scripts/build-halley.mjs`).
+- Rubin's asteroids (`node scripts/build-rubin-asteroids.mjs`): the discovery observations credited
+  to the NSF–DOE Vera C. Rubin Observatory (code X05) among its observations reported to the IAU
+  Minor Planet Center, from the Asteroid Institute's open export of them
+  (b612.ai/rubin-mpc-downloads, a B612 Foundation program); orbits from the NASA/JPL Small-Body
+  Database Query API.
+- Rubin's live alerts (Sky tab, fetched at run time, nothing bundled): NSF–DOE Vera C. Rubin
+  Observatory Legacy Survey of Space and Time alerts, via the Fink broker's public API
+  (api.lsst.fink-portal.org; Möller et al. 2021, MNRAS 501, 3272).
 - Nebulae: the WISE Catalog of Galactic HII Regions (Anderson et al. 2014, ApJS 212, 1), the
   Strasbourg-ESO Catalogue of Galactic Planetary Nebulae (Acker et al. 1992), Gaia EDR3 distances
   of planetary-nebula central stars (Gonzalez-Santamaria et al. 2021, A&A 656, A51), statistical
@@ -456,6 +469,11 @@ SOFTWARE.
   - Cassiopeia A: NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: Robert A. Fesen (Dartmouth College, USA) and James Long (ESA/Hubble).
   - Crab Nebula (M1): NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Jellyfish Nebula (IC 443): KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block.
+  - Eskimo Nebula: NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF).
+  - Tycho's Supernova Remnant: NASA/ESA, CXO and P. Ruiz-Lapuente (University of Barcelona).
+  - Vela Supernova Remnant: ESO/VPHAS+ team. Acknowledgement: Cambridge Astronomical Survey Unit.
+  - Heart Nebula: T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA).
+  - Lobster Nebula: NASA, ESA and Jesús Maíz Apellániz (Instituto de Astrofísica de Andalucía, Spain). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Horsehead Nebula (B33): ESO.
   - M78: ESO/Igor Chekalin.
 - Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
@@ -573,7 +591,41 @@ SOFTWARE.
   - Hα: Finkbeiner 2003 (ApJS 146, 407).
   - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
   - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
+  - X-rays (eROSITA): the eRASS1 count and exposure maps of eROSITA-DE DR1 (Merloni et al. 2024,
+    A&A 682, A34). This work is based on data from eROSITA, the soft X-ray instrument aboard SRG, a
+    joint Russian-German science mission supported by the Russian Space Agency (Roskosmos), in the
+    interests of the Russian Academy of Sciences represented by its Space Research Institute (IKI),
+    and the Deutsches Zentrum für Luft- und Raumfahrt (DLR). The SRG spacecraft was built by
+    Lavochkin Association (NPOL) and its subcontractors, and is operated by NPOL with support from
+    the Max Planck Institute for Extraterrestrial Physics (MPE). The development and construction
+    of the eROSITA X-ray instrument was led by MPE, with contributions from the Dr. Karl Remeis
+    Observatory Bamberg & ECAP (FAU Erlangen-Nuernberg), the University of Hamburg Observatory, the
+    Leibniz Institute for Astrophysics Potsdam (AIP), and the Institute for Astronomy and
+    Astrophysics of the University of Tübingen, with the support of DLR and the Max Planck Society.
+    The Argelander Institute for Astronomy of the University of Bonn and the Ludwig Maximilians
+    Universität Munich also participated in the science preparation for eROSITA. The eROSITA data
+    shown here were processed using the eSASS software system developed by the German eROSITA
+    consortium.
   - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
+- eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
+  catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
+  (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
+- Giant radio galaxies (`node scripts/build-giant-radio-galaxies.mjs`): Oei et al. 2023, A&A 672,
+  A163, via VizieR (J/A+A/672/A163), from the LOFAR Two-metre Sky Survey DR2 (Shimwell et al. 2022,
+  A&A 659, A1); Alcyoneus: Oei et al. 2022, A&A 660, A2.
+- Neutron-star masses and radii from NASA's NICER (`src/sim/nicer.ts`, checked by
+  `node scripts/check-nicer.mjs`): Riley et al. 2019 (ApJL 887, L21) and Miller et al. 2019 (ApJL
+  887, L24) for PSR J0030+0451; Riley et al. 2021 (arXiv:2105.06980) and Miller et al. 2021
+  (arXiv:2105.06979) for PSR J0740+6620; Choudhury et al. 2024 (arXiv:2407.06789) for PSR
+  J0437−4715; Salmi et al. 2024 (ApJ 976, 58) for PSR J1231−1411; Mauviard et al. 2025
+  (arXiv:2506.14883) for PSR J0614−3329.
+- Black hole images (`node scripts/build-eht-images.mjs`): EHT Collaboration, CC BY 4.0, via ESO
+  (eso1907a, eso2105a, eso2208-eht-mwa, eso2406a). Papers: Event Horizon Telescope Collaboration
+  2019 (ApJL 875, L1), 2021 (ApJL 910, L12), 2022 (ApJL 930, L12) and 2024 (ApJL 964, L25).
+- Fermi gamma-ray sources (`node scripts/build-fermi.mjs`), from the Fermi Science Support Center
+  (NASA, public domain): the 4FGL-DR4 catalogue (Abdollahi et al. 2022, ApJS 260, 53; Ballet et al.
+  2023, arXiv:2307.12546), the 4LAC-DR3 blazars (Ajello et al. 2022, ApJS 263, 24) and the third
+  pulsar catalogue, 3PC (Smith et al. 2023, ApJ 958, 191).
 - Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
   Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
   (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).
@@ -609,6 +661,12 @@ SOFTWARE.
   recommendations expressed in this material are those of the author(s) and do not necessarily
   reflect the views of the U.S. National Science Foundation, the U.S. Department of Energy, or any of
   the listed funding agencies.
+- Euclid pictures (`node scripts/build-euclid-photos.mjs`): ESA/Euclid/Euclid Consortium/NASA, image
+  processing by J.-C. Cuillandre (CEA Paris-Saclay) and G. Anselmi; the Einstein ring in NGC 6505 also
+  T. Li (O'Riordan et al. 2025, A&A 694, A145). **CC BY-SA 3.0 IGO.** The Euclid Early Release
+  Observations (Cuillandre et al. 2025, A&A 697, A6) and the Einstein ring, cut from the CDS HiPS
+  surveys (CDS/P/Euclid/ERO/color, CDS/P/Euclid/NGC6505-Einstein-Ring) with the CDS hips2fits service,
+  each sky background subtracted; positions from the CDS Sesame name resolver.
 - Planck SZ clusters (`node scripts/build-planck-clusters.mjs`): the second Planck catalogue of
   Sunyaev–Zel'dovich sources, PSZ2 (Planck Collaboration 2016, A&A 594, A27), through VizieR
   (J/A+A/594/A27), the clusters with a redshift and an SZ mass. Based on observations obtained with

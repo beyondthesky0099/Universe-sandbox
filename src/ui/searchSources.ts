@@ -8,6 +8,8 @@ import type { StarCluster } from '../sim/clusters';
 import type { Eclipse } from '../sim/eclipse';
 import type { ExoCatalog } from '../sim/exoplanets';
 import type { Flyby } from '../sim/flybys';
+import { euclidWidth, type EuclidPhoto } from '../sim/euclidPhotos';
+import { comovingDistance } from '../sim/cosmology';
 import { agnNucleusLabel, agnTypeLabel, COSMIC_STRUCTURES, displayName, isFamous, type LocalGalaxy } from '../sim/galaxies';
 import type { GwEvent } from '../sim/gwEvents';
 import { galacticToEcliptic, type Nebula } from '../sim/nebulae';
@@ -273,6 +275,25 @@ export function galaxyEntries(list: LocalGalaxy[]): SearchEntry[] {
   });
 }
 
+/**
+ * Euclid's pictures (sim/euclidPhotos.ts): one laid into a galaxy on the map flies to that galaxy;
+ * one of something the map doesn't hold (Abell 2390) flies to its place.
+ */
+export function euclidEntries(photos: EuclidPhoto[]): SearchEntry[] {
+  return photos.map((p) => {
+    const d = comovingDistance(p.z ?? 0);
+    return {
+      name: p.name,
+      aliases: p.dims.length > 1 ? p.dims.map((n) => n.replace(/^([A-Z]+)0*(\d)/, '$1 $2')) : /Einstein/.test(p.name) ? ['Einstein ring'] : undefined,
+      kind: 'Euclid picture',
+      detail: p.what,
+      rank: 75,
+      // Close enough that the picture fills most of the view.
+      action: p.at ? { type: 'galaxy', name: p.at } : { type: 'cosmos', l: p.l, b: p.b, dMpc: d, viewMpc: euclidWidth(p, d) * 1.15 },
+    };
+  });
+}
+
 export function structureEntries(): SearchEntry[] {
   const kind = (n: string) => (n === 'Local Group' ? 'Galaxy group' : /dark matter/.test(n) ? 'Dark matter' : /Stream/.test(n) ? 'Gas stream' : /Supercluster|superstructure/.test(n) ? 'Supercluster' : /Void/.test(n) ? 'Void' : /Wall/.test(n) ? 'Galaxy wall' : /Arc|Ring/.test(n) ? 'Large-scale structure' : 'Galaxy cluster');
   return COSMIC_STRUCTURES.map((s) => ({
@@ -388,7 +409,13 @@ export function activityEntries(opts: {
     ...opts.presets.map((p): SearchEntry => ({ name: p.name, kind: 'Scenario', detail: short(p.description), rank: 45, action: { type: 'preset', id: p.id } })),
     ...opts.lessons.map((l): SearchEntry => ({ name: l.title, kind: 'Lesson', detail: short(l.summary), rank: 35, action: { type: 'lesson', id: l.id } })),
     ...opts.challenges.map((c): SearchEntry => ({ name: c.title, kind: 'Challenge', detail: short(c.summary), rank: 35, action: { type: 'challenge', id: c.id } })),
-    ...opts.gw.map((e, i): SearchEntry => ({ name: e.name, kind: 'Gravitational waves', detail: `${e.kind === 'BBH' ? 'two black holes' : e.kind === 'BNS' ? 'two neutron stars' : 'a neutron star and a black hole'} · ${e.date}`, rank: 40, action: { type: 'gw', index: i } })),
+    ...opts.gw.map((e, i): SearchEntry => ({
+      name: e.name,
+      kind: 'Gravitational waves',
+      detail: `${e.kind === 'BBH' ? 'two black holes' : e.kind === 'BNS' ? 'two neutron stars' : 'a neutron star and a black hole'} · ${e.date}${e.group && e.group !== 'Famous' ? ` · ${e.group.split(' ')[0]}` : ''}`,
+      rank: e.group && e.group !== 'Famous' ? 20 : 40,
+      action: { type: 'gw', index: i },
+    })),
     ...opts.flybys.map((f, i): SearchEntry => ({ name: `${f.name} flyby`, aliases: [f.name, f.des], kind: 'Asteroid flyby', detail: `closest to Earth ${f.date.slice(0, 11)}`, rank: 25, action: { type: 'flyby', index: i } })),
     ...opts.voyager.map((e, i): SearchEntry => ({ name: `${e.craft} at ${e.planet}`, aliases: [e.craft], kind: 'Spacecraft flyby', detail: e.closestUtc.slice(0, 10), rank: 30, action: { type: 'voyager', index: i } })),
     ...opts.eclipses.map((e, i): SearchEntry => ({ name: `${e.type[0].toUpperCase()}${e.type.slice(1)} solar eclipse ${e.date}`, aliases: [`eclipse ${e.date}`, `${e.date} eclipse`], kind: 'Eclipse', detail: 'watch it from anywhere on Earth', rank: 30, action: { type: 'eclipse', index: i } })),

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { equatorialToGalactic, galacticToMap, UNITS_PER_KPC } from '../procgen/galaxy';
 import { cartesianToGalactic, NANOGRAV_15YR, type GalacticExtras } from '../sim/galacticExtras';
+import type { FermiPulsar } from '../sim/fermi';
 import type { PulsarRecord } from '../sim/pulsars';
+import { dotTexture } from './textures';
 import { textSprite } from './galaxyView';
 
 /**
@@ -16,6 +18,8 @@ import { textSprite } from './galaxyView';
  *   2020).
  * - "nanograv": the 68 millisecond pulsars of the NANOGrav 15-year data set, ringed; their
  *   timing revealed the gravitational-wave background.
+ * - "fermi": the pulsars Fermi sees pulsing in gamma rays (3PC), young ones violet, millisecond
+ *   pulsars pink, bigger the more gamma rays they give out.
  */
 const VERTEX = /* glsl */ `
   #include <common>
@@ -49,11 +53,11 @@ function label(text: string, color: string, at: THREE.Vector3, priority = 300): 
 }
 
 export class GalaxyExtras {
-  readonly layers = { neighbourhood: new THREE.Group(), hypervelocity: new THREE.Group(), nanograv: new THREE.Group() };
+  readonly layers = { neighbourhood: new THREE.Group(), hypervelocity: new THREE.Group(), nanograv: new THREE.Group(), fermi: new THREE.Group() };
   readonly group = new THREE.Group();
 
   constructor() {
-    this.group.add(this.layers.neighbourhood, this.layers.hypervelocity, this.layers.nanograv);
+    this.group.add(this.layers.neighbourhood, this.layers.hypervelocity, this.layers.nanograv, this.layers.fermi);
   }
 
   setData(d: GalacticExtras): void {
@@ -152,6 +156,31 @@ export class GalaxyExtras {
       found++;
     }
     g.add(label(`NANOGrav: timing these ${found} pulsars revealed the gravitational-wave background (2023)`, '#7fffd4', new THREE.Vector3(...galacticToMap(0, 60, 1.2)), 500));
+  }
+
+  /** Fermi's gamma-ray pulsars at their distances; the brightest few named. */
+  setFermiPulsars(list: FermiPulsar[], totalInFermi: number): void {
+    const g = this.layers.fermi;
+    g.clear();
+    for (const [msp, color] of [
+      [1, 0xff8ad8],
+      [0, 0xb98cff],
+    ] as const)
+      for (const [lo, hi, size] of [
+        [0, 1e34, 5],
+        [1e34, 1e35, 7.5],
+        [1e35, Infinity, 10],
+      ] as const) {
+        const pts = list.filter((p) => p[5] === msp && p[4] >= lo && p[4] < hi).map((p) => new THREE.Vector3(...galacticToMap(p[1], p[2], p[3])));
+        if (!pts.length) continue;
+        const dots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), new THREE.PointsMaterial({ color, size, map: dotTexture(), sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+        dots.frustumCulled = false;
+        g.add(dots);
+      }
+    const famous: Record<string, string> = { 'J0835-4510': 'Vela pulsar', 'J0633+1746': 'Geminga (silent in radio)', 'J0534+2200': 'Crab pulsar', 'J1709-4429': 'PSR B1706−44', 'J0437-4715': 'PSR J0437−4715' };
+    for (const p of list) if (famous[p[0]]) g.add(label(`${famous[p[0]]} · gamma rays (Fermi)`, '#e3b8ff', new THREE.Vector3(...galacticToMap(p[1], p[2], p[3])), 520));
+    const quiet = list.filter((p) => !p[6]).length;
+    g.add(label(`Fermi: ${totalInFermi} pulsars shine in gamma rays; ${list.length} with known distances here (${quiet} silent in radio)`, '#e3b8ff', new THREE.Vector3(...galacticToMap(0, -55, 1.4)), 500));
   }
 
   /** Each layer on or off; all off away from the Milky Way. */

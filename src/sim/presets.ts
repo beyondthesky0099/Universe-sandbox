@@ -7,6 +7,7 @@ import { EARTH_MASS, G, JUPITER_MASS } from './units';
 import { mulberry32 } from '../procgen/rng';
 import type { StarCluster } from './clusters';
 import { rememberPulsar, spinDownPower } from './neutronStar';
+import { nicerFor } from './nicer';
 import { HULSE_TAYLOR } from './binaryPulsar';
 import { companionTrueAnomaly, type CompactObject } from './compactObjects';
 import { ARMS, cepheidMass, describeObject, whiteDwarfMasses, whiteDwarfPeriodDays, xrayFeed, xrayMasses, xrayPeriodDays, type CataclysmicVariable, type Cepheid, type GalacticObject, type Maser, type Nova, type WolfRayet, type XrayBinary } from './galacticObjects';
@@ -26,6 +27,7 @@ import { REAL_BINARY_PRESETS } from './realBinaries';
 import { chicxulub, shoemakerLevy9 } from './impacts';
 import { getGalacticExtras } from './galacticExtras';
 import { loadSStars } from './sStars';
+import { NEO_CLASSES, notableRubin, rubinSmallBody, type RubinAsteroids } from './rubinAsteroids';
 import { getSolarData, KM_PER_AU, poleScene, realRadiusAu, REAL_COLORS, relativeState, sampleRingRadii, smallBodyState, toScene, type SolarBodyData, type SolarData } from './solarSystemData';
 
 export interface SceneSetup {
@@ -630,7 +632,8 @@ export const pulsarPlanets: Preset = {
 export function loadPulsarSystem(sim: Simulation, p: PulsarRecord): SceneSetup {
   const name = pulsarName(p);
   rememberPulsar(name, p.period, p.pdot);
-  const mass = 1.4;
+  // NICER weighed a few millisecond pulsars; the rest get the typical 1.4 M☉.
+  const mass = nicerFor(name)?.mass ?? 1.4;
   const ns = sim.addBody({ name, kind: 'neutron', mass });
   if (!p.pbDays || p.companionMass < 1e-3) {
     sim.recenter();
@@ -1121,7 +1124,7 @@ export const NAMED_SMALL_BODIES = [
 const smallBodyBase = (name: string) =>
   name.replace(/^\d+\s+/, '').replace(/^\((.*)\)$/, '$1').replace(/\s*\(.*\)$/, '').replace(/[ʻ`']/g, '').toLowerCase();
 
-export function loadSolarSystemOnDate(sim: Simulation, date: Date, opts: { trueScale?: boolean } = {}): SceneSetup {
+export function loadSolarSystemOnDate(sim: Simulation, date: Date, opts: { trueScale?: boolean; /** Leave out the bundled asteroids and Kuiper belt objects. */ noSmall?: boolean } = {}): SceneSetup {
   const data = getSolarData();
   const sun = sim.addBody({ name: 'Sun', kind: 'star', mass: 1, color: starColor(1), age: 4.6e9 });
   const states = new Map(planetStates(date).map((p) => [p.name, p]));
@@ -1132,7 +1135,7 @@ export function loadSolarSystemOnDate(sim: Simulation, date: Date, opts: { trueS
   }
   if (!data) {
     // Data not loaded (offline or tests): keep an illustrative belt.
-    addParticleDisk(sim, sun, { count: 1500, inner: 2.2, outer: 3.3, thickness: 0.04, color: [0.62, 0.58, 0.52] });
+    if (!opts.noSmall) addParticleDisk(sim, sun, { count: 1500, inner: 2.2, outer: 3.3, thickness: 0.04, color: [0.62, 0.58, 0.52] });
     sim.recenter();
     return {
       cameraDistance: 9,
@@ -1154,7 +1157,7 @@ export function loadSolarSystemOnDate(sim: Simulation, date: Date, opts: { trueS
   addSpacecraft(sim, data, jd, opts.trueScale ? 'true' : 'enlarged');
   const visitors = addInterstellar(sim, data, jd);
   const named = new Set(NAMED_SMALL_BODIES.map(smallBodyBase));
-  for (const b of data.small) {
+  for (const b of opts.noSmall ? [] : data.small) {
     // Skip bodies that are already added individually.
     if (named.has(smallBodyBase(b.name))) continue;
     const s = smallBodyState(b, jd);
@@ -1170,6 +1173,57 @@ export function loadSolarSystemOnDate(sim: Simulation, date: Date, opts: { trueS
     timeScale: 0.1,
     elevation: 1.1,
     tip: `The real Solar System on ${date.toISOString().slice(0, 10)}: planets from JPL's ephemerides; dwarf planets, comets and ${data.small.length.toLocaleString('en-US')} asteroids and Kuiper belt objects from JPL Horizons and the Small-Body Database, and the spacecraft that were flying on that date (cyan diamonds)${visitors.length ? `; passing through from another star: ${visitors.join(', ')} (magenta)` : ''}. Body sizes are enlarged so you can see them.`,
+  };
+}
+
+/** Rubin's named discoveries: near-Earth objects orange, the rest pale blue. */
+export const RUBIN_NEO_COLOR = 0xffa45c;
+export const RUBIN_COLOR = 0x9fd4ff;
+
+/**
+ * The real Solar System on `date` with the asteroids, Kuiper belt objects and near-Earth objects
+ * the Rubin Observatory has discovered (sim/rubinAsteroids.ts), on their orbits from JPL: the
+ * notable ones as named bodies, the rest as particles coloured by orbit class.
+ */
+export function loadRubinAsteroidsScene(sim: Simulation, data: RubinAsteroids, date: Date): SceneSetup {
+  const base = loadSolarSystemOnDate(sim, date, { noSmall: true });
+  const jd = julianDate(date);
+  const notable = new Map<number, string[]>();
+  for (const [i, note] of notableRubin(data)) notable.set(i, [...(notable.get(i) ?? []), note]);
+  const counts = { neo: 0, belt: 0, kuiper: 0, other: 0 };
+  data.bodies.forEach((r, i) => {
+    const b = rubinSmallBody(r, data.classes);
+    const s = smallBodyState(b, jd);
+    const [x, y, z] = toScene(s.pos);
+    const [vx, vy, vz] = toScene(s.vel);
+    const neo = NEO_CLASSES.has(b.cls);
+    if (neo) counts.neo++;
+    else if (b.cls === 'TNO') counts.kuiper++;
+    else if (['MBA', 'IMB', 'OMB', 'MCA'].includes(b.cls)) counts.belt++;
+    else counts.other++;
+    if (notable.has(i)) {
+      sim.addBody({ name: r[0], mass: 1e-15, kind: 'rocky', color: neo ? RUBIN_NEO_COLOR : RUBIN_COLOR, x, y, z, vx, vy, vz });
+      return;
+    }
+    const c = SMALL_BODY_COLORS[b.cls] ?? [0.6, 0.6, 0.6];
+    const shade = 0.85 + Math.random() * 0.3;
+    sim.particles.add(x, y, z, vx, vy, vz, [c[0] * shade, c[1] * shade, c[2] * shade]);
+  });
+  sim.recenter();
+  const mn45 = data.bodies.findIndex((r) => r[0] === '2025 MN45');
+  const big = notableRubin(data).find(([, n]) => n.startsWith('Kuiper belt'));
+  const n = (k: number) => k.toLocaleString('en-US');
+  return {
+    ...base,
+    cameraDistance: 70,
+    timeScale: 0.5,
+    elevation: 0.6,
+    tip:
+      `The Solar System on ${date.toISOString().slice(0, 10)} with ${n(data.bodies.length)} of the objects the Vera C. Rubin Observatory discovered up to ${data.asOf}: ` +
+      `${n(counts.belt)} asteroids of the main belt, ${n(counts.kuiper)} Kuiper belt objects beyond Neptune, ${n(counts.neo)} near-Earth objects (orange, named) and ${n(counts.other)} others (Trojans, centaurs). ` +
+      (big ? `The largest, ${data.bodies[big[0]][0]}, is ${big[1].replace('Kuiper belt object, ', '')}. ` : '') +
+      (mn45 >= 0 ? '2025 MN45 spins once every 1.88 minutes. ' : '') +
+      'Many orbits rest on only weeks of observations, so they will still change. Orbits from JPL; discoveries credited by the Minor Planet Center.',
   };
 }
 

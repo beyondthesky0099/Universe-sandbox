@@ -28,6 +28,11 @@
  * (170–231 MHz, Hurley-Walker et al. 2017) in the south, WENSS (325 MHz, Rengelink et al. 1997) in
  * the north. Every picture is resampled with linear interpolation.
  *
+ * Where LOFAR's LoTSS-DR2 survey covers a galaxy (144 MHz, 6″ beam; Shimwell et al. 2022, A&A 659,
+ * A1; CC BY-SA 4.0, via its HiPS map and the CDS hips2fits service), its picture replaces the
+ * NVSS one: seven times sharper, it shows the jets' twists and tails. The size and axis are still
+ * measured on NVSS, so all galaxies are measured the same way.
+ *
  *   node scripts/build-radio-lobes.mjs   (FITS cached in node_modules/.cache/radio-lobes/)
  */
 import { createHash } from 'node:crypto';
@@ -98,6 +103,41 @@ const GIANTS = {
 };
 
 // --- Radio images -------------------------------------------------------------------------------
+/** A LoTSS-DR2 picture (galactic TAN, galactic north up), or undefined outside the survey. */
+async function fetchLotss(l, b, size, pixels) {
+  const file = join(cache, `lotss_dr2_high_${l.toFixed(4)}_${b.toFixed(4)}_${size.toFixed(4)}_${pixels}.fits`);
+  if (!existsSync(file)) {
+    // hips2fits takes the centre in ICRS.
+    const [ra, dec] = galacticToEquatorial(l, b);
+    const url = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent('astron.nl/P/lotss_dr2_high')}&width=${pixels}&height=${pixels}&projection=TAN&coordsys=galactic&rotation_angle=0&fov=${size}&ra=${ra}&dec=${dec}&format=fits`;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(120000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (!buf.subarray(0, 6).toString().startsWith('SIMPLE')) throw new Error('not a FITS file');
+        writeFileSync(file, buf);
+        break;
+      } catch (e) {
+        if (attempt >= 5) throw new Error(`LoTSS at ${l},${b}: ${e.message}`);
+        await new Promise((r) => setTimeout(r, 3000 * attempt));
+      }
+    }
+  }
+  return readFits(readFileSync(file), pixels);
+}
+
+/** Galactic (l, b) → ICRS (RA, Dec), degrees: the inverse of equatorialToGalactic. */
+function galacticToEquatorial(lDeg, bDeg) {
+  const D = Math.PI / 180;
+  const aG = 192.85948 * D, dG = 27.12825 * D, lNCP = 122.93192 * D;
+  const l = lDeg * D, b = bDeg * D;
+  const dec = Math.asin(Math.sin(b) * Math.sin(dG) + Math.cos(b) * Math.cos(dG) * Math.cos(lNCP - l));
+  const y = Math.cos(b) * Math.sin(lNCP - l);
+  const x = Math.sin(b) * Math.cos(dG) - Math.cos(b) * Math.sin(dG) * Math.cos(lNCP - l);
+  return [(((aG + Math.atan2(y, x)) / D) % 360 + 360) % 360, dec / D];
+}
+
 async function fetchFits(survey, l, b, size, pixels) {
   const file = join(cache, `${survey.replace(/\W+/g, '')}_${l.toFixed(4)}_${b.toFixed(4)}_${size.toFixed(4)}_${pixels}_li.fits`);
   if (existsSync(file)) return readFileSync(file);
@@ -274,7 +314,9 @@ for (const g of galaxies) {
   // The survey beam blurs the edges outwards by about its width: take it off the measured size
   // (Hercules A then comes out at the published 3.2′). Published sizes stand as they are.
   if (!giant) las -= BEAM_DEG;
-  const pic = readFits(await fetchFits(picSurvey, g.l, g.b, fieldDeg, TILE), TILE);
+  // LOFAR's sharper picture where LoTSS-DR2 covers it (north of δ ≈ 0°).
+  const lotss = g.dec > -5 ? await fetchLotss(g.l, g.b, fieldDeg, TILE) : undefined;
+  const pic = lotss ?? readFits(await fetchFits(picSurvey, g.l, g.b, fieldDeg, TILE), TILE);
   if (!pic) {
     console.warn(`${g.name}: no ${TILE}-pixel ${picSurvey} image`);
     continue;
@@ -292,8 +334,8 @@ for (const g of galaxies) {
     rgb.set(palette(t), i * 3);
   }
   const label = { NVSS: 'NVSS 1.4 GHz', 'SUMSS 843 MHz': 'SUMSS 843 MHz', 'GLEAM 170-231 MHz': 'GLEAM 200 MHz', WENSS: 'WENSS 325 MHz' }[picSurvey];
-  results.push({ ...g, survey: label, fieldDeg, lasDeg: las, paGal, rgb, sizeRef: giant?.[1] });
-  console.log(`${g.name}: ${(las * 60).toFixed(1)}′ across at ${paGal.toFixed(0)}° (galactic), field ${(fieldDeg * 60).toFixed(1)}′ (${picSurvey})`);
+  results.push({ ...g, survey: lotss ? 'LOFAR LoTSS-DR2 144 MHz' : label, measured: lotss && !giant ? label : undefined, fieldDeg, lasDeg: las, paGal, rgb, sizeRef: giant?.[1] });
+  console.log(`${g.name}: ${(las * 60).toFixed(1)}′ across at ${paGal.toFixed(0)}° (galactic), field ${(fieldDeg * 60).toFixed(1)}′ (${lotss ? 'LoTSS-DR2' : picSurvey})`);
 }
 
 // --- Atlas --------------------------------------------------------------------------------------
@@ -321,11 +363,11 @@ writeFileSync(
   join(root, 'public/data/radio-lobes.json'),
   JSON.stringify({
     source:
-      'Radio galaxies: the 3CRR sample (Laing, Riley & Longair 1983; VizieR J/MNRAS/204/151), z < 0.1, plus Cygnus A, Centaurus A, Fornax A, Pictor A, Hydra A and Hercules A (SIMBAD). Images: NVSS 1.4 GHz (Condon et al. 1998) or SUMSS 843 MHz (Bock et al. 1999); for giants GLEAM 170-231 MHz (Hurley-Walker et al. 2017) or WENSS 325 MHz (Rengelink et al. 1997); via NASA SkyView, galactic north up, linear interpolation, false colour. Sizes and axes measured from the images (emission above 3σ connected to the galaxy; the length holding 99% of its flux); for giants with detached lobes (sizeRef) the published size.',
+      'Radio galaxies: the 3CRR sample (Laing, Riley & Longair 1983; VizieR J/MNRAS/204/151), z < 0.1, plus Cygnus A, Centaurus A, Fornax A, Pictor A, Hydra A and Hercules A (SIMBAD). Images: LOFAR LoTSS-DR2 144 MHz where it covers them (Shimwell et al. 2022, A&A 659, A1; CC BY-SA 4.0; via CDS hips2fits), else NVSS 1.4 GHz (Condon et al. 1998) or SUMSS 843 MHz (Bock et al. 1999); for giants GLEAM 170-231 MHz (Hurley-Walker et al. 2017) or WENSS 325 MHz (Rengelink et al. 1997); via NASA SkyView, galactic north up, linear interpolation, false colour. Sizes and axes measured from the images (emission above 3σ connected to the galaxy; the length holding 99% of its flux); for giants with detached lobes (sizeRef) the published size.',
     tile: TILE,
     cols: COLS,
     rows,
-    lobes: results.map((r, t) => ({ name: r.name, l: round(r.l, 4), b: round(r.b, 4), z: round(r.z, 5), fr: r.fr || undefined, survey: r.survey, fieldDeg: round(r.fieldDeg, 4), lasDeg: round(r.lasDeg, 4), paGal: round(r.paGal, 1), sizeRef: r.sizeRef, tile: t })),
+    lobes: results.map((r, t) => ({ name: r.name, l: round(r.l, 4), b: round(r.b, 4), z: round(r.z, 5), fr: r.fr || undefined, survey: r.survey, measured: r.measured, fieldDeg: round(r.fieldDeg, 4), lasDeg: round(r.lasDeg, 4), paGal: round(r.paGal, 1), sizeRef: r.sizeRef, tile: t })),
   }) + '\n',
 );
 console.log(`${results.length} radio galaxies with resolved lobes, atlas ${W}×${H}`);

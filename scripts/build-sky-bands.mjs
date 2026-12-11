@@ -8,7 +8,8 @@
  * - Colour surveys (IRAS/IRIS, unWISE, Fermi) come as the archive's own colour JPEG.
  * - Single-band maps (408 MHz, 21 cm, CO, 12 µm dust, Hα, GALEX's near ultraviolet, X-rays) come as FITS and are given a false-colour scale
  *   here: an asinh stretch between percentiles of the sky's brightness, through a colour ramp.
- * - X-rays: ROSAT's cleaned diffuse maps in three energy bands (NASA SkyView), as red, green, blue.
+ * - X-rays: ROSAT's cleaned diffuse maps in three energy bands (NASA SkyView), as red, green, blue;
+ *   and eROSITA's eRASS1 count maps (its released half of the sky), shown in the Sky tab only.
  * - The microwave band is the WMAP cosmic microwave background map the Universe view already uses
  *   (public/textures/cmb.jpg, scripts/build-cmb.py); nothing to fetch.
  *
@@ -95,6 +96,14 @@ const BANDS = [
     channels: [['RASS Background 1', 'RASS Background 2'], ['RASS Background 4', 'RASS Background 5'], ['RASS Background 6', 'RASS Background 7']],
     what: 'Gas at millions of degrees. The red glow at high latitudes is the Local Bubble, the hot cavity the Sun sits in, blown out by supernovae; green and blue are harder X-rays from the Galactic bulge and the North Polar Spur rising from it; Vela’s supernova remnant is the bright white patch. The thin dark streaks are gaps in the survey.',
     credit: 'ROSAT All-Sky Survey diffuse background maps (Snowden et al. 1997, ApJ 485, 125), MPE, via NASA SkyView (HEASARC)',
+  },
+  {
+    key: 'xray-erosita', name: 'X-rays: eROSITA', wavelength: '0.6–6 nm (0.2–2 keV)', kind: 'rgb', hipsChannels: true, skyOnly: true, blur: 1.2, lo: 1, hi: 99.7, soft: 0.04,
+    // eRASS1 count maps (eROSITA-DE DR1): 0.2–0.5 keV red, 0.5–1 keV green, 1–2 keV blue.
+    // Each channel is counts ÷ exposure, so the deeply exposed ecliptic poles and scan edges don't show.
+    channels: ['025', '026', '027'].map((b) => [`erosita/dr1/count/${b}`, `erosita/dr1/exposure/${b}`]),
+    what: 'The first eROSITA all-sky survey (eRASS1), sharper and deeper than ROSAT: the Local Bubble’s red glow, the eROSITA bubbles above and below the Galactic Centre, Vela, the Large Magellanic Cloud and thousands of galaxy clusters and black holes as dots. Only the half of the sky that Germany’s eROSITA team released (Galactic longitudes 180–360°) is public; the other half is dark.',
+    credit: 'eROSITA-DE DR1 (Merloni et al. 2024, A&A 682, A34): eROSITA on SRG, a joint Russian–German mission (Roskosmos/IKI and DLR), instrument led by MPE; HiPS maps by MPE',
   },
   {
     key: 'gamma', name: 'Gamma rays', wavelength: 'below 0.0003 nm (above 30 MeV)', kind: 'color', hips: 'CDS/P/Fermi/color',
@@ -207,7 +216,7 @@ const sourceColumn = (i) => {
 
 const index = [];
 for (const band of BANDS) {
-  const entry = { key: band.key, name: band.name, wavelength: band.wavelength, what: band.what, credit: band.credit };
+  const entry = { key: band.key, name: band.name, wavelength: band.wavelength, what: band.what, credit: band.credit, ...(band.skyOnly ? { skyOnly: true } : {}) };
   if (band.kind === 'local') {
     index.push({ ...entry, file: band.file });
     console.log(`${band.key}: ${band.file} (already in the app)`);
@@ -230,7 +239,15 @@ for (const band of BANDS) {
     // Three maps, each the sum of its surveys, stretched alone: red, green and blue.
     const ch = [];
     for (const list of band.channels) {
-      const sum = new Float32Array(W * H);
+      let sum = new Float32Array(W * H);
+      if (band.hipsChannels) {
+        // [counts, exposure]: a count rate, smoothed before dividing.
+        const [counts, exposure] = await Promise.all(list.map(async (id) => blur(readFits(await fetchCached(id, 'fits')), band.blur ?? 0)));
+        const minExp = 0.2 * [...exposure].filter((x) => x > 0).sort((a, b) => a - b)[Math.floor(exposure.length * 0.01)];
+        sum = counts.map((c, i) => (exposure[i] > minExp ? c / exposure[i] : NaN));
+        ch.push(stretch(sum, band));
+        continue;
+      }
       for (const survey of list) readFits(await fetchSkyview(survey)).forEach((x, i) => (sum[i] += x));
       ch.push(stretch(blur(sum, band.blur ?? 0), band));
     }

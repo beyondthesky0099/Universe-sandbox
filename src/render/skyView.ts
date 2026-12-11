@@ -165,6 +165,19 @@ export class SkyView {
    * rotating with the stars; the named ones get labels.
    */
   setOutlines(key: string, items: { v: [number, number, number]; radiusDeg: number; color: [number, number, number]; label?: string }[], labelColor = '#ffb3c8'): void {
+    // Replacing a layer (Rubin's alerts refresh): drop the old one.
+    const old = this.outlineLayers.get(key);
+    if (old) {
+      this.stars.remove(old.points);
+      old.points.geometry.dispose();
+      (old.points.material as THREE.Material).dispose();
+      for (const l of old.labels) {
+        this.scene.remove(l.sprite);
+        l.sprite.material.map?.dispose();
+        l.sprite.material.dispose();
+      }
+      this.outlineLayers.delete(key);
+    }
     const labels: { sprite: THREE.Sprite; v: THREE.Vector3 }[] = [];
     const pos = new Float32Array(items.length * 3);
     const col = new Float32Array(items.length * 3);

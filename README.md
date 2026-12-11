@@ -873,6 +873,15 @@ Zoom in on a neutron star and you see what its gravity and magnetism do (`src/si
   - Pulsars faster than 4 turns a second are slowed so the screen can show them.
 - **Its panel** gives the period, magnetic field, age, temperature, spin-down power, light
   cylinder, density, gravity, escape speed and how much of the surface you can see.
+- **Weighed and measured (NICER).** NASA's NICER X-ray telescope has measured both the mass and
+  the size of five millisecond pulsars, from how gravity bends the X-ray pulses from their hot
+  spots: PSR J0030+0451, J0740+6620 (2.07 M☉, the heaviest), J0437−4715 (the nearest), J1231−1411
+  and J0614−3329 (10.3 km, the smallest).
+  - Visit one from the Galaxy Map and it has its measured mass; its panel and its Galaxy Map card
+    give the mass and radius with their uncertainties and the paper.
+  - Its density, gravity, escape speed and light bending use the measured radius. Other neutron
+    stars use a typical 12 km.
+  - `node scripts/check-nicer.mjs` checks every number against the papers' abstracts on arXiv.
 
 - **Hear it.** 🔊 plays its radio pulses as sound, one click per turn, at the real spin rate.
   Slow pulsars tick, Vela buzzes, the Crab growls and millisecond pulsars hum a note.
@@ -1409,6 +1418,12 @@ change; a test checks they are current.
 - eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
   catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
   (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
+- Neutron-star masses and radii from NASA's NICER (`src/sim/nicer.ts`, checked by
+  `node scripts/check-nicer.mjs`): Riley et al. 2019 (ApJL 887, L21) and Miller et al. 2019 (ApJL
+  887, L24) for PSR J0030+0451; Riley et al. 2021 (arXiv:2105.06980) and Miller et al. 2021
+  (arXiv:2105.06979) for PSR J0740+6620; Choudhury et al. 2024 (arXiv:2407.06789) for PSR
+  J0437−4715; Salmi et al. 2024 (ApJ 976, 58) for PSR J1231−1411; Mauviard et al. 2025
+  (arXiv:2506.14883) for PSR J0614−3329.
 - Black hole images (`node scripts/build-eht-images.mjs`): EHT Collaboration, CC BY 4.0, via ESO
   (eso1907a, eso2105a, eso2208-eht-mwa, eso2406a). Papers: Event Horizon Telescope Collaboration
   2019 (ApJL 875, L1), 2021 (ApJL 910, L12), 2022 (ApJL 930, L12) and 2024 (ApJL 964, L25).

@@ -7,6 +7,7 @@ import { EARTH_MASS, G, JUPITER_MASS } from './units';
 import { mulberry32 } from '../procgen/rng';
 import type { StarCluster } from './clusters';
 import { rememberPulsar, spinDownPower } from './neutronStar';
+import { nicerFor } from './nicer';
 import { HULSE_TAYLOR } from './binaryPulsar';
 import { companionTrueAnomaly, type CompactObject } from './compactObjects';
 import { ARMS, cepheidMass, describeObject, whiteDwarfMasses, whiteDwarfPeriodDays, xrayFeed, xrayMasses, xrayPeriodDays, type CataclysmicVariable, type Cepheid, type GalacticObject, type Maser, type Nova, type WolfRayet, type XrayBinary } from './galacticObjects';
@@ -630,7 +631,8 @@ export const pulsarPlanets: Preset = {
 export function loadPulsarSystem(sim: Simulation, p: PulsarRecord): SceneSetup {
   const name = pulsarName(p);
   rememberPulsar(name, p.period, p.pdot);
-  const mass = 1.4;
+  // NICER weighed a few millisecond pulsars; the rest get the typical 1.4 M☉.
+  const mass = nicerFor(name)?.mass ?? 1.4;
   const ns = sim.addBody({ name, kind: 'neutron', mass });
   if (!p.pbDays || p.companionMass < 1e-3) {
     sim.recenter();

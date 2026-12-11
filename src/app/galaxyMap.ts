@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nicerFor } from '../sim/nicer';
 import { loadFermi, type FermiPulsar } from '../sim/fermi';
 import { FEATURE, systemFeatures, type FeatureName } from '../procgen/galaxy';
 import { BHANU_PRAKASH_SEED, generateStarSystem, starSummary } from '../procgen/starSystem';
@@ -648,6 +649,7 @@ export class GalaxyMapUI {
     if (typeof target === 'object' && 'psr' in target) {
       const p = this.app.pulsarMapList[target.psr];
       const gamma = this.fermiPulsars.get(p.jname);
+      const nicer = nicerFor(p.jname);
       const companion = p.pbDays && p.companionMass >= 1e-3
         ? `${p.companionMass >= 1.2 ? 'neutron star' : p.companionMass >= 0.08 ? 'white dwarf' : 'evaporating star'} (~${fmt(p.companionMass)} M☉), orbit ${p.pbDays < 2 ? `${fmt(p.pbDays * 24)} hours` : `${fmt(p.pbDays)} days`}`
         : p.pbDays ? 'planets' : 'none';
@@ -658,8 +660,9 @@ export class GalaxyMapUI {
         ...(p.pdot > 0 ? ([['Magnetic field', sci(dipoleField(p.period, p.pdot), 'G')], ['Characteristic age', formatYears(characteristicAge(p.period, p.pdot))]] as [string, string][]) : []),
         ['Companion', companion],
         ['Distance', `${fmt(p.distanceKpc * 3261.6)} light-years`],
+        ...(nicer ? ([['Mass and size (NICER)', `${nicer.mass} M☉ in a ball ${nicer.radius} km in radius, from the bending of its X-ray pulses (${nicer.paper})`]] as [string, string][]) : []),
         ...(gamma ? ([['Gamma rays', `Fermi sees it pulse${gamma[4] ? `: ${fmt(gamma[4] / 3.828e33)} times the Sun's whole output in gamma rays alone` : ''}${gamma[6] ? '' : ' (silent in radio)'}`]] as [string, string][]) : []),
-        ['Source', gamma ? 'ATNF Pulsar Catalogue; Fermi LAT (3PC)' : 'ATNF Pulsar Catalogue'],
+        ['Source', ['ATNF Pulsar Catalogue', ...(gamma ? ['Fermi LAT (3PC)'] : []), ...(nicer ? ['NASA NICER'] : [])].join('; ')],
       ]);
       bookmarkBtn.classList.add('hidden');
       panel.classList.remove('hidden');

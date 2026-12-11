@@ -411,7 +411,7 @@ important ones stay and the rest fade out until you zoom in and there's room for
     warped in tilt and twist exactly as measured, with the red and blue high-velocity masers on
     its edges and the systemic masers in front. The camera starts where Earth is, and the masers
     fade when you fly round, because they beam only towards us.
-  - **Radio lobes.** Tick *Radio lobes* in the Universe pane to see 38 radio galaxies' lobes in
+  - **Radio lobes.** Tick *Radio lobes* in the Universe's Layers pane to see 38 radio galaxies' lobes in
     real radio-survey pictures (LOFAR, NVSS, SUMSS, GLEAM, WENSS), at their true size and angle
     around their galaxies: Cygnus A's two lobes 180 kpc apart, Centaurus A's 8° across the sky (half
     a million parsecs), M87's halo. Seven of them (3C 31, 3C 236, 3C 285, 3C 293, NGC 6109,
@@ -521,7 +521,7 @@ The map shows **5,676 real nebulae** from professional catalogues:
 
 **Sky tab:** every nebula is outlined at its real position and angular size, and fades out in daylight. The 55 named ones show their Digitized Sky Survey photographs on the sky, at their true size and orientation.
 
-Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the Crab, Cassiopeia A, the Veil, the Horsehead, the Pipe, the Iris and others. The names are matched to the catalogues through the SIMBAD astronomy database, not typed in by hand. The Crescent and Witch Head nebulae, Barnard's Loop, the Gum Nebula, the Lambda Orionis Ring, the Spaghetti Nebula (Simeis 147) and M43 aren't in these catalogues: they're added from `scripts/build-famous-objects.mjs` (below). The California Nebula is still left unlabelled. Toggle the layer with **Real nebulae** in the Galaxy Map panel, or **Nebulae** in the Sky tab.
+Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the Crab, Cassiopeia A, the Veil, the Horsehead, the Pipe, the Iris and others. The names are matched to the catalogues through the SIMBAD astronomy database, not typed in by hand. The Crescent and Witch Head nebulae, Barnard's Loop, the Gum Nebula, the Lambda Orionis Ring, the Spaghetti Nebula (Simeis 147) and M43 aren't in these catalogues: they're added from `scripts/build-famous-objects.mjs` (below). The California Nebula is still left unlabelled. Toggle the layer with **Real nebulae** in the Galaxy Map's Layers pane, or **Nebulae** in the Sky tab.
 
 ### What Webb (JWST) adds
 
@@ -548,6 +548,16 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
   - The Einstein ring in NGC 6505: the light of a galaxy far behind it (4.4 billion light-years away), bent into a perfect ring.
 - Euclid's dark-matter maps from weak lensing aren't public yet: its first data release (November 2026) left out weak lensing, which is due in June 2027. Its quick and first releases also carry a non-commercial licence, so they're left out.
 - Toggle: "Euclid pictures" on the Universe tab (also in the visible and near-infrared views).
+
+### Layers: turn surveys on and off
+Both maps have a **🧩 Layers** pane with every survey and catalogue as a checkbox, grouped by
+kind. In the Universe: the cosmic web, DESI, Euclid and Webb; Abell, Planck and eROSITA clusters;
+quasars, Seyferts, blazars, Fermi, radio lobes and LOFAR's giants; gamma-ray and fast radio bursts;
+Laniakea, the Zone of Avoidance, dark matter and the microwave background. In the Galaxy Map: Gaia
+stars, Cepheids, Wolf–Rayet and hypervelocity stars; nebulae, clusters, the Local Bubble, the
+bubbles and masers; pulsars, X-ray binaries and novae. **All on** and **All off** switch them
+together (All off leaves the plain map), and every choice is remembered for your next visit. The
+wavelength menu is in the same pane.
 
 ### X-ray clusters (eROSITA)
 
@@ -580,7 +590,7 @@ Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) 
 
 **Sky tab:** every cluster is outlined at its real size.
 
-49 famous clusters are labelled, among them all of Messier's open clusters, matched through SIMBAD by catalogue designation and position: the Pleiades, the Hyades, the Beehive, the Double Cluster, the Jewel Box, Omega Centauri, 47 Tucanae, M13 and others. Toggle them with **Real star clusters** in the Galaxy Map panel, or **Star clusters** in the Sky tab.
+49 famous clusters are labelled, among them all of Messier's open clusters, matched through SIMBAD by catalogue designation and position: the Pleiades, the Hyades, the Beehive, the Double Cluster, the Jewel Box, Omega Centauri, 47 Tucanae, M13 and others. Toggle them with **Real star clusters** in the Galaxy Map's Layers pane, or **Star clusters** in the Sky tab.
 
 The 145 globular clusters with distances, and the open clusters with at least 300 Gaia members or a name, are also drawn as balls of stars at their measured sizes. Each is a Plummer sphere whose half-light radius is the catalogue's (Harris for globulars, Hunt & Reffert for open clusters), so flying to M13 or the Pleiades shows a cluster of stars rather than a dot. The stars are a representative sample: their number follows the cluster's brightness or membership, and their colours its age. They are not the cluster's real individual stars.
 
@@ -621,7 +631,7 @@ and the catalogue outlines hide. The maps are built by `node scripts/build-sky-b
 the CDS hips2fits service and NASA SkyView.
 
 The **Galaxy Map** and the **Universe** map have the same choice: the 🌈 switch just under the view
-tabs (also in the Galaxy pane and the Universe's Find pane). One wavelength applies to both maps.
+tabs (also in both maps' Layers panes). One wavelength applies to both maps.
 Only what shines in that light stays on the map, each layer still following its checkbox, and a
 note under the switch says what you're seeing:
 - **Galaxy Map:** the Milky Way's stars, glow and dust change with the light. In radio and gamma

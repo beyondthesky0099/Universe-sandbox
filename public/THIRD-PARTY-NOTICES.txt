@@ -416,6 +416,14 @@ SOFTWARE.
   This work has made use of data from the European Space Agency (ESA) mission Gaia, processed
   by the Gaia Data Processing and Analysis Consortium (DPAC).
 - Halley's 2061 return: NASA/JPL Horizons (rebuild with `node scripts/build-halley.mjs`).
+- Rubin's asteroids (`node scripts/build-rubin-asteroids.mjs`): the discovery observations credited
+  to the NSF–DOE Vera C. Rubin Observatory (code X05) among its observations reported to the IAU
+  Minor Planet Center, from the Asteroid Institute's open export of them
+  (b612.ai/rubin-mpc-downloads, a B612 Foundation program); orbits from the NASA/JPL Small-Body
+  Database Query API.
+- Rubin's live alerts (Sky tab, fetched at run time, nothing bundled): NSF–DOE Vera C. Rubin
+  Observatory Legacy Survey of Space and Time alerts, via the Fink broker's public API
+  (api.lsst.fink-portal.org; Möller et al. 2021, MNRAS 501, 3272).
 - Nebulae: the WISE Catalog of Galactic HII Regions (Anderson et al. 2014, ApJS 212, 1), the
   Strasbourg-ESO Catalogue of Galactic Planetary Nebulae (Acker et al. 1992), Gaia EDR3 distances
   of planetary-nebula central stars (Gonzalez-Santamaria et al. 2021, A&A 656, A51), statistical

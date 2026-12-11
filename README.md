@@ -647,6 +647,17 @@ in real time, at your location, and keeps the screen awake. North comes from the
 the compass heading is used). Compasses are easily thrown off by metal and phone cases, so if
 the stars don't line up with the real ones, drag sideways to turn the view until they do.
 
+### New from Rubin
+The Vera C. Rubin Observatory photographs the whole southern sky every few nights and sends an
+alert, within minutes, for anything that changed. In the Sky tab's *In the sky* pane, press
+**🔭 What's new** to fetch the last three nights of its public alerts from the Fink broker:
+supernovae (with their Transient Name Server names, and their type and redshift once
+spectroscopy has classified them), likely supernovae not yet confirmed, sources brightening in
+other galaxies, and flares on red dwarf stars. Up to 40 are listed and ringed on the sky
+(supernovae orange, other named transients gold, brightening sources blue, flares red); pick
+one to turn to it and see whether it is above your horizon. They are magnitude 16–24, far too
+faint for the eye. The list is live, so it needs an internet connection.
+
 ### Solar eclipses
 In the Sky tab, pick one of the 18 total, annular and hybrid eclipses of 2024–2035 and press
 **Watch**. You stand at the point of greatest eclipse just before totality: the sky darkens
@@ -665,6 +676,16 @@ All comets now grow tails as they near the Sun: a straight blue ion tail pointin
 away from the Sun and a curved dust tail trailing behind. The tail lengths are illustrative.
 The selected body's forecast also became more precise: it now finds the closest point between
 its samples, so fast encounters like this one are no longer missed.
+
+### Rubin's new asteroids
+Press **🔭 Rubin's new asteroids** for the Solar System today with the 24,790 objects the Vera C.
+Rubin Observatory discovered up to July 2026 (every object the Minor Planet Center credits to its
+observatory code X05 that has a JPL orbit under that designation): about 22,000 main-belt
+asteroids, 2,400 Kuiper belt objects beyond Neptune, Trojans and centaurs as particles, and as
+named bodies the 56 near-Earth objects (orange), 2025 MN45 (which spins once every 1.88
+minutes), the three largest Kuiper belt objects and the one whose orbit reaches farthest. Sizes
+are estimated from brightness. Many orbits rest on only weeks of observations and will still
+change.
 
 ### Real gravitational-wave events
 Pick a LIGO/Virgo/KAGRA detection and press **Replay merger**. The list starts with 11 famous
@@ -1246,6 +1267,14 @@ change; a test checks they are current.
   This work has made use of data from the European Space Agency (ESA) mission Gaia, processed
   by the Gaia Data Processing and Analysis Consortium (DPAC).
 - Halley's 2061 return: NASA/JPL Horizons (rebuild with `node scripts/build-halley.mjs`).
+- Rubin's asteroids (`node scripts/build-rubin-asteroids.mjs`): the discovery observations credited
+  to the NSF–DOE Vera C. Rubin Observatory (code X05) among its observations reported to the IAU
+  Minor Planet Center, from the Asteroid Institute's open export of them
+  (b612.ai/rubin-mpc-downloads, a B612 Foundation program); orbits from the NASA/JPL Small-Body
+  Database Query API.
+- Rubin's live alerts (Sky tab, fetched at run time, nothing bundled): NSF–DOE Vera C. Rubin
+  Observatory Legacy Survey of Space and Time alerts, via the Fink broker's public API
+  (api.lsst.fink-portal.org; Möller et al. 2021, MNRAS 501, 3272).
 - Nebulae: the WISE Catalog of Galactic HII Regions (Anderson et al. 2014, ApJS 212, 1), the
   Strasbourg-ESO Catalogue of Galactic Planetary Nebulae (Acker et al. 1992), Gaia EDR3 distances
   of planetary-nebula central stars (Gonzalez-Santamaria et al. 2021, A&A 656, A51), statistical

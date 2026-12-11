@@ -11,8 +11,9 @@ import { loadVoyagerEncounter, loadVoyagerEncounters } from '../sim/voyager';
 import { synthesizeChirp } from '../sim/gwChirp';
 import { loadHalley2061, loadHalleyReturn } from '../sim/halley';
 import { getSolarData, loadSolarData } from '../sim/solarSystemData';
+import { loadRubinAsteroids } from '../sim/rubinAsteroids';
 import { perihelionDate } from '../sim/interstellar';
-import { loadSolarSystemOnDate, PRESETS } from '../sim/presets';
+import { loadRubinAsteroidsScene, loadSolarSystemOnDate, PRESETS } from '../sim/presets';
 import { ENGINES, KMS_TO_AU_YR } from '../sim/spaceship';
 import { fmt, KPC_MYR_GRAVITY_SCALE } from '../sim/units';
 import { $, escapeHtml, isTyping, toast } from '../ui/dom';
@@ -686,6 +687,19 @@ export class InputUI {
         this.app.loadScenario({ name: "Halley's return (2061)", description: "Comet Halley's real 2061 return from JPL Horizons, with the planets on that date.", load: () => loadHalley2061(this.app.sim, h), origin: { kind: 'sol' } });
       } catch {
         toast("Couldn't load Halley's data.");
+      }
+    });
+    $('btn-rubin').addEventListener('click', async () => {
+      try {
+        const [data] = await Promise.all([loadRubinAsteroids(), loadSolarData()]);
+        this.app.loadScenario({
+          name: "Rubin's new asteroids",
+          description: `The asteroids, Kuiper belt objects and near-Earth objects the Vera C. Rubin Observatory discovered up to ${data.asOf}, on their orbits today.`,
+          load: () => loadRubinAsteroidsScene(this.app.sim, data, new Date()),
+          origin: { kind: 'sol' },
+        });
+      } catch {
+        toast("Couldn't load Rubin's asteroids.");
       }
     });
     $('btn-visit').addEventListener('click', () => void this.app.realDataUI.visitSelected());

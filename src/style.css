@@ -1385,6 +1385,45 @@ body.photo-mode #toasts {
 }
 
 /* Body "More about" section */
+#eht-card {
+  margin: 8px 0;
+  border-top: 1px solid rgba(154, 163, 173, 0.15);
+  padding-top: 6px;
+}
+#eht-card summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+#eht-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: #000;
+  margin: 6px 0;
+}
+.eht-thumbs {
+  display: flex;
+  gap: 6px;
+}
+.eht-thumbs button {
+  flex: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+  line-height: 0;
+}
+.eht-thumbs button[aria-pressed='true'] {
+  border-color: var(--accent, #ff5a3c);
+}
+.eht-thumbs img {
+  width: 100%;
+  aspect-ratio: 1;
+}
 #body-wiki {
   margin: 8px 0;
   border-top: 1px solid rgba(154, 163, 173, 0.15);

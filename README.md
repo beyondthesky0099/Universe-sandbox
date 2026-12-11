@@ -817,6 +817,12 @@ It is set with a slider in the black hole's panel (`src/sim/kerr.ts`).
   2008). Two equal holes give 0.69; LIGO measured GW150914's remnant at 0.67.
 - **Real values:** the galactic-core scene's hole spins at 0.94, as the Event Horizon Telescope's
   favoured Sgr A* models do.
+- **Real pictures:** a black hole's panel has the Event Horizon Telescope's images under
+  "📷 Real black holes, photographed", next to the simulated hole: M87* (2019) and Sgr A* (2022),
+  each also in polarised light, which traces their magnetic fields. Sgr A*'s own picture comes up
+  first in the S-stars scene. The caption compares the measured ring (42 and 51.8 micro-arcseconds)
+  with the shadow general relativity predicts for each hole's mass, and gives the selected hole's
+  shadow size.
 
 ## Realistic stars and planets
 
@@ -1403,6 +1409,9 @@ change; a test checks they are current.
 - eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
   catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
   (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
+- Black hole images (`node scripts/build-eht-images.mjs`): EHT Collaboration, CC BY 4.0, via ESO
+  (eso1907a, eso2105a, eso2208-eht-mwa, eso2406a). Papers: Event Horizon Telescope Collaboration
+  2019 (ApJL 875, L1), 2021 (ApJL 910, L12), 2022 (ApJL 930, L12) and 2024 (ApJL 964, L25).
 - Fermi gamma-ray sources (`node scripts/build-fermi.mjs`), from the Fermi Science Support Center
   (NASA, public domain): the 4FGL-DR4 catalogue (Abdollahi et al. 2022, ApJS 260, 53; Ballet et al.
   2023, arXiv:2307.12546), the 4LAC-DR3 blazars (Ajello et al. 2022, ApJS 263, 24) and the third

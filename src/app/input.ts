@@ -388,6 +388,7 @@ export class InputUI {
     $<HTMLInputElement>('opt-cosmos-lrd').addEventListener('change', (e) => this.app.cosmos.setLittleRedDotsVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-jwst').addEventListener('change', (e) => this.app.cosmos.setJwstVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-desi').addEventListener('change', (e) => this.app.cosmos.setDesiVisible((e.target as HTMLInputElement).checked));
+    $<HTMLInputElement>('opt-cosmos-fermi').addEventListener('change', (e) => this.app.cosmos.setFermiVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-euclid').addEventListener('change', (e) => this.app.cosmos.setEuclidVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-desi-slice').addEventListener('change', (e) => {
       const on = (e.target as HTMLInputElement).checked;
@@ -403,7 +404,7 @@ export class InputUI {
     $<HTMLInputElement>('opt-cosmos-zoa').addEventListener('change', (e) => this.app.cosmos.setZoneOfAvoidanceVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-cosmos-laniakea').addEventListener('change', (e) => this.app.cosmos.setLaniakeaVisible((e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-real-nebulae').addEventListener('change', (e) => this.app.galaxy.setRealLayerVisible('nebulae', (e.target as HTMLInputElement).checked));
-    for (const [id, layer] of [['opt-real-neighbourhood', 'neighbourhood'], ['opt-real-hvs', 'hypervelocity'], ['opt-real-nanograv', 'nanograv']] as const)
+    for (const [id, layer] of [['opt-real-neighbourhood', 'neighbourhood'], ['opt-real-hvs', 'hypervelocity'], ['opt-real-nanograv', 'nanograv'], ['opt-real-fermi', 'fermi']] as const)
       $<HTMLInputElement>(id).addEventListener('change', (e) => this.app.galaxy.extras.setVisible(layer, (e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-real-bubbles').addEventListener('change', (e) => (this.app.galaxy.bubblesOn = (e.target as HTMLInputElement).checked));
     $<HTMLInputElement>('opt-real-clusters').addEventListener('change', (e) => this.app.galaxy.setRealLayerVisible('clusters', (e.target as HTMLInputElement).checked));
@@ -563,8 +564,16 @@ export class InputUI {
     $('btn-exoplanets').addEventListener('click', () => void this.app.realDataUI.openExoBrowser());
     void loadGwEvents()
       .then((events) => {
-        $('gw-select').innerHTML = events
-          .map((e, i) => `<option value="${i}">${e.name} · ${e.kind === 'BNS' ? 'neutron stars' : e.kind === 'NSBH' ? 'neutron star + black hole' : 'black holes'} · ${e.m1} + ${e.m2} M☉</option>`)
+        // Grouped: the famous ones, then each observing run (newest first). Values index `events`.
+        const option = (e: (typeof events)[number], i: number) =>
+          `<option value="${i}">${e.name} · ${e.kind === 'BNS' ? 'neutron stars' : e.kind === 'NSBH' ? 'neutron star + black hole' : 'black holes'} · ${e.m1} + ${e.m2} M☉</option>`;
+        const groups = new Map<string, string[]>();
+        events.forEach((e, i) => {
+          const g = e.group ?? 'Famous';
+          groups.set(g, [...(groups.get(g) ?? []), option(e, i)]);
+        });
+        $('gw-select').innerHTML = [...groups]
+          .map(([g, opts]) => `<optgroup label="${g === 'Famous' ? 'Famous detections' : `${g}: ${opts.length} mergers`}">${opts.join('')}</optgroup>`)
           .join('');
       })
       .catch(() => ($('gw-select').innerHTML = '<option value="">GW events unavailable</option>'));

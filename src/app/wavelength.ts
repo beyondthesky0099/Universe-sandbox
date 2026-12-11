@@ -11,6 +11,7 @@ const GALAXY_CHECKS: [GalaxyLayer, string][] = [
   ['neighbourhood', 'opt-real-neighbourhood'],
   ['hypervelocity', 'opt-real-hvs'],
   ['nanograv', 'opt-real-nanograv'],
+  ['fermi', 'opt-real-fermi'],
   ['pulsars', 'opt-real-pulsars'],
   ['xray', 'opt-real-xray'],
   ['wr', 'opt-real-wr'],
@@ -38,6 +39,7 @@ const COSMOS_CHECKS: [CosmosLayer, string][] = [
   ['planck', 'opt-cosmos-planck'],
   ['desi', 'opt-cosmos-desi'],
   ['euclid', 'opt-cosmos-euclid'],
+  ['gammaAgn', 'opt-cosmos-fermi'],
   ['cmb', 'opt-cmb'],
 ];
 
@@ -143,7 +145,7 @@ export class WavelengthUI {
       const on = $<HTMLInputElement>(id).checked && galaxyLayerShown(band, layer);
       if (layer === 'gaia') g.setGaiaVisible(on);
       else if (layer === 'bubbles') g.bubblesOn = on;
-      else if (layer === 'neighbourhood' || layer === 'hypervelocity' || layer === 'nanograv') g.extras.setVisible(layer, on);
+      else if (layer === 'neighbourhood' || layer === 'hypervelocity' || layer === 'nanograv' || layer === 'fermi') g.extras.setVisible(layer, on);
       else g.setRealLayerVisible(layer, on);
     }
   }
@@ -197,6 +199,9 @@ export class WavelengthUI {
           break;
         case 'euclid':
           c.setEuclidVisible(on);
+          break;
+        case 'gammaAgn':
+          c.setFermiVisible(on);
           break;
         case 'cmb':
           c.setCmbVisible(on);

@@ -547,6 +547,11 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
 - Euclid's dark-matter maps from weak lensing aren't public yet: its first data release (November 2026) left out weak lensing, which is due in June 2027. Its quick and first releases also carry a non-commercial licence, so they're left out.
 - Toggle: "Euclid pictures" on the Universe tab (also in the visible and near-infrared views).
 
+### The real gamma-ray sky (Fermi)
+
+- **Gamma-ray blazars:** 1,869 active galaxies with measured redshifts from Fermi's 4LAC-DR3 catalogue, almost all of them blazars, placed at their real distances in the Universe view. Pink are flat-spectrum radio quasars, violet BL Lac objects; bigger dots are brighter in gamma rays. The 12 brightest, led by 3C 454.3, are labelled. Toggle: "Gamma-ray blazars (Fermi)" (also in the gamma-ray view).
+- **Gamma-ray pulsars:** the 231 pulsars of Fermi's third pulsar catalogue (3PC) with known distances, on the Galaxy Map: pink for millisecond pulsars, violet for young ones, 32 of which are silent in radio, like Geminga. A pulsar's card shows its gamma-ray power. Toggle: "Gamma-ray pulsars (Fermi)" (also in the gamma-ray view).
+
 ### 326 light-years of real stars (Gaia)
 Press **✨ 326 ly (Gaia)** for every star within 100 parsecs (326 light-years) brighter than Gaia magnitude 11: about 45,500 stars from ESA Gaia DR4.
 - **Real positions and motions:** each star sits at its measured position and moves with its real velocity, from Gaia's proper motion plus its radial velocity. About 10% have no radial velocity, so they move only across the sky.
@@ -648,9 +653,12 @@ The selected body's forecast also became more precise: it now finds the closest 
 its samples, so fast encounters like this one are no longer missed.
 
 ### Real gravitational-wave events
-Pick one of 11 famous LIGO/Virgo/KAGRA detections and press **Replay merger**. The list
-includes GW150914 (the first ever), the neutron-star collision GW170817, GW190521 (the most
-massive), GW190814 (a lopsided pair) and the neutron star–black hole mergers. Each replay
+Pick a LIGO/Virgo/KAGRA detection and press **Replay merger**. The list starts with 11 famous
+ones: GW150914 (the first ever), the neutron-star collision GW170817, GW190521, GW190814 (a
+lopsided pair) and the neutron star–black hole mergers. After them come the rest of the GWTC
+catalogue, about 270 more mergers grouped by observing run, newest first: O4b (2024–25, from
+GWTC-5.0), O4a (2023–24, GWTC-4), O3b and O3a. They include GW231123, the heaviest pair
+yet (137 + 101 M☉). Each replay
 uses the event's published masses, and the panel shows its real distance and how much mass
 became gravitational-wave energy. The orbit and speed of light are scaled so the final orbits
 play out in seconds, and the pair merges at the innermost stable orbit (6GM/c²).
@@ -1116,8 +1124,10 @@ change; a test checks they are current.
   `node scripts/build-saturn-rings.mjs`.
 - Gravitational-wave events: masses and distances from the LIGO/Virgo/KAGRA discovery papers.
   `node scripts/build-gw-events.mjs` checks every number against the paper's arXiv abstract.
-  The GWOSC catalogue API was unreachable from the build environment because of a TLS
-  certificate-chain error.
+- The other gravitational-wave mergers: the cumulative GWTC catalogue (GWTC-1 to GWTC-5.0) of
+  the LIGO Scientific, Virgo and KAGRA Collaborations, from the Gravitational Wave Open Science
+  Center (gwosc.org), CC BY 4.0. Source-frame masses, remnant masses, luminosity distances and
+  redshifts are the catalogue's median values. Rebuild with `node scripts/build-gw-catalog.mjs`.
 - Asteroid flybys: the JPL Close-Approach Data API with JPL Horizons starting states (rebuild
   with `node scripts/build-flybys.mjs`).
 - X-ray binaries: the Galactic HMXB catalogue (Fortin, García, Chaty & Coleiro 2023, A&A 671,
@@ -1367,6 +1377,10 @@ change; a test checks they are current.
   - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
   - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
   - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
+- Fermi gamma-ray sources (`node scripts/build-fermi.mjs`), from the Fermi Science Support Center
+  (NASA, public domain): the 4FGL-DR4 catalogue (Abdollahi et al. 2022, ApJS 260, 53; Ballet et al.
+  2023, arXiv:2307.12546), the 4LAC-DR3 blazars (Ajello et al. 2022, ApJS 263, 24) and the third
+  pulsar catalogue, 3PC (Smith et al. 2023, ApJ 958, 191).
 - Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
   Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
   (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).

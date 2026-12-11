@@ -13,6 +13,7 @@ export type GalaxyLayer =
   | 'neighbourhood'
   | 'hypervelocity'
   | 'nanograv'
+  | 'fermi'
   | 'pulsars'
   | 'xray'
   | 'wr'
@@ -39,6 +40,7 @@ export type CosmosLayer =
   | 'planck'
   | 'desi'
   | 'euclid'
+  | 'gammaAgn'
   | 'cmb';
 
 type Rgb = [number, number, number];
@@ -171,14 +173,14 @@ export const GALAXY_BANDS: Record<string, GalaxyBandLook> = {
     note: 'X-rays come from gas at millions of degrees: black holes and neutron stars feeding on a companion, supernova remnants, the hot Local Bubble around the Sun and the eROSITA bubbles above and below the centre.',
   },
   gamma: {
-    layers: ['bubbles', 'pulsars', 'nanograv', 'xray', 'novae'],
+    layers: ['bubbles', 'fermi', 'xray', 'novae'],
     stars: 0.02,
     glow: 1.4,
     glowTint: [0.8, 0.5, 1],
     starTint: [0.85, 0.6, 1],
     dust: 0,
     bubbles: 'fermi',
-    note: 'Gamma rays come from cosmic rays hitting the gas of the disc, from pulsars and from the Fermi bubbles; novae flash in them too.',
+    note: 'Gamma rays come from cosmic rays hitting the gas of the disc, from the Fermi bubbles and from pulsars: the dots are the ones Fermi sees pulsing in gamma rays. Novae flash in them too.',
   },
 };
 
@@ -235,9 +237,9 @@ export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
     note: 'In X-rays galaxy clusters are huge clouds of gas at 100 million degrees, more massive than all their galaxies, and active nuclei and gamma-ray bursts shine; ordinary galaxies are faint.',
   },
   gamma: {
-    layers: ['blazar', 'quasar', 'grbs', 'laniakea', 'dark'],
+    layers: ['gammaAgn', 'blazar', 'grbs', 'laniakea', 'dark'],
     galaxies: 0.05,
-    note: 'In gamma rays the extragalactic sky is blazars, jets pointed right at us, and gamma-ray bursts, the brightest explosions there are.',
+    note: 'In gamma rays the extragalactic sky is blazars, jets pointed right at us: the dots are the ones Fermi has seen with known distances. Gamma-ray bursts, the brightest explosions there are, flash in it too.',
   },
 };
 

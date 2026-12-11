@@ -78,7 +78,7 @@ export interface Chirp {
 export function synthesizeChirp(e: GwEvent, opts: { sampleRate?: number; fLow?: number; maxSeconds?: number; pitch?: number } = {}): Chirp {
   const sampleRate = opts.sampleRate ?? 44100;
   const pitch = opts.pitch ?? 1;
-  const z = e.distanceMpc ? redshiftFromDistance(e.distanceMpc) : 0;
+  const z = e.z ?? (e.distanceMpc ? redshiftFromDistance(e.distanceMpc) : 0);
   const m1 = e.m1 * (1 + z), m2 = e.m2 * (1 + z);
   const mc = chirpMass(m1, m2) * T_SUN;
   const mTotal = (m1 + m2) * T_SUN;

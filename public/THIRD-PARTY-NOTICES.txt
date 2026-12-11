@@ -323,8 +323,10 @@ SOFTWARE.
   `node scripts/build-saturn-rings.mjs`.
 - Gravitational-wave events: masses and distances from the LIGO/Virgo/KAGRA discovery papers.
   `node scripts/build-gw-events.mjs` checks every number against the paper's arXiv abstract.
-  The GWOSC catalogue API was unreachable from the build environment because of a TLS
-  certificate-chain error.
+- The other gravitational-wave mergers: the cumulative GWTC catalogue (GWTC-1 to GWTC-5.0) of
+  the LIGO Scientific, Virgo and KAGRA Collaborations, from the Gravitational Wave Open Science
+  Center (gwosc.org), CC BY 4.0. Source-frame masses, remnant masses, luminosity distances and
+  redshifts are the catalogue's median values. Rebuild with `node scripts/build-gw-catalog.mjs`.
 - Asteroid flybys: the JPL Close-Approach Data API with JPL Horizons starting states (rebuild
   with `node scripts/build-flybys.mjs`).
 - X-ray binaries: the Galactic HMXB catalogue (Fortin, García, Chaty & Coleiro 2023, A&A 671,
@@ -574,6 +576,10 @@ SOFTWARE.
   - Ultraviolet: NASA's GALEX GR6 All-sky Imaging Survey (Bianchi et al. 2017, ApJS 230, 24).
   - X-rays: the ROSAT All-Sky Survey diffuse maps (Snowden et al. 1997, ApJ 485, 125), MPE.
   - Gamma rays: the NASA/DOE Fermi LAT Collaboration.
+- Fermi gamma-ray sources (`node scripts/build-fermi.mjs`), from the Fermi Science Support Center
+  (NASA, public domain): the 4FGL-DR4 catalogue (Abdollahi et al. 2022, ApJS 260, 53; Ballet et al.
+  2023, arXiv:2307.12546), the 4LAC-DR3 blazars (Ajello et al. 2022, ApJS 263, 24) and the third
+  pulsar catalogue, 3PC (Smith et al. 2023, ApJ 958, 191).
 - Fast radio bursts (`node scripts/build-frbs.mjs`): hosts and redshifts of the DSA-110 sample of
   Sharma et al. 2024 (Nature 635, 61; the authors' data release on GitHub), plus FRB 20121102A
   (Tendulkar et al. 2017, ApJL 834, L7) and FRB 20220610A (Ryder et al. 2023, Science 382, 294).

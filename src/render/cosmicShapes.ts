@@ -12,6 +12,7 @@ import { type JwstGalaxies, type LittleRedDots, redshiftColour } from '../sim/jw
 import type { LocalGalaxy, WebGalaxy } from '../sim/galaxies';
 import { planckMassText, planckName, type PlanckCluster } from '../sim/planckClusters';
 import { DESI_SLICE_DEC, DESI_TRACERS, type DesiSample } from '../sim/desi';
+import { fermiClassName, type FermiAgn } from '../sim/fermi';
 
 /**
  * Shapes in the Universe view that labels alone can't show:
@@ -577,6 +578,48 @@ export class CosmicShapes {
   }
 
   /**
+   * Fermi's gamma-ray active galaxies with redshifts (sim/fermi.ts), each at its distance: flat-spectrum
+   * radio quasars pink, BL Lac objects violet, the rest (blazars of uncertain type, radio galaxies)
+   * lilac; bigger where brighter in gamma rays. The brightest are named.
+   */
+  private fermiLayer?: THREE.Group;
+  private fermiOn = true;
+  setFermi(list: FermiAgn[]): void {
+    const g = new THREE.Group();
+    const at = (a: FermiAgn) => new THREE.Vector3(...galacticToCosmos(a[1], a[2], comovingDistance(a[3])));
+    const colour = (cls: string) => (cls === 'fsrq' ? 0xff6ad5 : cls === 'bll' ? 0xb48cff : 0xe6a8ff);
+    for (const cls of ['fsrq', 'bll', 'other'])
+      for (const [lo, hi, size] of [
+        [0, 10, 3.5],
+        [10, 50, 5.5],
+        [50, Infinity, 8],
+      ] as const) {
+        const pts = list.filter((a) => (cls === 'other' ? a[4] !== 'fsrq' && a[4] !== 'bll' : a[4] === cls) && a[5] >= lo && a[5] < hi).map(at);
+        if (!pts.length) continue;
+        const dots = new THREE.Points(
+          new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.PointsMaterial({ color: colour(cls), size, map: dotTexture(), sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+        );
+        dots.frustumCulled = false;
+        g.add(dots);
+      }
+    // The brightest in gamma rays (the list is sorted by flux), named.
+    list.slice(0, 12).forEach((a, k) => {
+      const s = textSprite(`${a[0]}: ${fermiClassName(a[4])} · Fermi gamma rays · redshift ${a[3]}`, '#f0b8ff', 0.7);
+      s.position.copy(at(a));
+      s.userData.priority = 750 - k;
+      g.add(s);
+    });
+    this.fermiLayer = g;
+    g.visible = this.fermiOn;
+    this.group.add(g);
+  }
+  setFermiVisible(on: boolean): void {
+    this.fermiOn = on;
+    if (this.fermiLayer) this.fermiLayer.visible = on;
+  }
+
+  /**
    * Galaxies with Webb (NIRSpec) redshifts (sim/jwstGalaxies.ts), each at its distance and coloured by
    * redshift: every deep field is a thin beam back towards the Big Bang. The well-known fields are named.
    */
@@ -782,6 +825,14 @@ export class CosmicShapes {
       // Hundreds of millions to billions of light-years away: they show as the view zooms out.
       const g = THREE.MathUtils.smoothstep(d0, 40, 300);
       for (const o of this.planckLayer.children) {
+        if (o instanceof THREE.Points) (o.material as THREE.PointsMaterial).opacity = 0.9 * g;
+        else o.visible = g > 0.5;
+      }
+    }
+    if (this.fermiLayer?.visible) {
+      // From Markarian 421 (400 million light-years) out to quasars at redshift 3 and more.
+      const g = THREE.MathUtils.smoothstep(d0, 30, 300);
+      for (const o of this.fermiLayer.children) {
         if (o instanceof THREE.Points) (o.material as THREE.PointsMaterial).opacity = 0.9 * g;
         else o.visible = g > 0.5;
       }

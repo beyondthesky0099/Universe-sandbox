@@ -27,6 +27,7 @@ import type { Grb } from '../sim/grbs';
 import type { JwstGalaxies, LittleRedDots } from '../sim/jwstGalaxies';
 import type { PlanckCluster } from '../sim/planckClusters';
 import type { DesiSample } from '../sim/desi';
+import type { FermiAgn } from '../sim/fermi';
 import { LocalStructures } from './localStructures';
 import type { LqgQuasar } from '../sim/structures';
 import { BulletCluster } from './bulletCluster';
@@ -369,6 +370,13 @@ export class CosmosView {
 
   setDesiVisible(on: boolean): void {
     this.cosmicShapes.setDesiVisible(on);
+  }
+
+  setFermi(list: FermiAgn[]): void {
+    this.cosmicShapes.setFermi(list);
+  }
+  setFermiVisible(on: boolean): void {
+    this.cosmicShapes.setFermiVisible(on);
   }
 
   /** DESI's thin slice instead of its whole survey; turning it on flies out to see it face-on. */

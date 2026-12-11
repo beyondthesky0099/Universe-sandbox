@@ -12,6 +12,7 @@ import { type JwstGalaxies, type LittleRedDots, redshiftColour } from '../sim/jw
 import type { LocalGalaxy, WebGalaxy } from '../sim/galaxies';
 import { planckMassText, planckName, type PlanckCluster } from '../sim/planckClusters';
 import type { ErositaClusters } from '../sim/erositaClusters';
+import { giantLengthText, type GiantRadioGalaxies } from '../sim/giantRadioGalaxies';
 import { DESI_SLICE_DEC, DESI_TRACERS, type DesiSample } from '../sim/desi';
 import { fermiClassName, type FermiAgn } from '../sim/fermi';
 
@@ -623,6 +624,46 @@ export class CosmicShapes {
   }
 
   /**
+   * The giant radio galaxies LOFAR found (sim/giantRadioGalaxies.ts), each at its distance: coral
+   * points, bigger for longer lobes (three sizes). Alcyoneus and the three longest are named.
+   */
+  private giantRadioLayer?: THREE.Group;
+  private giantRadioOn = true;
+  setGiantRadioGalaxies(data: GiantRadioGalaxies): void {
+    const g = new THREE.Group();
+    const at = (c: GiantRadioGalaxies['giants'][number]) => eq(c[0], c[1], comovingDistance(c[2]));
+    for (const [lo, hi, size] of [
+      [0, 1, 2.5],
+      [1, 2, 4],
+      [2, Infinity, 6],
+    ] as const) {
+      const pts = data.giants.filter((c) => c[3] >= lo && c[3] < hi).map(at);
+      const dots = new THREE.Points(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.PointsMaterial({ color: 0xff8a5c, size, map: dotTexture(), sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+      );
+      dots.frustumCulled = false;
+      g.add(dots);
+    }
+    const names = new Map(data.named);
+    for (const i of new Set([0, 1, 2, ...names.keys()])) {
+      const c = data.giants[i];
+      if (!c) continue;
+      const s = textSprite(`${names.get(i) ?? `Giant radio galaxy ${c[4].replace(/^(J\d{4})\d*\.\d+([+-]\d{4}).*$/, '$1$2')}`}: lobes ${giantLengthText(c[3])} end to end · redshift ${c[2]}`, '#ffb79a', 0.7);
+      s.position.copy(at(c));
+      s.userData.priority = names.has(i) ? 750 : 738;
+      g.add(s);
+    }
+    this.giantRadioLayer = g;
+    g.visible = this.giantRadioOn;
+    this.group.add(g);
+  }
+  setGiantRadioVisible(on: boolean): void {
+    this.giantRadioOn = on;
+    if (this.giantRadioLayer) this.giantRadioLayer.visible = on;
+  }
+
+  /**
    * Fermi's gamma-ray active galaxies with redshifts (sim/fermi.ts), each at its distance: flat-spectrum
    * radio quasars pink, BL Lac objects violet, the rest (blazars of uncertain type, radio galaxies)
    * lilac; bigger where brighter in gamma rays. The brightest are named.
@@ -878,6 +919,14 @@ export class CosmicShapes {
       // Like Planck's: most are billions of light-years away.
       const g = THREE.MathUtils.smoothstep(d0, 40, 300);
       for (const o of this.erositaLayer.children) {
+        if (o instanceof THREE.Points) (o.material as THREE.PointsMaterial).opacity = 0.85 * g;
+        else o.visible = g > 0.5;
+      }
+    }
+    if (this.giantRadioLayer?.visible) {
+      // From 100 million to billions of light-years away.
+      const g = THREE.MathUtils.smoothstep(d0, 40, 300);
+      for (const o of this.giantRadioLayer.children) {
         if (o instanceof THREE.Points) (o.material as THREE.PointsMaterial).opacity = 0.85 * g;
         else o.visible = g > 0.5;
       }

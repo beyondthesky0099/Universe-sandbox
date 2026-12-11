@@ -412,9 +412,11 @@ important ones stay and the rest fade out until you zoom in and there's room for
     its edges and the systemic masers in front. The camera starts where Earth is, and the masers
     fade when you fly round, because they beam only towards us.
   - **Radio lobes.** Tick *Radio lobes* in the Universe pane to see 38 radio galaxies' lobes in
-    real radio-survey pictures (NVSS, SUMSS, GLEAM, WENSS), at their true size and angle around
-    their galaxies: Cygnus A's two lobes 180 kpc apart, Centaurus A's 8° across the sky (half a
-    million parsecs), M87's halo. The galaxy panel gives the size.
+    real radio-survey pictures (LOFAR, NVSS, SUMSS, GLEAM, WENSS), at their true size and angle
+    around their galaxies: Cygnus A's two lobes 180 kpc apart, Centaurus A's 8° across the sky (half
+    a million parsecs), M87's halo. Seven of them (3C 31, 3C 236, 3C 285, 3C 293, NGC 6109,
+    3C 338, 3C 465) are LOFAR's 144 MHz pictures from LoTSS-DR2, seven times sharper than NVSS,
+    with the jets' twists and bent tails. The galaxy panel gives the size.
   - **All 402 known Galactic novae and 1,601 other cataclysmic variables.** Novae (orange-red,
     recurrent ones deeper red) sit at Schaefer's best distances; the rest have Gaia DR3 distances.
     Zoom in to one and the white dwarf appears with its accretion disc (none for a polar, whose
@@ -551,6 +553,10 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
 
 - **10,441 galaxy clusters and groups** from eROSITA's first all-sky X-ray survey (eRASS1), at their real distances in the Universe view: gold dots, bigger for heavier clusters. eROSITA sees the clusters' gas, at tens of millions of degrees; that's ten times as many clusters as Planck found. They fill only half the sky, Galactic longitudes 180–360°, because only the German half of the survey is public. Clusters that Planck also found carry its names (the Bullet Cluster, El Gordo, Abell 1689…). Toggle: "X-ray clusters (eROSITA)" (also in the X-ray view).
 - The Sky tab's X-ray choice also has the eRASS1 map itself: see **Other wavelengths** above.
+
+### Giant radio galaxies (LOFAR)
+
+- **2,060 giant radio galaxies** from LOFAR's Two-metre Sky Survey (LoTSS-DR2; Oei et al. 2023), at their real distances in the Universe view: coral dots, bigger for longer lobes. Each is a galaxy whose black hole has blown radio lobes more than 0.7 Mpc (2.3 million light-years) end to end. Alcyoneus, 5 Mpc (16 million light-years), and the three longest are labelled. They cover only the part of the northern sky the survey has mapped. Toggle: "Giant radio galaxies (LOFAR)" (also in the radio view).
 
 ### The real gamma-ray sky (Fermi)
 
@@ -1202,7 +1208,10 @@ change; a test checks they are current.
   bright ones via SIMBAD; pictures from NASA's SkyView: the NRAO VLA Sky Survey (Condon et al.
   1998, AJ 115, 1693), the Sydney University Molonglo Sky Survey (Mauch et al. 2003, MNRAS 342,
   1117), GLEAM (Hurley-Walker et al. 2017, MNRAS 464, 1146) and WENSS (Rengelink et al. 1997,
-  A&AS 124, 259). Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
+  A&AS 124, 259); and, where it covers them, the LOFAR Two-metre Sky Survey DR2 (Shimwell et al.
+  2022, A&A 659, A1; CC BY-SA 4.0), via its HiPS map and the CDS hips2fits service. LOFAR is the
+  Low Frequency Array designed and constructed by ASTRON. The seven LoTSS tiles of
+  `public/data/radio-lobes.jpg` are adapted from it and shared under the same CC BY-SA 4.0 licence. Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
   1974 (DA 240, 3C 236), Waggett, Warner & Baldwin 1977 (NGC 6251), Ekers et al. 1983 (Fornax A),
   Junkes et al. 1993 (Centaurus A).
 - Black holes and pulsars: positions from SIMBAD; masses and distances from the discovery papers,
@@ -1423,6 +1432,9 @@ change; a test checks they are current.
 - eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
   catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
   (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
+- Giant radio galaxies (`node scripts/build-giant-radio-galaxies.mjs`): Oei et al. 2023, A&A 672,
+  A163, via VizieR (J/A+A/672/A163), from the LOFAR Two-metre Sky Survey DR2 (Shimwell et al. 2022,
+  A&A 659, A1); Alcyoneus: Oei et al. 2022, A&A 660, A2.
 - Neutron-star masses and radii from NASA's NICER (`src/sim/nicer.ts`, checked by
   `node scripts/check-nicer.mjs`): Riley et al. 2019 (ApJL 887, L21) and Miller et al. 2019 (ApJL
   887, L24) for PSR J0030+0451; Riley et al. 2021 (arXiv:2105.06980) and Miller et al. 2021

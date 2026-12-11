@@ -378,7 +378,10 @@ SOFTWARE.
   bright ones via SIMBAD; pictures from NASA's SkyView: the NRAO VLA Sky Survey (Condon et al.
   1998, AJ 115, 1693), the Sydney University Molonglo Sky Survey (Mauch et al. 2003, MNRAS 342,
   1117), GLEAM (Hurley-Walker et al. 2017, MNRAS 464, 1146) and WENSS (Rengelink et al. 1997,
-  A&AS 124, 259). Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
+  A&AS 124, 259); and, where it covers them, the LOFAR Two-metre Sky Survey DR2 (Shimwell et al.
+  2022, A&A 659, A1; CC BY-SA 4.0), via its HiPS map and the CDS hips2fits service. LOFAR is the
+  Low Frequency Array designed and constructed by ASTRON. The seven LoTSS tiles of
+  `public/data/radio-lobes.jpg` are adapted from it and shared under the same CC BY-SA 4.0 licence. Sizes of the giants whose lobes the surveys can't join: Willis, Strom & Wilson
   1974 (DA 240, 3C 236), Waggett, Warner & Baldwin 1977 (NGC 6251), Ekers et al. 1983 (Fornax A),
   Junkes et al. 1993 (Centaurus A).
 - Black holes and pulsars: positions from SIMBAD; masses and distances from the discovery papers,
@@ -599,6 +602,9 @@ SOFTWARE.
 - eROSITA galaxy clusters (`node scripts/build-erosita-clusters.mjs`): the eRASS1 primary cluster
   catalogue (Bulbul et al. 2024, A&A 685, A106), via VizieR (J/A+A/685/A106), part of eROSITA-DE DR1
   (Merloni et al. 2024, A&A 682, A34; acknowledgement under the sky maps above).
+- Giant radio galaxies (`node scripts/build-giant-radio-galaxies.mjs`): Oei et al. 2023, A&A 672,
+  A163, via VizieR (J/A+A/672/A163), from the LOFAR Two-metre Sky Survey DR2 (Shimwell et al. 2022,
+  A&A 659, A1); Alcyoneus: Oei et al. 2022, A&A 660, A2.
 - Neutron-star masses and radii from NASA's NICER (`src/sim/nicer.ts`, checked by
   `node scripts/check-nicer.mjs`): Riley et al. 2019 (ApJL 887, L21) and Miller et al. 2019 (ApJL
   887, L24) for PSR J0030+0451; Riley et al. 2021 (arXiv:2105.06980) and Miller et al. 2021

@@ -16,6 +16,7 @@ import { DESI_CREDIT, loadDesi } from '../sim/desi';
 import { EUCLID_CREDIT, loadEuclidPhotos } from '../sim/euclidPhotos';
 import { FERMI_CREDIT, loadFermi } from '../sim/fermi';
 import { EROSITA_CREDIT, loadErositaClusters } from '../sim/erositaClusters';
+import { GIANT_RADIO_CREDIT, loadGiantRadioGalaxies } from '../sim/giantRadioGalaxies';
 import { MILKY_WAY_SEED } from '../procgen/galaxy';
 import { fmt } from '../sim/units';
 import { $, escapeHtml, setFacts, toast } from '../ui/dom';
@@ -161,6 +162,15 @@ export class CosmosUI {
               this.updateCosmosInfo();
             })
             .catch(() => undefined);
+          // LOFAR's giant radio galaxies (sim/giantRadioGalaxies.ts).
+          void loadGiantRadioGalaxies()
+            .then((d) => {
+              this.app.cosmos.setGiantRadioGalaxies(d);
+              this.app.cosmos.setGiantRadioVisible($<HTMLInputElement>('opt-cosmos-giant-radio').checked);
+              this.giantRadioCount = d.giants.length;
+              this.updateCosmosInfo();
+            })
+            .catch(() => undefined);
           // Fermi's gamma-ray blazars and radio galaxies with redshifts (sim/fermi.ts).
           void loadFermi()
             .then((f) => {
@@ -194,7 +204,7 @@ export class CosmosUI {
             })
             .catch(() => undefined);
           this.app.cosmosLoaded = true;
-          $('cosmos-credit').textContent = `${GALAXY_CREDIT} ${DESI_CREDIT} ${PLANCK_CREDIT} ${EROSITA_CREDIT} ${EUCLID_CREDIT} ${FERMI_CREDIT} ${JWST_CREDIT} ${LRD_CREDIT}`;
+          $('cosmos-credit').textContent = `${GALAXY_CREDIT} ${DESI_CREDIT} ${PLANCK_CREDIT} ${EROSITA_CREDIT} ${GIANT_RADIO_CREDIT} ${EUCLID_CREDIT} ${FERMI_CREDIT} ${JWST_CREDIT} ${LRD_CREDIT}`;
           this.updateCosmosInfo();
           new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/cmb.jpg`, (tex) => {
             this.app.cosmos.setCmb(tex);
@@ -235,6 +245,7 @@ export class CosmosUI {
   private euclidCount = 0;
   private fermiCounts?: { agn: number; sources: number };
   private erositaCount = 0;
+  private giantRadioCount = 0;
 
   updateCosmosInfo(): void {
     const all = this.app.cosmos.local;
@@ -253,6 +264,7 @@ export class CosmosUI {
       (this.desiCount ? ` DESI carries the cosmic web much deeper: ${this.desiCount.toLocaleString('en-US')} of the 9.8 million galaxies and quasars in its first data release (1 in 24), bright galaxies in warm white, red galaxies in orange, star-forming galaxies in blue and quasars in violet, the farthest seen as they were 12 billion years ago. Zoom out past a billion light-years to see its filaments and voids.` : '') +
       (this.planckCount ? ` Planck adds ${this.planckCount.toLocaleString('en-US')} galaxy clusters it found by the faint shadow their hot gas casts in the cosmic microwave background (ice blue, bigger for heavier ones), the farthest seen as it was 7.8 billion years ago.` : '') +
       (this.erositaCount ? ` eROSITA's first X-ray survey adds ${this.erositaCount.toLocaleString('en-US')} more clusters and groups (gold), seen by their hot gas, in the half of the sky its German team has released.` : '') +
+      (this.giantRadioCount ? ` LOFAR adds ${this.giantRadioCount.toLocaleString('en-US')} giant radio galaxies (coral), whose black holes have blown radio lobes millions of light-years end to end; Alcyoneus's span 16 million.` : '') +
       (this.fermiCounts ? ` Fermi's gamma-ray sky adds ${this.fermiCounts.agn.toLocaleString('en-US')} of its ${this.fermiCounts.sources.toLocaleString('en-US')} sources, the active galaxies with redshifts: almost all blazars, jets pointed right at us (pink and violet).` : '') +
       (this.euclidCount ? ` Euclid's own pictures of ${this.euclidCount} targets (IC 342, NGC 6744, NGC 2403, the Perseus Cluster, the lensing cluster Abell 2390, the Einstein ring in NGC 6505 and more) take over from the drawn galaxies when you fly up to them from Earth's side.` : '') +
       (this.jwstCount ? ` Webb's deep fields reach further: ${this.jwstCount.toLocaleString('en-US')} galaxies with JWST spectroscopic redshifts, from pale blue nearby to deep red beyond redshift 10.` : '') +

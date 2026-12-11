@@ -29,6 +29,7 @@ import type { PlanckCluster } from '../sim/planckClusters';
 import type { DesiSample } from '../sim/desi';
 import type { FermiAgn } from '../sim/fermi';
 import type { ErositaClusters } from '../sim/erositaClusters';
+import type { GiantRadioGalaxies } from '../sim/giantRadioGalaxies';
 import { LocalStructures } from './localStructures';
 import type { LqgQuasar } from '../sim/structures';
 import { BulletCluster } from './bulletCluster';
@@ -376,6 +377,12 @@ export class CosmosView {
   setErositaClusters(data: ErositaClusters): void {
     this.cosmicShapes.setErositaClusters(data);
   }
+  setGiantRadioGalaxies(data: GiantRadioGalaxies): void {
+    this.cosmicShapes.setGiantRadioGalaxies(data);
+  }
+  setGiantRadioVisible(on: boolean): void {
+    this.cosmicShapes.setGiantRadioVisible(on);
+  }
   setErositaVisible(on: boolean): void {
     this.cosmicShapes.setErositaVisible(on);
   }
@@ -523,7 +530,7 @@ export class CosmosView {
       const host = lobeHost(lobe, this.local);
       const centre = host ? this.position(this.local.indexOf(host)) : new THREE.Vector3(...galacticToCosmos(lobe.l, lobe.b, comovingDistance(lobe.z)));
       const d = centre.length();
-      if (host) host.radioLobes = { sizeKpc: lobeSizeKpc(lobe, host.zd ? undefined : host.d), lasDeg: lobe.lasDeg, survey: lobe.survey, fr: lobe.fr, ref: lobe.sizeRef };
+      if (host) host.radioLobes = { sizeKpc: lobeSizeKpc(lobe, host.zd ? undefined : host.d), lasDeg: lobe.lasDeg, survey: lobe.survey, measured: lobe.measured, fr: lobe.fr, ref: lobe.sizeRef };
       return { index, centre: [centre.x, centre.y, centre.z], side: 2 * d * Math.tan(((lobe.fieldDeg / 2) * Math.PI) / 180) };
     });
     this.lobes = new RadioLobeLayer(atlas, texture, placements);

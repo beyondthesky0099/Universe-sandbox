@@ -39,6 +39,7 @@ export type CosmosLayer =
   | 'frbs'
   | 'planck'
   | 'erosita'
+  | 'giantRadio'
   | 'desi'
   | 'euclid'
   | 'gammaAgn'
@@ -187,9 +188,9 @@ export const GALAXY_BANDS: Record<string, GalaxyBandLook> = {
 
 export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
   radio: {
-    layers: ['radio', 'quasar', 'blazar', 'seyfert', 'frbs', 'laniakea', 'dark'],
+    layers: ['radio', 'giantRadio', 'quasar', 'blazar', 'seyfert', 'frbs', 'laniakea', 'dark'],
     galaxies: 0.25,
-    note: 'In radio the ordinary galaxies fade: what shines are the jets and lobes of black holes, in radio galaxies, quasars and blazars, and the fast radio bursts.',
+    note: 'In radio the ordinary galaxies fade: what shines are the jets and lobes of black holes, in radio galaxies (the giants LOFAR found among them, lobes millions of light-years long), quasars and blazars, and the fast radio bursts.',
   },
   hydrogen: {
     layers: ['web', 'laniakea', 'dark'],

@@ -458,6 +458,11 @@ SOFTWARE.
   - Cassiopeia A: NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: Robert A. Fesen (Dartmouth College, USA) and James Long (ESA/Hubble).
   - Crab Nebula (M1): NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Jellyfish Nebula (IC 443): KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block.
+  - Eskimo Nebula: NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF).
+  - Tycho's Supernova Remnant: NASA/ESA, CXO and P. Ruiz-Lapuente (University of Barcelona).
+  - Vela Supernova Remnant: ESO/VPHAS+ team. Acknowledgement: Cambridge Astronomical Survey Unit.
+  - Heart Nebula: T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA).
+  - Lobster Nebula: NASA, ESA and Jesús Maíz Apellániz (Instituto de Astrofísica de Andalucía, Spain). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Horsehead Nebula (B33): ESO.
   - M78: ESO/Igor Chekalin.
 - Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),

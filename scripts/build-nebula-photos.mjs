@@ -26,6 +26,7 @@
  * its entry in public/data/nebula-images.json. Run it after build-nebula-images.mjs.
  *
  *   NODE_USE_ENV_PROXY=1 node scripts/build-nebula-photos.mjs   (behind a proxy; plain node otherwise)
+ *   node scripts/build-nebula-photos.mjs "Saturn Nebula" ...       (only these; the others are kept)
  *
  * Downloads are cached in node_modules/.cache/nebula-photos/.
  */
@@ -37,6 +38,15 @@ import { bestPicture, correlate, D, download, highpass, mapping, MEDIA, pageInfo
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 1024;
+
+/**
+ * Placed by the archive coordinates alone: small planetary nebulae, which burn out to a blob on the
+ * survey plates, and X-ray pictures, which share nothing with the plates to match. (Hubble's
+ * pictures of the smallest planetary nebulae, a few arcseconds across, were tried and left out:
+ * they leave a box inside the plates' glare. So were pictures covering only a few per cent of a big
+ * nebula's field.)
+ */
+const TRUST = { trust: true };
 
 /**
  * Which photograph for which nebula (the name as in nebulae.json). Chosen for visible light where
@@ -58,6 +68,8 @@ const PHOTOS = [
   ['Cone Nebula', 'noir', 'noao-04493'],
   ['Running Chicken Nebula', 'eso', 'eso2320a'],
   ["Cat's Paw Nebula", 'eso', 'eso1003a'],
+  ['Lobster Nebula', 'hub', 'heic0619a'],
+  ['Heart Nebula', 'noir', 'noao-ic1805'],
   // Planetary nebulae
   ['Helix Nebula', 'eso', 'eso0907a'],
   ['Dumbbell Nebula (M27)', 'eso', 'eso9846a'],
@@ -67,9 +79,12 @@ const PHOTOS = [
   ['Little Dumbbell (M76)', 'hub', 'heic2408a'],
   ["Cat's Eye Nebula", 'hub', 'heic0414a'],
   ['Owl Nebula (M97)', 'noir', 'geminiann10008a'],
-  // Supernova remnants
+  ['Eskimo Nebula', 'hub', 'heic9910a', TRUST],
+  // Supernova remnants (Tycho's: Chandra's X-rays, with Hubble)
   ['Crab Nebula (M1)', 'hub', 'heic0515a'],
   ['Cassiopeia A', 'hub', 'heic0609a'],
+  ["Tycho's Supernova Remnant", 'hub', 'heic0415c', TRUST],
+  ['Vela Supernova Remnant', 'eso', 'eso2214a'],
   ['Cygnus Loop (Veil Nebula)', 'hub', 'heic0712g'],
   ['Jellyfish Nebula (IC 443)', 'noir', 'noao-ic443block2'],
   // Dark and reflection nebulae (a dark cloud's picture is used only when glowing gas lies
@@ -77,17 +92,21 @@ const PHOTOS = [
   ['Horsehead Nebula (B33)', 'eso', 'eso0202a'],
   ['M78', 'eso', 'eso1105a'],
 ];
+// Names on the command line: build only those, keeping the other photographs as they are.
+const only = process.argv.slice(2);
+for (const n of only) if (!PHOTOS.some(([name]) => name === n)) throw new Error(`Not in the list: ${n}`);
 
 const index = JSON.parse(readFileSync(join(root, 'public/data/nebula-images.json'), 'utf8'));
 const page0 = index.pages[0];
 const atlas = jpeg.decode(readFileSync(join(root, 'public/data', page0.file)), { useTArray: true, maxMemoryUsageInMB: 1024 });
 const photoDir = join(root, 'public/data/nebula-photos');
-rmSync(photoDir, { recursive: true, force: true });
+if (!only.length) rmSync(photoDir, { recursive: true, force: true });
 mkdirSync(photoDir, { recursive: true });
 const slug = (name) => name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 let total = 0;
 
-for (const [name, site, id] of PHOTOS) {
+for (const [name, site, id, opts = {}] of PHOTOS) {
+  if (only.length && !only.includes(name)) continue;
   const entry = index.images.find((e) => e.name === name && e.page === 0);
   if (!entry?.hd) throw new Error(`${name}: no survey picture (run build-nebula-images.mjs first)`);
   const info = await pageInfo(site, id);
@@ -132,7 +151,8 @@ for (const [name, site, id] of PHOTOS) {
     return correlate(dssHp, highpass(lum, M, mask)).r;
   };
   let best = { r: -2, parity: 1, rotSign: 1, fromTop: false, dx: 0, dy: 0 };
-  for (const fromTop of [false, true]) {
+  if (opts.trust) best.r = tryPlacement(best);
+  else for (const fromTop of [false, true]) {
     for (const parity of [1, -1]) {
       for (const rotSign of [1, -1]) {
         if (rotSign === -1 && Math.abs(Math.sin((180 - info.rotation) * D)) < 0.02) continue;
@@ -145,7 +165,7 @@ for (const [name, site, id] of PHOTOS) {
   const asGiven = best.parity === 1 && best.rotSign === 1;
   // Small shifts (up to 3% of the field) in case the reference pixel is off.
   const zero = best.r;
-  for (let dy = -8; dy <= 8; dy += 2) {
+  for (let dy = -8; dy <= 8 && !opts.trust; dy += 2) {
     for (let dx = -8; dx <= 8; dx += 2) {
       if (!dx && !dy) continue;
       const r = tryPlacement({ ...best, dx, dy });
@@ -251,10 +271,10 @@ for (const [name, site, id] of PHOTOS) {
   entry.photoCredit = info.credit;
   const line = `${name.padEnd(28)} ${site}/${id.padEnd(18)} match ${best.r.toFixed(2)} (unshifted ${zero.toFixed(2)}${asGiven ? '' : `, ${best.parity < 0 ? 'mirrored' : ''}${best.rotSign < 0 ? ' rotation reversed' : ''}`}${best.fromTop ? ', reference row from the top' : ''}${best.dx || best.dy ? `, shifted ${best.dx},${best.dy} px of ${M}` : ''}) covers ${((100 * covered) / disc).toFixed(0)}%  ${(bytes.length / 1024).toFixed(0)} KB`;
   console.log(line);
-  if (best.r < 0.2) console.warn(`  ⚠ ${name}: weak match with the survey plates; check the picture`);
+  if (best.r < 0.2 && !opts.trust) console.warn(`  ⚠ ${name}: weak match with the survey plates; check the picture`);
 }
 
 writeFileSync(join(root, 'public/data', page0.file), jpeg.encode({ data: atlas.data, width: atlas.width, height: atlas.height }, 82).data);
 index.photoSource = 'Observatory photographs (CC BY 4.0) from the image archives of ESO, ESA/Hubble, ESA/Webb and NSF NOIRLab, reprojected into the survey frame; credit lines in photoCredit.';
 writeFileSync(join(root, 'public/data/nebula-images.json'), JSON.stringify(index) + '\n');
-console.log(`${PHOTOS.length} photographs, ${(total / 1024 / 1024).toFixed(1)} MB`);
+console.log(`${only.length || PHOTOS.length} photographs, ${(total / 1024 / 1024).toFixed(1)} MB`);

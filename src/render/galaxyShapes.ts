@@ -30,6 +30,7 @@ const VERTEX = /* glsl */ `
   attribute vec4 iA;
   attribute vec4 iB;
   attribute vec4 iC;
+  attribute float iShow;
   uniform float uPxPerUnit;
   varying vec3 vRay;
   varying vec3 vCen;
@@ -40,6 +41,7 @@ const VERTEX = /* glsl */ `
   varying vec4 vA;
   varying vec4 vB;
   varying vec4 vC;
+  varying float vShow;
   varying float vPx;
   varying float vD;
   ${RELATIVITY_PARS}
@@ -66,6 +68,7 @@ const VERTEX = /* glsl */ `
     vA = iA;
     vB = iB;
     vC = iC;
+    vShow = iShow;
     gl_Position = projectionMatrix * vec4(p, 1.0);
   }
 `;
@@ -81,6 +84,7 @@ const FRAGMENT = /* glsl */ `
   varying vec4 vA;
   varying vec4 vB;
   varying vec4 vC;
+  varying float vShow;
   varying float vPx;
   varying float vD;
   ${RELATIVITY_PARS}
@@ -210,7 +214,7 @@ const FRAGMENT = /* glsl */ `
       L += T * e;
       T *= exp(-tau * vec3(1.0, 0.8, 0.55));
     }
-    L *= uGain * sb * fade;
+    L *= uGain * sb * fade * vShow;
     // Soft shoulder that keeps the hue: bright cores go pale, not flat white.
     float lum = dot(L, vec3(0.3, 0.5, 0.2));
     L /= 1.0 + 0.8 * lum;
@@ -222,6 +226,9 @@ const FRAGMENT = /* glsl */ `
 export class GalaxyShapes {
   readonly mesh: THREE.Mesh;
   private readonly material: THREE.ShaderMaterial;
+  /** How much of each galaxy is drawn (1; less where a real picture takes its place). */
+  private readonly show: THREE.InstancedBufferAttribute;
+  private readonly byName = new Map<string, number>();
 
   constructor(galaxies: LocalGalaxy[]) {
     const n = galaxies.length;
@@ -233,6 +240,7 @@ export class GalaxyShapes {
     const b = new Float32Array(n * 4);
     const c = new Float32Array(n * 4);
     galaxies.forEach((g, i) => {
+      if (!this.byName.has(g.name)) this.byName.set(g.name, i);
       const o = galaxyOrientation(g);
       const look = galaxyLook(g, o);
       center.set(galaxyCentre(g), i * 3);
@@ -255,6 +263,8 @@ export class GalaxyShapes {
     geo.setAttribute('iA', new THREE.InstancedBufferAttribute(a, 4));
     geo.setAttribute('iB', new THREE.InstancedBufferAttribute(b, 4));
     geo.setAttribute('iC', new THREE.InstancedBufferAttribute(c, 4));
+    this.show = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1);
+    geo.setAttribute('iShow', this.show);
     geo.instanceCount = n;
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERTEX,
@@ -274,6 +284,14 @@ export class GalaxyShapes {
   /** Brightness in a wavelength (sim/bandLayers.ts): scales the gain, 2.2 in visible light. */
   setBrightness(k: number): void {
     this.material.uniforms.uGain.value = 2.2 * k;
+  }
+
+  /** Draw a galaxy at `v` of its brightness (0 hides it), e.g. while a photograph replaces it. */
+  setShow(name: string, v: number): void {
+    const i = this.byName.get(name);
+    if (i === undefined || this.show.array[i] === v) return;
+    this.show.array[i] = v;
+    this.show.needsUpdate = true;
   }
 
   setPxPerUnit(v: number): void {

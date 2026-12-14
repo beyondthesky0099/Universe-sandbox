@@ -37,6 +37,7 @@ const COSMOS_CHECKS: [CosmosLayer, string][] = [
   ['frbs', 'opt-cosmos-frbs'],
   ['planck', 'opt-cosmos-planck'],
   ['desi', 'opt-cosmos-desi'],
+  ['euclid', 'opt-cosmos-euclid'],
   ['cmb', 'opt-cmb'],
 ];
 
@@ -193,6 +194,9 @@ export class WavelengthUI {
           break;
         case 'desi':
           c.setDesiVisible(on);
+          break;
+        case 'euclid':
+          c.setEuclidVisible(on);
           break;
         case 'cmb':
           c.setCmbVisible(on);

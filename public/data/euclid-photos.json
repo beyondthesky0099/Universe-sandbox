@@ -1,0 +1,133 @@
+{
+ "credit": "ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi (and T. Li for the Einstein ring); CC BY-SA 3.0 IGO. Via the CDS HiPS and hips2fits services.",
+ "photos": [
+  {
+   "name": "IC 342",
+   "slug": "ic-342",
+   "l": 138.1726,
+   "b": 10.5799,
+   "fov": 0.62,
+   "at": "IC0342",
+   "dims": [
+    "IC0342"
+   ],
+   "what": "The \"Hidden Galaxy\": a big spiral like ours, behind the Milky Way's dust, which Euclid's infrared eyes see through."
+  },
+  {
+   "name": "NGC 6822",
+   "slug": "ngc-6822",
+   "l": 25.3425,
+   "b": -18.3912,
+   "fov": 0.5,
+   "at": "NGC6822",
+   "dims": [
+    "NGC6822"
+   ],
+   "what": "Barnard's Galaxy, a dwarf irregular galaxy in the Local Group, full of young star clusters."
+  },
+  {
+   "name": "IC 10",
+   "slug": "ic-10",
+   "l": 118.959,
+   "b": -3.3275,
+   "fov": 0.3,
+   "at": "IC0010",
+   "dims": [
+    "IC0010"
+   ],
+   "what": "A starburst dwarf galaxy in the Local Group, forming stars faster than any other nearby, seen through the Milky Way's dust."
+  },
+  {
+   "name": "NGC 2403",
+   "slug": "ngc-2403",
+   "l": 150.5689,
+   "b": 29.1857,
+   "fov": 0.55,
+   "at": "NGC2403",
+   "dims": [
+    "NGC2403"
+   ],
+   "what": "A spiral galaxy in the M81 group, about 10 million light-years away."
+  },
+  {
+   "name": "Holmberg II",
+   "slug": "holmberg-ii",
+   "l": 144.2764,
+   "b": 32.6884,
+   "fov": 0.22,
+   "at": "HolmII",
+   "dims": [
+    "HolmII"
+   ],
+   "what": "A dwarf irregular galaxy in the M81 group, blown full of bubbles by its young stars' winds and supernovae."
+  },
+  {
+   "name": "NGC 6744",
+   "slug": "ngc-6744",
+   "l": 332.2241,
+   "b": -26.1465,
+   "fov": 0.45,
+   "at": "NGC6744",
+   "dims": [
+    "NGC6744"
+   ],
+   "what": "One of the galaxies most like the Milky Way: a big barred spiral, its dust lanes and star-forming arms sharp in Euclid's picture."
+  },
+  {
+   "name": "Dorado Group",
+   "slug": "dorado-group",
+   "l": 265.5184,
+   "b": -43.7462,
+   "fov": 0.45,
+   "at": "NGC1553",
+   "dims": [
+    "NGC1549",
+    "NGC1553"
+   ],
+   "what": "NGC 1549 and NGC 1553, two galaxies of the Dorado Group pulling on each other, with shells and streams of stars thrown out by past mergers."
+  },
+  {
+   "name": "Perseus Cluster",
+   "slug": "perseus-cluster",
+   "l": 150.2822,
+   "b": -13.3314,
+   "fov": 0.7,
+   "at": "NGC1275",
+   "dims": [],
+   "what": "The Perseus Cluster: 1,000 galaxies around NGC 1275, and more than 100,000 others far behind it, out to 10 billion light-years."
+  },
+  {
+   "name": "Abell 2390",
+   "slug": "abell-2390",
+   "l": 73.963,
+   "b": -27.8155,
+   "fov": 0.08,
+   "at": null,
+   "dims": [],
+   "what": "A galaxy cluster whose mass bends the light of galaxies far behind it into long arcs: a gravitational lens.",
+   "z": 0.228
+  },
+  {
+   "name": "Abell 2764",
+   "slug": "abell-2764",
+   "l": 316.0152,
+   "b": -67.1119,
+   "fov": 0.3,
+   "at": "Abell 2764",
+   "dims": [],
+   "what": "A galaxy cluster in the southern sky, seen in Euclid's early release."
+  },
+  {
+   "name": "Einstein ring in NGC 6505",
+   "slug": "einstein-ring-in-ngc-6505",
+   "l": 95.2053,
+   "b": 30.7257,
+   "fov": 0.012,
+   "at": "NGC6505",
+   "dims": [
+    "NGC6505"
+   ],
+   "what": "A perfect Einstein ring around the middle of NGC 6505: the light of a galaxy far behind it, 4.4 billion light-years away, bent all the way round by its gravity (O'Riordan et al. 2025)."
+  }
+ ]
+}

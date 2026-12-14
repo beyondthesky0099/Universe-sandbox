@@ -609,6 +609,12 @@ SOFTWARE.
   recommendations expressed in this material are those of the author(s) and do not necessarily
   reflect the views of the U.S. National Science Foundation, the U.S. Department of Energy, or any of
   the listed funding agencies.
+- Euclid pictures (`node scripts/build-euclid-photos.mjs`): ESA/Euclid/Euclid Consortium/NASA, image
+  processing by J.-C. Cuillandre (CEA Paris-Saclay) and G. Anselmi; the Einstein ring in NGC 6505 also
+  T. Li (O'Riordan et al. 2025, A&A 694, A145). **CC BY-SA 3.0 IGO.** The Euclid Early Release
+  Observations (Cuillandre et al. 2025, A&A 697, A6) and the Einstein ring, cut from the CDS HiPS
+  surveys (CDS/P/Euclid/ERO/color, CDS/P/Euclid/NGC6505-Einstein-Ring) with the CDS hips2fits service,
+  each sky background subtracted; positions from the CDS Sesame name resolver.
 - Planck SZ clusters (`node scripts/build-planck-clusters.mjs`): the second Planck catalogue of
   Sunyaev–Zel'dovich sources, PSZ2 (Planck Collaboration 2016, A&A 594, A27), through VizieR
   (J/A+A/594/A27), the clusters with a redshift and an SZ mass. Based on observations obtained with

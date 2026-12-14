@@ -1,7 +1,7 @@
 /**
  * A minimal FITS binary-table reader: the first BINTABLE extension of a file, read whole into
- * memory, with columns pulled out by name (big-endian, scalar columns only). Enough for survey
- * catalogues such as DESI's.
+ * memory, with columns pulled out by name (big-endian; numbers read from a column's first element,
+ * and text columns). Enough for survey catalogues such as DESI's and Fermi's.
  */
 import { readFileSync } from 'node:fs';
 
@@ -52,5 +52,12 @@ export function readFitsTable(path) {
     for (let r = 0; r < rows; r++) out[r] = read(data + r * rowBytes + c.offset);
     return out;
   };
-  return { rows, names: [...columns.keys()], column };
+  /** A text (A) column as trimmed strings. */
+  const text = (name) => {
+    const c = columns.get(name);
+    if (!c) throw new Error(`${path}: no column ${name}`);
+    if (c.type !== 'A') throw new Error(`${path}: column ${name} is of type ${c.type}`);
+    return Array.from({ length: rows }, (_, r) => buf.toString('latin1', data + r * rowBytes + c.offset, data + r * rowBytes + c.offset + c.repeat).replace(/\0.*$/s, '').trim());
+  };
+  return { rows, names: [...columns.keys()], column, text };
 }

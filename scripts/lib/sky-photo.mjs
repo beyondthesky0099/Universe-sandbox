@@ -57,7 +57,9 @@ export async function pageInfo(site, id) {
       .replace(/\(\s+/g, '(')
       .replace(/\s+\)/g, ')')
       .replace(/[\s;.]+$/, '')
-      .trim(),
+      .trim()
+      // Some archive pages leave a bracket open (NOIRLab's IC 1805): close it.
+      .replace(/^(.*)$/, (c) => c + ')'.repeat(Math.max(0, (c.match(/\(/g) ?? []).length - (c.match(/\)/g) ?? []).length))),
   };
 }
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nicerFor } from '../sim/nicer';
 import { beamHalfAngleDeg, compactness, displayPeriod, lightCylinderKm, NS_RADIUS_KM, polarCapAngle, pulsarParams, spinDownPower, type PulsarParams } from '../sim/neutronStar';
 
 /**
@@ -326,7 +327,8 @@ export class NeutronStarVisual {
       uniforms: {
         uView: { value: new THREE.Vector3(0, 0, 1) },
         uMag: { value: mag },
-        uU: { value: Math.min(0.49, compactness(mass)) },
+        // Light bending: with the size NICER measured, where it has.
+        uU: { value: Math.min(0.49, compactness(mass, nicerFor(name)?.radius)) },
         // Real caps are a few degrees across for ordinary pulsars; at least 4° so they show.
         uCap: { value: Math.max(polarCapAngle(this.params.period), (4 * Math.PI) / 180) },
         uFlash: { value: 0 },

@@ -21,6 +21,8 @@ export interface RadioLobe {
   fr?: 'I' | 'II';
   /** The survey the picture comes from ("NVSS 1.4 GHz"). */
   survey: string;
+  /** When the picture is LOFAR's: the survey the size and axis were measured on ("NVSS 1.4 GHz"). */
+  measured?: string;
   /** The picture's width, the lobes' largest angular size, and their axis (degrees; axis from galactic north towards increasing longitude). */
   fieldDeg: number;
   lasDeg: number;

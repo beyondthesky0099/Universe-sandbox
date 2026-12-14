@@ -23,6 +23,7 @@ const CRAFT = [
   ['-98', 'New Horizons', 'Launched 2006. Flew past Pluto in 2015 and the Kuiper belt object Arrokoth in 2019.'],
   ['-96', 'Parker Solar Probe', 'Launched 2018. Dives through the Sun’s corona; the fastest human-made object.'],
   ['-170', 'James Webb Space Telescope', 'Launched 2021. Infrared observatory orbiting the Sun–Earth L2 point, 1.5 million km from Earth.'],
+  ['-211', 'Nancy Grace Roman Space Telescope', 'Launched 2026. NASA’s wide-field infrared survey telescope, orbiting the Sun–Earth L2 point near Webb; its camera sees 100 times more sky at once than Hubble’s.'],
   ['-61', 'Juno', 'Launched 2011. Orbiting Jupiter since 2016.'],
   ['-159', 'Europa Clipper', 'Launched 2024. On its way to Jupiter’s moon Europa (arrival 2030).'],
   ['-28', 'JUICE', 'ESA’s Jupiter Icy Moons Explorer, launched 2023 (arrival 2031).'],

@@ -81,7 +81,7 @@ describe('nebula images (DSS via SkyView)', () => {
     // Hα glow of HII regions; starlight scattered by dust in the Iris and NGC 2023. (Nebulae
     // with an observatory photograph have it on their tile instead: the plate colours are
     // checked on ones without.)
-    for (const name of ['Heart Nebula', 'Soul Nebula', 'NGC 3603']) {
+    for (const name of ['Soul Nebula', 'NGC 3603', "Elephant's Trunk Nebula"]) {
       expect(atlas.images.find((i) => i.name === name)?.photo, name).toBeUndefined();
       expect(colour(name), name).toBeGreaterThan(1.3);
     }

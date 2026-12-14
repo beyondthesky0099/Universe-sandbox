@@ -1,0 +1,97 @@
+{
+ "source": "NASA release 26-101 (7 December 2026), placed by matching stars to 2MASS (VizieR II/246)",
+ "photos": [
+  {
+   "name": "Fornax A",
+   "slug": "fornax-a",
+   "ra": 50.65932,
+   "dec": -37.23606,
+   "pa": 302.99,
+   "w": 0.7094,
+   "h": 0.3987,
+   "at": "NGC1316",
+   "dims": [
+    "NGC1316",
+    "NGC1317"
+   ],
+   "what": "The giant galaxy NGC 1316, 65 million light-years away, wrapped in faint shells of stars from a merger that began about 3 billion years ago, with the spiral NGC 1317 beside it. Roman took the whole scene in one frame in 9 hours.",
+   "credit": "NASA, STScI, Caltech/IPAC; image processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA Goddard)",
+   "stars": 219
+  },
+  {
+   "name": "Abell 3128",
+   "slug": "abell-3128",
+   "ra": 52.65554,
+   "dec": -52.59287,
+   "pa": 284.52,
+   "w": 0.7423,
+   "h": 0.4172,
+   "at": null,
+   "dims": [],
+   "z": 0.06,
+   "what": "A cluster of a few hundred galaxies 800 million light-years away, with hundreds of thousands of more distant galaxies behind it and Milky Way stars, with their spikes, in front.",
+   "credit": "NASA, Caltech/IPAC, STScI; image processing: Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Joseph DePasquale (STScI), Dario Fadda (STScI), Vihang Mehta (Caltech/IPAC), Maxime Rizzo (NASA-GSFC)",
+   "stars": 272
+  },
+  {
+   "name": "Orion Nebula",
+   "slug": "orion",
+   "ra": 83.85387,
+   "dec": -5.41675,
+   "pa": 29.89,
+   "w": 1.5531,
+   "h": 0.873,
+   "at": null,
+   "dims": [],
+   "local": true,
+   "what": "The Orion Nebula, 1,500 light-years away in Orion's sword: a nursery of stars and planets, from eight Roman fields of view stitched together.",
+   "credit": "NASA, STScI, Caltech/IPAC; image processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA Goddard)",
+   "stars": 240
+  },
+  {
+   "name": "Carina Nebula: Gum 31",
+   "slug": "carina",
+   "ra": 159.55439,
+   "dec": -58.57608,
+   "pa": 79.72,
+   "w": 1.1855,
+   "h": 0.6664,
+   "at": null,
+   "dims": [],
+   "local": true,
+   "what": "Part of the Carina Nebula Complex: massive stars near the middle have blown the bubble Gum 31 with their radiation. From a billion-pixel mosaic Roman took in 9 hours.",
+   "credit": "NASA, STScI, Caltech/IPAC; image processing: Joseph DePasquale (STScI), Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA Goddard)",
+   "stars": 278
+  },
+  {
+   "name": "Large Magellanic Cloud",
+   "slug": "lmc",
+   "ra": 80.3362,
+   "dec": -69.50625,
+   "pa": 82.14,
+   "w": 1.1318,
+   "h": 0.6362,
+   "at": null,
+   "dims": [],
+   "local": true,
+   "what": "The bar of the Large Magellanic Cloud, 160,000 light-years away: part of a picture with 10 to 15 million stars, dense star clusters and galaxies far behind.",
+   "credit": "NASA, STScI, Caltech/IPAC; image processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA Goddard)",
+   "stars": 235
+  },
+  {
+   "name": "Milky Way core",
+   "slug": "galactic-centre",
+   "ra": 267.03441,
+   "dec": -28.96302,
+   "pa": 120.5,
+   "w": 2.6132,
+   "h": 1.4689,
+   "at": null,
+   "dims": [],
+   "local": true,
+   "what": "The crowded core of the Milky Way, 26,000 light-years away, seen through its dust in the infrared: part of a mosaic of 28 Roman fields of view and 300 million stars.",
+   "credit": "NASA, STScI, Caltech/IPAC; image processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA Goddard)",
+   "stars": 256
+  }
+ ]
+}

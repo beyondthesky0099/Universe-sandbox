@@ -1,0 +1,55 @@
+{
+ "credit": "EHT Collaboration (CC BY 4.0), via ESO",
+ "targets": {
+  "M87*": {
+   "ringMicroArcsec": 42,
+   "ringError": 3,
+   "massSuns": 6500000000,
+   "distanceLy": 55000000
+  },
+  "Sgr A*": {
+   "ringMicroArcsec": 51.8,
+   "ringError": 2.3,
+   "massSuns": 4000000,
+   "distanceLy": 27000
+  }
+ },
+ "images": [
+  {
+   "slug": "m87",
+   "target": "M87*",
+   "title": "M87* (2019)",
+   "file": "data/eht/m87.jpg",
+   "what": "The first picture of a black hole, released on 10 April 2019 from observations in April 2017: the 6.5-billion-Sun black hole at the heart of the galaxy M87, 55 million light-years away. The ring is hot gas whose light is bent around the hole; the dark centre is its shadow. The ring's bottom is brighter because the gas there moves towards us at a good fraction of the speed of light.",
+   "paper": "Event Horizon Telescope Collaboration 2019, ApJL 875, L1",
+   "url": "https://www.eso.org/public/images/eso1907a/"
+  },
+  {
+   "slug": "m87-polarised",
+   "target": "M87*",
+   "title": "M87* in polarised light (2021)",
+   "file": "data/eht/m87-polarised.jpg",
+   "what": "The same black hole in polarised light: the lines trace the direction in which the light's waves vibrate, set by magnetic fields around the hole. The fields are strong enough to push back on the infalling gas, and may launch M87's jet, which stretches 5,000 light-years.",
+   "paper": "Event Horizon Telescope Collaboration 2021, ApJL 910, L12",
+   "url": "https://www.eso.org/public/images/eso2105a/"
+  },
+  {
+   "slug": "sgra",
+   "target": "Sgr A*",
+   "title": "Sgr A* (2022)",
+   "file": "data/eht/sgra.jpg",
+   "what": "The Milky Way's own black hole, released on 12 May 2022: 4 million Suns, 27,000 light-years away at the centre of our galaxy. It is 1,600 times lighter than M87*, so its gas circles it in minutes instead of days and the picture changed during each night; this is an average of thousands of images. Its ring is the same size on the sky as M87*'s, because it is that much closer.",
+   "paper": "Event Horizon Telescope Collaboration 2022, ApJL 930, L12",
+   "url": "https://www.eso.org/public/images/eso2208-eht-mwa/"
+  },
+  {
+   "slug": "sgra-polarised",
+   "target": "Sgr A*",
+   "title": "Sgr A* in polarised light (2024)",
+   "file": "data/eht/sgra-polarised.jpg",
+   "what": "Sgr A* in polarised light, released in March 2024: strong, ordered magnetic fields spiral around it in a pattern strikingly like M87*'s, though one hole is 1,600 times heavier. Sgr A* may have a faint jet of its own that hasn't been seen.",
+   "paper": "Event Horizon Telescope Collaboration 2024, ApJL 964, L25",
+   "url": "https://www.eso.org/public/images/eso2406a/"
+  }
+ ]
+}

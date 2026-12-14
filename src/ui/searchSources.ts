@@ -9,6 +9,7 @@ import type { Eclipse } from '../sim/eclipse';
 import type { ExoCatalog } from '../sim/exoplanets';
 import type { Flyby } from '../sim/flybys';
 import { euclidWidth, type EuclidPhoto } from '../sim/euclidPhotos';
+import { romanAsMapPhoto, romanSkyFrame, type RomanPhoto } from '../sim/romanPhotos';
 import { comovingDistance } from '../sim/cosmology';
 import { agnNucleusLabel, agnTypeLabel, COSMIC_STRUCTURES, displayName, isFamous, type LocalGalaxy } from '../sim/galaxies';
 import type { GwEvent } from '../sim/gwEvents';
@@ -285,13 +286,31 @@ export function euclidEntries(photos: EuclidPhoto[]): SearchEntry[] {
     return {
       name: p.name,
       aliases: p.dims.length > 1 ? p.dims.map((n) => n.replace(/^([A-Z]+)0*(\d)/, '$1 $2')) : /Einstein/.test(p.name) ? ['Einstein ring'] : undefined,
-      kind: 'Euclid picture',
+      kind: `${p.by ?? 'Euclid'} picture`,
       detail: p.what,
       rank: 75,
       // Close enough that the picture fills most of the view.
       action: p.at ? { type: 'galaxy', name: p.at } : { type: 'cosmos', l: p.l, b: p.b, dMpc: d, viewMpc: euclidWidth(p, d) * 1.15 },
     };
   });
+}
+
+/**
+ * Roman's first pictures (sim/romanPhotos.ts): the galaxies fly to them in the Universe map, the
+ * Milky Way's own (Orion, Carina, the Galactic centre, the LMC) turn to them in the Sky view.
+ */
+export function romanEntries(photos: RomanPhoto[]): SearchEntry[] {
+  const local = photos.filter((p) => p.local);
+  return [
+    ...euclidEntries(photos.filter((p) => !p.local).map(romanAsMapPhoto)),
+    ...local.map((p) => ({
+      name: `${p.name} (Roman)`,
+      kind: 'Roman picture',
+      detail: p.what,
+      rank: 70,
+      action: { type: 'sky' as const, v: romanSkyFrame(p).v, radiusDeg: Math.max(p.w, p.h) / 2 },
+    })),
+  ];
 }
 
 export function structureEntries(): SearchEntry[] {
@@ -409,7 +428,13 @@ export function activityEntries(opts: {
     ...opts.presets.map((p): SearchEntry => ({ name: p.name, kind: 'Scenario', detail: short(p.description), rank: 45, action: { type: 'preset', id: p.id } })),
     ...opts.lessons.map((l): SearchEntry => ({ name: l.title, kind: 'Lesson', detail: short(l.summary), rank: 35, action: { type: 'lesson', id: l.id } })),
     ...opts.challenges.map((c): SearchEntry => ({ name: c.title, kind: 'Challenge', detail: short(c.summary), rank: 35, action: { type: 'challenge', id: c.id } })),
-    ...opts.gw.map((e, i): SearchEntry => ({ name: e.name, kind: 'Gravitational waves', detail: `${e.kind === 'BBH' ? 'two black holes' : e.kind === 'BNS' ? 'two neutron stars' : 'a neutron star and a black hole'} · ${e.date}`, rank: 40, action: { type: 'gw', index: i } })),
+    ...opts.gw.map((e, i): SearchEntry => ({
+      name: e.name,
+      kind: 'Gravitational waves',
+      detail: `${e.kind === 'BBH' ? 'two black holes' : e.kind === 'BNS' ? 'two neutron stars' : 'a neutron star and a black hole'} · ${e.date}${e.group && e.group !== 'Famous' ? ` · ${e.group.split(' ')[0]}` : ''}`,
+      rank: e.group && e.group !== 'Famous' ? 20 : 40,
+      action: { type: 'gw', index: i },
+    })),
     ...opts.flybys.map((f, i): SearchEntry => ({ name: `${f.name} flyby`, aliases: [f.name, f.des], kind: 'Asteroid flyby', detail: `closest to Earth ${f.date.slice(0, 11)}`, rank: 25, action: { type: 'flyby', index: i } })),
     ...opts.voyager.map((e, i): SearchEntry => ({ name: `${e.craft} at ${e.planet}`, aliases: [e.craft], kind: 'Spacecraft flyby', detail: e.closestUtc.slice(0, 10), rank: 30, action: { type: 'voyager', index: i } })),
     ...opts.eclipses.map((e, i): SearchEntry => ({ name: `${e.type[0].toUpperCase()}${e.type.slice(1)} solar eclipse ${e.date}`, aliases: [`eclipse ${e.date}`, `${e.date} eclipse`], kind: 'Eclipse', detail: 'watch it from anywhere on Earth', rank: 30, action: { type: 'eclipse', index: i } })),

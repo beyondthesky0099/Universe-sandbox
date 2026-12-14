@@ -4,6 +4,7 @@ import { WEBB_ATMOSPHERES } from '../sim/jwstAtmospheres';
 import { esiLabel, exoplanetArchiveUrl, planetFacts, wikipediaUrl } from '../sim/planetFacts';
 import { horizonRadius, iscoRadius, radiativeEfficiency } from '../sim/kerr';
 import { neutronFacts } from '../sim/neutronStar';
+import { ehtImageFor, loadEht, shadowDiameterKm, type EhtData, type EhtImage } from '../sim/eht';
 import { stellarFlux } from '../sim/climate';
 import { isCompact, mainSequenceLifetime, type Body } from '../sim/body';
 import { isTidallyLocked, nearResonance, orbitalPeriod } from '../sim/analysis';
@@ -21,6 +22,57 @@ import type { App } from '../app';
 /** The selected body's panel: facts, alerts, the "More about" section, forecasts and probe burns. */
 export class BodyPanelUI {
   constructor(private readonly app: App) {}
+
+  // ---------------------------------------------------------------------------
+  // The Event Horizon Telescope's real pictures, next to a simulated black hole
+
+  private eht?: EhtData;
+  private ehtBody?: number;
+
+  /** Show the card for a black hole (once per selection), with its own picture first where there is one. */
+  private updateEht(body: Body, hole: boolean): void {
+    $('eht-card').classList.toggle('hidden', !hole);
+    if (!hole) {
+      this.ehtBody = undefined;
+      return;
+    }
+    if (!this.eht) {
+      void loadEht()
+        .then((d) => {
+          this.eht = d;
+          this.ehtBody = undefined;
+        })
+        .catch(() => $('eht-card').classList.add('hidden'));
+      return;
+    }
+    if (this.ehtBody === body.id) return;
+    this.ehtBody = body.id;
+    const first = ehtImageFor(body.name, this.eht.images);
+    $('eht-thumbs').innerHTML = this.eht.images
+      .map((im) => `<button type="button" data-eht="${im.slug}" title="${escapeHtml(im.title)}"><img src="${import.meta.env.BASE_URL}${im.file}" alt="${escapeHtml(im.title)}" loading="lazy" /></button>`)
+      .join('');
+    $('eht-thumbs').onclick = (e) => {
+      const slug = (e.target as HTMLElement).closest<HTMLElement>('[data-eht]')?.dataset.eht;
+      const im = this.eht?.images.find((i) => i.slug === slug);
+      const b = this.app.selectedBody();
+      if (im && b) this.showEht(im, b);
+    };
+    if (first) this.showEht(first, body);
+  }
+
+  private showEht(im: EhtImage, body: Body): void {
+    if (!this.eht) return;
+    const img = $<HTMLImageElement>('eht-img');
+    img.src = `${import.meta.env.BASE_URL}${im.file}`;
+    img.alt = im.title;
+    for (const b of $('eht-thumbs').querySelectorAll<HTMLElement>('[data-eht]')) b.setAttribute('aria-pressed', String(b.dataset.eht === im.slug));
+    const t = this.eht.targets[im.target];
+    const km = (x: number) =>
+      x >= 1e9 ? `${fmt(x / 1.496e8)} AU` : x >= 1e6 ? `${Number((x / 1e6).toPrecision(2))} million km (${fmt(x / 1.496e8)} AU)` : `${Math.round(x).toLocaleString('en-US')} km`;
+    const ring = `The ring measures ${t.ringMicroArcsec} ± ${t.ringError} micro-arcseconds across, about the size of a doughnut on the Moon seen from Earth; general relativity predicts a shadow of ${km(shadowDiameterKm(t.massSuns))} for ${im.target}'s mass, which fits.`;
+    const own = /sgr\s*a|m87/i.test(body.name) ? '' : ` This black hole's shadow (${fmt(body.mass)} M☉) would be ${km(shadowDiameterKm(body.mass))} across.`;
+    $('eht-caption').innerHTML = `<b>${escapeHtml(im.title)}.</b> ${escapeHtml(im.what)} ${escapeHtml(ring)}${escapeHtml(own)} <a href="${im.url}" target="_blank" rel="noopener">${escapeHtml(im.paper)}</a>.`;
+  }
 
   updateForecast(): void {
     const body = this.app.selectedBody();
@@ -236,6 +288,7 @@ export class BodyPanelUI {
       if (document.activeElement !== spinSlider) spinSlider.value = String(a);
       $('bh-spin-out').textContent = a.toFixed(2);
     }
+    this.updateEht(body, hole);
     if (body.kind === 'neutron') facts.push(...neutronFacts(body));
     $('pulsar-row').classList.toggle('hidden', body.kind !== 'neutron');
     if (isStar && this.app.sim.canSupernova(body)) {

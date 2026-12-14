@@ -27,6 +27,9 @@ import type { Grb } from '../sim/grbs';
 import type { JwstGalaxies, LittleRedDots } from '../sim/jwstGalaxies';
 import type { PlanckCluster } from '../sim/planckClusters';
 import type { DesiSample } from '../sim/desi';
+import type { FermiAgn } from '../sim/fermi';
+import type { ErositaClusters } from '../sim/erositaClusters';
+import type { GiantRadioGalaxies } from '../sim/giantRadioGalaxies';
 import { LocalStructures } from './localStructures';
 import type { LqgQuasar } from '../sim/structures';
 import { BulletCluster } from './bulletCluster';
@@ -371,6 +374,25 @@ export class CosmosView {
     this.cosmicShapes.setDesiVisible(on);
   }
 
+  setErositaClusters(data: ErositaClusters): void {
+    this.cosmicShapes.setErositaClusters(data);
+  }
+  setGiantRadioGalaxies(data: GiantRadioGalaxies): void {
+    this.cosmicShapes.setGiantRadioGalaxies(data);
+  }
+  setGiantRadioVisible(on: boolean): void {
+    this.cosmicShapes.setGiantRadioVisible(on);
+  }
+  setErositaVisible(on: boolean): void {
+    this.cosmicShapes.setErositaVisible(on);
+  }
+  setFermi(list: FermiAgn[]): void {
+    this.cosmicShapes.setFermi(list);
+  }
+  setFermiVisible(on: boolean): void {
+    this.cosmicShapes.setFermiVisible(on);
+  }
+
   /** DESI's thin slice instead of its whole survey; turning it on flies out to see it face-on. */
   showDesiSlice(on: boolean): void {
     this.cosmicShapes.setDesiSlice(on);
@@ -508,7 +530,7 @@ export class CosmosView {
       const host = lobeHost(lobe, this.local);
       const centre = host ? this.position(this.local.indexOf(host)) : new THREE.Vector3(...galacticToCosmos(lobe.l, lobe.b, comovingDistance(lobe.z)));
       const d = centre.length();
-      if (host) host.radioLobes = { sizeKpc: lobeSizeKpc(lobe, host.zd ? undefined : host.d), lasDeg: lobe.lasDeg, survey: lobe.survey, fr: lobe.fr, ref: lobe.sizeRef };
+      if (host) host.radioLobes = { sizeKpc: lobeSizeKpc(lobe, host.zd ? undefined : host.d), lasDeg: lobe.lasDeg, survey: lobe.survey, measured: lobe.measured, fr: lobe.fr, ref: lobe.sizeRef };
       return { index, centre: [centre.x, centre.y, centre.z], side: 2 * d * Math.tan(((lobe.fieldDeg / 2) * Math.PI) / 180) };
     });
     this.lobes = new RadioLobeLayer(atlas, texture, placements);
@@ -727,7 +749,7 @@ export class CosmosView {
     return best;
   }
 
-  /** Lay in Euclid's pictures, each at the distance of the map entry it shows. */
+  /** Lay in Euclid's (and Roman's) pictures, each at the distance of the map entry it shows. */
   setEuclidPhotos(photos: EuclidPhoto[], baseUrl: string): void {
     this.euclid.set(photos, baseUrl, (name) => {
       const i = this.indexOf(name);
@@ -743,7 +765,7 @@ export class CosmosView {
     for (const { photo, centre, width } of this.euclid.photos) {
       const g = photo.at ? this.local[this.indexOf(photo.at)] : undefined;
       if (g && photo.dims.length === 1 && isFamous(g)) continue;
-      const sprite = textSprite(`${photo.name} (Euclid)`, '#9fe3d6', 0.75);
+      const sprite = textSprite(`${photo.name} (${photo.by ?? 'Euclid'})`, photo.by === 'Roman' ? '#c3b5ff' : '#9fe3d6', 0.75);
       sprite.position.copy(centre);
       sprite.userData.goto = { distance: this.euclidDistance(width) };
       sprite.userData.priority = 78;
@@ -753,8 +775,9 @@ export class CosmosView {
     }
   }
 
-  setEuclidVisible(on: boolean): void {
-    this.euclid.setVisible(on);
+  /** Show or hide Euclid's pictures, or another source's ('Roman'). */
+  setEuclidVisible(on: boolean, by = 'Euclid'): void {
+    this.euclid.setVisible(on, by);
   }
 
   /** Distance at which a picture `width` across fills most of the view. */

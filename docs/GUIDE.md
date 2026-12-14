@@ -275,7 +275,7 @@ Each takes a minute or two. Use 🔍 search to find the names.
 | --- | --- | --- | --- |
 | Planets, moons, dwarf planets, comets | all major bodies, 28 moons | Sandbox | JPL Horizons |
 | Asteroids, Trojans, Kuiper belt objects | 4,000 | Solar System scenes | JPL Small-Body Database |
-| Spacecraft | 16 missions | Solar System on their dates | JPL Horizons |
+| Spacecraft | 17 missions | Solar System on their dates | JPL Horizons |
 | Exoplanet systems | 4,847 systems, 6,451 planets | Real data pane → Exoplanets; Galaxy Map | NASA Exoplanet Archive |
 | Stars near the Sun | 319 within 33 ly; 44,500 within 326 ly; 61,673 bright | Real data; Galaxy Map | HYG, Gaia DR3 |
 | Star clusters | 7,193 | Galaxy Map, Sky | Hunt & Reffert 2023, Harris |

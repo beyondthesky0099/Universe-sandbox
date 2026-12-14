@@ -213,9 +213,9 @@ important ones stay and the rest fade out until you zoom in and there's room for
   else uses mass–radius relations for its kind, down to a black hole's Schwarzschild radius.
   Mergers, fragments and supernova remnants keep real sizes, and collisions only happen at
   true contact. **Solar System (true scale)** adds the 12 largest moons to the whole system.
-- **Real spacecraft:** 16 missions from JPL Horizons appear at their true positions on any
+- **Real spacecraft:** 17 missions from JPL Horizons appear at their true positions on any
   date they were flying: Voyager 1 and 2, Pioneer 10 and 11, New Horizons, Parker Solar Probe,
-  JWST, Europa Clipper, JUICE, Lucy, BepiColombo, Psyche, and the historical Cassini, Galileo,
+  JWST, the Nancy Grace Roman Space Telescope (at the Sun–Earth L2 point since December 2026), Europa Clipper, JUICE, Lucy, BepiColombo, Psyche, and the historical Cassini, Galileo,
   Juno and Rosetta. Pick 1989 to catch Voyager 2 at Neptune, or 2015 for New Horizons at
   Pluto. They're drawn as cyan diamonds and can be steered with the transfer planner.
 - **Real moon systems at true scale:** Earth & Moon, Mars, Jupiter, Saturn, Uranus, Neptune and
@@ -548,6 +548,28 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
   - The Einstein ring in NGC 6505: the light of a galaxy far behind it (4.4 billion light-years away), bent into a perfect ring.
 - Euclid's dark-matter maps from weak lensing aren't public yet: its first data release (November 2026) left out weak lensing, which is due in June 2027. Its quick and first releases also carry a non-commercial licence, so they're left out.
 - Toggle: "Euclid pictures" on the Universe tab (also in the visible and near-infrared views).
+
+### Roman's first pictures
+
+The Nancy Grace Roman Space Telescope launched on 30 August 2026 and released its first pictures
+on 7 December 2026. Roman sees in the infrared, and its camera takes in 100 times more sky at once
+than Hubble's.
+
+- **In the Universe view:** two of the pictures are of galaxies, and they are laid in where they
+  belong, like Euclid's. Fornax A (NGC 1316) is a giant galaxy wrapped in shells of stars from an
+  old merger, and Abell 3128 is a galaxy cluster 800 million light-years away. Fly to one from
+  Earth's side and the picture takes over. Toggle: "Roman pictures" in the Universe's Layers pane.
+- **In the Sky tab:** every picture is pinned to the sky at its true size, at the right angle.
+  The *In the sky* pane lists them: pick one to turn to it. They show only when the sky is dark.
+  Toggle: "Show them in the sky".
+- **Placed by their stars:** NASA's images carry no sky coordinates, so each one was matched star
+  for star against the 2MASS infrared catalogue to find its centre, its tilt and its size. A
+  picture is kept only if at least 100 of its stars line up with 2MASS.
+- **In the Solar System:** Roman itself is one of the real spacecraft, at the Sun–Earth L2 point
+  near Webb. In enlarged-size scenes it hides inside the drawn Earth, as Webb does; switch to true
+  scale to see it.
+- Roman's surveys and catalogues aren't public yet. Science operations begin in January 2027, and
+  NASA says the data will be made public as soon as it's processed.
 
 ### Layers: turn surveys on and off
 Both maps have a **🧩 Layers** pane with every survey and catalogue as a checkbox, grouped by
@@ -1528,6 +1550,17 @@ change; a test checks they are current.
   Observations (Cuillandre et al. 2025, A&A 697, A6) and the Einstein ring, cut from the CDS HiPS
   surveys (CDS/P/Euclid/ERO/color, CDS/P/Euclid/NGC6505-Einstein-Ring) with the CDS hips2fits service,
   each sky background subtracted; positions from the CDS Sesame name resolver.
+- Roman pictures (`python3 scripts/build-roman-photos.py`, needs `pip install numpy scipy pillow
+  astroalign`): the Nancy Grace Roman Space Telescope's first images, NASA release 26-101
+  (7 December 2026). Credit: NASA, STScI, Caltech/IPAC; image processing by Joseph DePasquale,
+  Alyssa Pagan (STScI), Robert Hurt, Vihang Mehta (Caltech/IPAC), Dario Fadda (STScI) and Maxime
+  Rizzo (NASA Goddard). NASA images are not copyrighted and are used under NASA's media usage
+  guidelines (no endorsement implied). Placed on the sky by matching their stars to the 2MASS All-Sky
+  Catalog of Point Sources (Cutri et al. 2003, VizieR II/246) with astroalign (Beroiz et al. 2020,
+  Astronomy and Computing 32, 100384). This publication makes use of data products from the Two
+  Micron All Sky Survey, which is a joint project of the University of Massachusetts and the
+  Infrared Processing and Analysis Center/California Institute of Technology, funded by the
+  National Aeronautics and Space Administration and the National Science Foundation.
 - Planck SZ clusters (`node scripts/build-planck-clusters.mjs`): the second Planck catalogue of
   Sunyaev–Zel'dovich sources, PSZ2 (Planck Collaboration 2016, A&A 594, A27), through VizieR
   (J/A+A/594/A27), the clusters with a redshift and an SZ mass. Based on observations obtained with

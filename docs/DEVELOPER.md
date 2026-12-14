@@ -189,7 +189,7 @@ re-runs are fast. Run one with `node scripts/<name>.mjs`.
 | --- | --- | --- |
 | `build-solar-system.mjs` | planets, dwarf planets, moons, comets | JPL Horizons |
 | `build-small-bodies.mjs` | 4,000 asteroids, Trojans, Kuiper belt objects | JPL Small-Body Database |
-| `build-spacecraft.mjs` | 16 missions' trajectories | JPL Horizons |
+| `build-spacecraft.mjs` | 17 missions' trajectories | JPL Horizons |
 | `build-voyager.mjs` | the Voyager planetary encounters | JPL Horizons |
 | `build-flybys.mjs` | upcoming asteroid close approaches | JPL CAD API + Horizons |
 | `build-halley.mjs` | Halley's 2061 return | JPL Horizons |

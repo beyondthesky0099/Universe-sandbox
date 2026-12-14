@@ -19,6 +19,22 @@ interface Item {
   opacity: number;
 }
 
+/** A soft-edged rectangle (alpha map), for pictures that aren't square: only the edges fade. */
+function rectTexture(): THREE.Texture {
+  const n = 128;
+  const data = new Uint8Array(n * n * 4);
+  const fade = (t: number) => THREE.MathUtils.smoothstep(Math.min(t, 1 - t), 0, 0.06);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const a = Math.round(255 * fade((i + 0.5) / n) * fade((j + 0.5) / n));
+      data.set([a, a, a, 255], (j * n + i) * 4);
+    }
+  const t = new THREE.DataTexture(data, n, n);
+  t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
 /** A soft round window (alpha map): the picture fades out well inside its square. */
 function edgeTexture(): THREE.Texture {
   const n = 128;
@@ -38,8 +54,10 @@ function edgeTexture(): THREE.Texture {
 export class EuclidPhotos {
   readonly group = new THREE.Group();
   private items: Item[] = [];
-  private on = true;
+  /** Whose pictures are hidden ('Euclid', 'Roman'). */
+  private readonly hidden = new Set<string>();
   private readonly edge = edgeTexture();
+  private readonly rect = rectTexture();
   private readonly loader = new THREE.TextureLoader();
 
   /** `locate` gives a map entry's position, for pictures laid in at its distance. */
@@ -58,23 +76,28 @@ export class EuclidPhotos {
       const dir = new THREE.Vector3(...galacticToCosmos(photo.l, photo.b, 1));
       const l = (photo.l * Math.PI) / 180;
       const b = (photo.b * Math.PI) / 180;
-      // Galactic east (+l) and north (+b) on the sky, in the map's frame (as galacticToCosmos).
-      const east = new THREE.Vector3(-Math.sin(l), 0, -Math.cos(l));
-      const north = new THREE.Vector3(-Math.sin(b) * Math.cos(l), Math.cos(b), Math.sin(b) * Math.sin(l));
+      // The picture's up on the sky: galactic north (+b), or towards the point given, in the map's
+      // frame (as galacticToCosmos).
+      const up = photo.up
+        ? new THREE.Vector3(...galacticToCosmos(photo.up[0], photo.up[1], 1)).addScaledVector(dir, -1)
+        : new THREE.Vector3(-Math.sin(b) * Math.cos(l), Math.cos(b), Math.sin(b) * Math.sin(l));
+      up.addScaledVector(dir, -up.dot(dir)).normalize();
+      // Seen from Earth, east is to the left of up: the picture's x runs west.
+      const west = new THREE.Vector3().crossVectors(dir, up).normalize();
       const width = euclidWidth(photo, d);
+      const height = photo.h ? euclidWidth({ fov: photo.h }, d) : width;
       const centre = dir.clone().multiplyScalar(d);
-      // Seen from Earth, galactic east is to the left: the picture's x runs west.
       const geo = new THREE.BufferGeometry();
-      const corner = (u: number, v: number) => centre.clone().addScaledVector(east, -(u - 0.5) * width).addScaledVector(north, (v - 0.5) * width);
+      const corner = (u: number, v: number) => centre.clone().addScaledVector(west, (u - 0.5) * width).addScaledVector(up, (v - 0.5) * height);
       const pts = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)];
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap((p) => p.toArray()), 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
       geo.setIndex([0, 1, 2, 0, 2, 3]);
-      const map = this.loader.load(`${baseUrl}data/euclid/${photo.slug}.jpg`);
+      const map = this.loader.load(`${baseUrl}data/${photo.src ?? `euclid/${photo.slug}.jpg`}`);
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = 4;
       // Drawn over the map's points (not added to them): the picture has its own stars and galaxies.
-      const mat = new THREE.MeshBasicMaterial({ map, alphaMap: this.edge, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
+      const mat = new THREE.MeshBasicMaterial({ map, alphaMap: photo.h ? this.rect : this.edge, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.frustumCulled = false;
       mesh.renderOrder = 7;
@@ -84,8 +107,10 @@ export class EuclidPhotos {
     }
   }
 
-  setVisible(on: boolean): void {
-    this.on = on;
+  /** Show or hide one source's pictures ('Euclid' or 'Roman'). */
+  setVisible(on: boolean, by = 'Euclid'): void {
+    if (on) this.hidden.delete(by);
+    else this.hidden.add(by);
   }
 
   /** The picture laid in at a map entry, if any (for the fly-to view). */
@@ -111,7 +136,7 @@ export class EuclidPhotos {
       const px = (it.width * pxPerUnit) / Math.max(dist, 1e-9);
       // Facing: 1 looking from Earth's side straight on, 0 from 40° off and beyond.
       const facing = -toCam.dot(it.dir) / Math.max(dist, 1e-12);
-      const o = this.on && enabled ? THREE.MathUtils.smoothstep(facing, 0.77, 0.94) * THREE.MathUtils.smoothstep(px, 60, 200) : 0;
+      const o = !this.hidden.has(it.photo.by ?? 'Euclid') && enabled ? THREE.MathUtils.smoothstep(facing, 0.77, 0.94) * THREE.MathUtils.smoothstep(px, 60, 200) : 0;
       it.opacity = o;
       it.mesh.visible = o > 0.002;
       (it.mesh.material as THREE.MeshBasicMaterial).opacity = o;

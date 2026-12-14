@@ -279,21 +279,28 @@ export class SkyView {
   }
 
   setOutlinesVisible(key: string, on: boolean): void {
+    // Pictures go with their group's outlines (nebulae), or have a group of their own (roman).
+    for (const m of this.images.values()) if (m.userData.group === key) m.visible = on;
     const layer = this.outlineLayers.get(key);
     if (!layer) return;
     layer.points.visible = on;
     for (const l of layer.labels) l.sprite.visible = on;
-    if (key === 'nebulae') for (const m of this.images.values()) m.visible = on;
   }
 
-  /** Nebula photographs, one mesh per atlas page. */
+  /** Photographs pinned to the sky, one mesh per atlas page (nebulae) or picture (Roman's). */
   private readonly images = new Map<number, THREE.Mesh>();
   /**
    * Real survey images pinned to the sky at their true angular size: each is centred on `v`
    * (a unit vector in the stars' frame), `fieldDeg` across, with `up` pointing to the top of the
    * image and its left edge to the east, as on a sky photograph.
    */
-  setImages(page: number, items: { v: [number, number, number]; up: [number, number, number]; fieldDeg: number; rect: [number, number, number, number] }[], atlas: THREE.Texture): void {
+  setImages(
+    page: number,
+    items: { v: [number, number, number]; up: [number, number, number]; fieldDeg: number; aspect?: number; rect: [number, number, number, number] }[],
+    atlas: THREE.Texture,
+    alphaMap?: THREE.Texture,
+    group = 'nebulae',
+  ): void {
     const pos = new Float32Array(items.length * 12);
     const uv = new Float32Array(items.length * 8);
     const index: number[] = [];
@@ -305,9 +312,10 @@ export class SkyView {
       up.addScaledVector(c, -c.dot(up)).normalize();
       right.crossVectors(c, up).normalize();
       const half = Math.tan((it.fieldDeg * DEG) / 2);
+      const halfUp = Math.tan((it.fieldDeg * (it.aspect ?? 1) * DEG) / 2);
       const [u0, v0, du, dv] = it.rect;
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy], k) => {
-        p.copy(c).addScaledVector(right, sx * half).addScaledVector(up, sy * half).normalize().multiplyScalar(R_STARS * 0.993);
+        p.copy(c).addScaledVector(right, sx * half).addScaledVector(up, sy * halfUp).normalize().multiplyScalar(R_STARS * 0.993);
         pos.set([p.x, p.y, p.z], i * 12 + k * 3);
         uv.set([u0 + ((sx + 1) / 2) * du, v0 + ((sy + 1) / 2) * dv], i * 8 + k * 2);
       });
@@ -326,9 +334,10 @@ export class SkyView {
     }
     const mesh = new THREE.Mesh(
       geo,
-      new THREE.MeshBasicMaterial({ map: atlas, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ map: atlas, alphaMap, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
     );
     mesh.frustumCulled = false;
+    mesh.userData.group = group;
     this.images.set(page, mesh);
     this.stars.add(mesh);
     if (this.snapshot) this.place();

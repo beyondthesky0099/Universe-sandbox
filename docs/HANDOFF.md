@@ -139,7 +139,7 @@ Plan, in priority order:
       only the 2MRS points exist for them.
 
 ### F. More real data (all done, pending merge in PR #2)
-- [x] F1. Real spacecraft (JPL Horizons, 16 missions, `scripts/build-spacecraft.mjs`)
+- [x] F1. Real spacecraft (JPL Horizons, 17 missions, `scripts/build-spacecraft.mjs`)
 - [x] F2. Milky Way meets Andromeda (`src/sim/localGroup.ts`, kpc/Myr unit system)
 - [x] F3. Real gravitational-wave events (`scripts/build-gw-events.mjs`, arXiv-verified)
 - [x] F4. Moving stars (HYG velocities, `upcomingEncounters`)

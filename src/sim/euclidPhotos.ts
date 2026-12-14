@@ -18,6 +18,14 @@ export interface EuclidPhoto {
   /** Redshift, for a target that isn't on the map. */
   z?: number;
   what: string;
+  /** Height (degrees), for a picture that isn't square; it is `fov` wide. */
+  h?: number;
+  /** Galactic l, b of a point straight above the centre, for a picture not set galactic north up. */
+  up?: [number, number];
+  /** Image path under data/, when not data/euclid/<slug>.jpg. */
+  src?: string;
+  /** Whose picture it is, when not Euclid's (Roman's: sim/romanPhotos.ts). */
+  by?: string;
 }
 
 export interface EuclidPhotoSet {

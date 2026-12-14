@@ -749,7 +749,7 @@ export class CosmosView {
     return best;
   }
 
-  /** Lay in Euclid's pictures, each at the distance of the map entry it shows. */
+  /** Lay in Euclid's (and Roman's) pictures, each at the distance of the map entry it shows. */
   setEuclidPhotos(photos: EuclidPhoto[], baseUrl: string): void {
     this.euclid.set(photos, baseUrl, (name) => {
       const i = this.indexOf(name);
@@ -765,7 +765,7 @@ export class CosmosView {
     for (const { photo, centre, width } of this.euclid.photos) {
       const g = photo.at ? this.local[this.indexOf(photo.at)] : undefined;
       if (g && photo.dims.length === 1 && isFamous(g)) continue;
-      const sprite = textSprite(`${photo.name} (Euclid)`, '#9fe3d6', 0.75);
+      const sprite = textSprite(`${photo.name} (${photo.by ?? 'Euclid'})`, photo.by === 'Roman' ? '#c3b5ff' : '#9fe3d6', 0.75);
       sprite.position.copy(centre);
       sprite.userData.goto = { distance: this.euclidDistance(width) };
       sprite.userData.priority = 78;
@@ -775,8 +775,9 @@ export class CosmosView {
     }
   }
 
-  setEuclidVisible(on: boolean): void {
-    this.euclid.setVisible(on);
+  /** Show or hide Euclid's pictures, or another source's ('Roman'). */
+  setEuclidVisible(on: boolean, by = 'Euclid'): void {
+    this.euclid.setVisible(on, by);
   }
 
   /** Distance at which a picture `width` across fills most of the view. */

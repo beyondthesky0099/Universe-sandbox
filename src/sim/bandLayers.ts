@@ -42,6 +42,7 @@ export type CosmosLayer =
   | 'giantRadio'
   | 'desi'
   | 'euclid'
+  | 'roman'
   | 'gammaAgn'
   | 'cmb';
 
@@ -219,7 +220,7 @@ export const COSMOS_BANDS: Record<string, CosmosBandLook> = {
     note: 'Mid infrared picks out the hot dust around feeding black holes, in Seyferts and quasars, and Webb\'s MIRI sees the earliest galaxies and the little red dots in it.',
   },
   nearir: {
-    layers: ['web', 'desi', 'euclid', 'cluster', 'jwst', 'lrd', 'laniakea', 'dark', 'quasar'],
+    layers: ['web', 'desi', 'euclid', 'roman', 'cluster', 'jwst', 'lrd', 'laniakea', 'dark', 'quasar'],
     galaxies: 1.1,
     note: 'Near infrared is the light of a galaxy\'s stars, little dimmed by dust: the redshift survey of the cosmic web (2MASS) was made in it, and Webb sees the first galaxies in it.',
   },

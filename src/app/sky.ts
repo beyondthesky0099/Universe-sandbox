@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadSkyBands } from '../sim/skyBands';
 import { alertSummary, equatorialToEcliptic, fetchRubinAlerts, RUBIN_ALERT_CREDIT, type RubinAlert, type RubinAlertKind } from '../sim/rubinAlerts';
+import { loadRomanPhotos, ROMAN_CREDIT, romanSkyFrame, type RomanPhoto } from '../sim/romanPhotos';
 import { moonPhaseName, skyAt } from '../sim/sky';
 import { dateToJdTT, eclipsePath, greatestEclipse, jdTTToDate, loadEclipses, localCircumstances, shadowAt, topocentric, type Eclipse } from '../sim/eclipse';
 import { $, escapeHtml, toast } from '../ui/dom';
@@ -49,7 +50,44 @@ export class SkyUI {
     this.setSkyTimeInput();
     this.app.sky.setTime(this.app.skyDate);
     this.renderSkyList();
+    void this.loadRomanPhotos();
     await this.app.switchView('sky');
+  }
+
+  private romanPhotos: RomanPhoto[] = [];
+  private romanLoading?: Promise<void>;
+
+  /** Roman's first pictures (sim/romanPhotos.ts), pinned to the sky where its stars match 2MASS. */
+  loadRomanPhotos(): Promise<void> {
+    this.romanLoading ??= loadRomanPhotos()
+      .then(({ photos }) => {
+        this.romanPhotos = photos;
+        $('roman-list').innerHTML = photos
+          .map((p, i) => `<li data-roman="${i}" tabindex="0"><b>${escapeHtml(p.name)}</b> <span class="small">${(p.w).toFixed(1)}° × ${(p.h).toFixed(1)}°</span></li>`)
+          .join('');
+        $('roman-info').textContent = `Pick one to turn to it. ${ROMAN_CREDIT}`;
+        const loader = new THREE.TextureLoader();
+        const alpha = softRect();
+        photos.forEach((p, i) => {
+          const tex = loader.load(`${import.meta.env.BASE_URL}data/roman/${p.slug}.jpg`);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          this.app.sky.setImages(1000 + i, [{ ...romanSkyFrame(p), rect: [0, 0, 1, 1] }], tex, alpha, 'roman');
+        });
+        this.app.sky.setOutlinesVisible('roman', $<HTMLInputElement>('opt-sky-roman').checked);
+      })
+      .catch(() => {
+        this.romanLoading = undefined;
+        $('roman-info').textContent = 'Couldn’t load Roman’s pictures.';
+      });
+    return this.romanLoading;
+  }
+
+  private showRomanPhoto(p: RomanPhoto): void {
+    $<HTMLInputElement>('opt-sky-roman').checked = true;
+    this.app.sky.setOutlinesVisible('roman', true);
+    const alt = this.app.sky.goToSky(romanSkyFrame(p).v, Math.max(p.w, p.h) / 2);
+    const where = alt === undefined ? '' : alt > 0 ? ` It is ${Math.round(alt)}° above your horizon now.` : ' It is below your horizon now.';
+    $('roman-info').textContent = `${p.name}: ${p.what}${where} ${p.w.toFixed(2)}° × ${p.h.toFixed(2)}° of sky, placed by ${p.stars} stars matched to 2MASS. Credit: ${p.credit}.`;
   }
 
   tickSky(dt: number): void {
@@ -299,6 +337,15 @@ export class SkyUI {
     };
     $('rubin-list').addEventListener('click', pickAlert);
     $('rubin-list').addEventListener('keydown', (e) => (e as KeyboardEvent).key === 'Enter' && pickAlert(e));
+    // Roman's first pictures, pinned to the sky.
+    $<HTMLInputElement>('opt-sky-roman').addEventListener('change', (e) => this.app.sky.setOutlinesVisible('roman', (e.target as HTMLInputElement).checked));
+    const pickRoman = (e: Event) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-roman]');
+      const p = li && this.romanPhotos[Number(li.dataset.roman)];
+      if (p) this.showRomanPhoto(p);
+    };
+    $('roman-list').addEventListener('click', pickRoman);
+    $('roman-list').addEventListener('keydown', (e) => (e as KeyboardEvent).key === 'Enter' && pickRoman(e));
   }
 
   private rubinAlerts: RubinAlert[] = [];
@@ -372,4 +419,20 @@ export class SkyUI {
       ? `${picked.name}: altitude ${picked.alt.toFixed(1)}°, azimuth ${picked.az.toFixed(1)}°, ${picked.km > 1e7 ? `${(picked.km / 149597870.7).toFixed(2)} AU` : `${Math.round(picked.km).toLocaleString('en-US')} km`} away, ${(picked.diameter * 60).toFixed(picked.diameter * 60 < 1 ? 2 : 1)}′ across.`
       : 'Positions are geometric (no atmospheric refraction), accurate to about an arcminute.';
   }
+}
+
+/** A soft-edged rectangle (alpha map) for a picture pinned to the sky: only its edges fade. */
+function softRect(): THREE.Texture {
+  const n = 64;
+  const data = new Uint8Array(n * n * 4);
+  const fade = (t: number) => THREE.MathUtils.smoothstep(Math.min(t, 1 - t), 0, 0.08);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const a = Math.round(255 * fade((i + 0.5) / n) * fade((j + 0.5) / n));
+      data.set([a, a, a, 255], (j * n + i) * 4);
+    }
+  const t = new THREE.DataTexture(data, n, n);
+  t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
 }

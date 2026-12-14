@@ -41,6 +41,7 @@ const COSMOS_CHECKS: [CosmosLayer, string][] = [
   ['giantRadio', 'opt-cosmos-giant-radio'],
   ['desi', 'opt-cosmos-desi'],
   ['euclid', 'opt-cosmos-euclid'],
+  ['roman', 'opt-cosmos-roman'],
   ['gammaAgn', 'opt-cosmos-fermi'],
   ['cmb', 'opt-cmb'],
 ];
@@ -207,6 +208,9 @@ export class WavelengthUI {
           break;
         case 'euclid':
           c.setEuclidVisible(on);
+          break;
+        case 'roman':
+          c.setEuclidVisible(on, 'Roman');
           break;
         case 'gammaAgn':
           c.setFermiVisible(on);

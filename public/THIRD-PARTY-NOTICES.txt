@@ -667,6 +667,17 @@ SOFTWARE.
   Observations (Cuillandre et al. 2025, A&A 697, A6) and the Einstein ring, cut from the CDS HiPS
   surveys (CDS/P/Euclid/ERO/color, CDS/P/Euclid/NGC6505-Einstein-Ring) with the CDS hips2fits service,
   each sky background subtracted; positions from the CDS Sesame name resolver.
+- Roman pictures (`python3 scripts/build-roman-photos.py`, needs `pip install numpy scipy pillow
+  astroalign`): the Nancy Grace Roman Space Telescope's first images, NASA release 26-101
+  (7 December 2026). Credit: NASA, STScI, Caltech/IPAC; image processing by Joseph DePasquale,
+  Alyssa Pagan (STScI), Robert Hurt, Vihang Mehta (Caltech/IPAC), Dario Fadda (STScI) and Maxime
+  Rizzo (NASA Goddard). NASA images are not copyrighted and are used under NASA's media usage
+  guidelines (no endorsement implied). Placed on the sky by matching their stars to the 2MASS All-Sky
+  Catalog of Point Sources (Cutri et al. 2003, VizieR II/246) with astroalign (Beroiz et al. 2020,
+  Astronomy and Computing 32, 100384). This publication makes use of data products from the Two
+  Micron All Sky Survey, which is a joint project of the University of Massachusetts and the
+  Infrared Processing and Analysis Center/California Institute of Technology, funded by the
+  National Aeronautics and Space Administration and the National Science Foundation.
 - Planck SZ clusters (`node scripts/build-planck-clusters.mjs`): the second Planck catalogue of
   Sunyaev–Zel'dovich sources, PSZ2 (Planck Collaboration 2016, A&A 594, A27), through VizieR
   (J/A+A/594/A27), the clusters with a redshift and an SZ mass. Based on observations obtained with

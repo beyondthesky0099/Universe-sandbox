@@ -13,7 +13,8 @@ import { loadHugeLqg } from '../sim/structures';
 import { loadFrbs } from '../sim/frbs';
 import { loadPlanckClusters, PLANCK_CREDIT } from '../sim/planckClusters';
 import { DESI_CREDIT, loadDesi } from '../sim/desi';
-import { EUCLID_CREDIT, loadEuclidPhotos } from '../sim/euclidPhotos';
+import { EUCLID_CREDIT, loadEuclidPhotos, type EuclidPhoto } from '../sim/euclidPhotos';
+import { loadRomanPhotos, ROMAN_CREDIT, romanAsMapPhoto } from '../sim/romanPhotos';
 import { FERMI_CREDIT, loadFermi } from '../sim/fermi';
 import { EROSITA_CREDIT, loadErositaClusters } from '../sim/erositaClusters';
 import { GIANT_RADIO_CREDIT, loadGiantRadioGalaxies } from '../sim/giantRadioGalaxies';
@@ -145,14 +146,19 @@ export class CosmosUI {
             })
             .catch(() => undefined);
           // Euclid's pictures of galaxies and lenses, laid in where they belong (sim/euclidPhotos.ts).
-          void loadEuclidPhotos()
-            .then((set) => {
-              this.app.cosmos.setEuclidPhotos(set.photos, import.meta.env.BASE_URL);
-              this.app.cosmos.setEuclidVisible($<HTMLInputElement>('opt-cosmos-euclid').checked);
-              this.euclidCount = set.photos.length;
-              this.updateCosmosInfo();
-            })
-            .catch(() => undefined);
+          // Roman's first pictures of galaxies join them (sim/romanPhotos.ts).
+          const euclid = loadEuclidPhotos().then((set) => set.photos).catch(() => [] as EuclidPhoto[]);
+          const roman = loadRomanPhotos()
+            .then((set) => set.photos.filter((p) => !p.local).map(romanAsMapPhoto))
+            .catch(() => [] as EuclidPhoto[]);
+          void Promise.all([euclid, roman]).then(([e, r]) => {
+            this.app.cosmos.setEuclidPhotos([...e, ...r], import.meta.env.BASE_URL);
+            this.app.cosmos.setEuclidVisible($<HTMLInputElement>('opt-cosmos-euclid').checked);
+            this.app.cosmos.setEuclidVisible($<HTMLInputElement>('opt-cosmos-roman').checked, 'Roman');
+            this.euclidCount = e.length;
+            this.romanCount = r.length;
+            this.updateCosmosInfo();
+          });
           // eROSITA's X-ray clusters (sim/erositaClusters.ts).
           void loadErositaClusters()
             .then((d) => {
@@ -204,7 +210,7 @@ export class CosmosUI {
             })
             .catch(() => undefined);
           this.app.cosmosLoaded = true;
-          $('cosmos-credit').textContent = `${GALAXY_CREDIT} ${DESI_CREDIT} ${PLANCK_CREDIT} ${EROSITA_CREDIT} ${GIANT_RADIO_CREDIT} ${EUCLID_CREDIT} ${FERMI_CREDIT} ${JWST_CREDIT} ${LRD_CREDIT}`;
+          $('cosmos-credit').textContent = `${GALAXY_CREDIT} ${DESI_CREDIT} ${PLANCK_CREDIT} ${EROSITA_CREDIT} ${GIANT_RADIO_CREDIT} ${EUCLID_CREDIT} ${ROMAN_CREDIT} ${FERMI_CREDIT} ${JWST_CREDIT} ${LRD_CREDIT}`;
           this.updateCosmosInfo();
           new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/cmb.jpg`, (tex) => {
             this.app.cosmos.setCmb(tex);
@@ -243,6 +249,7 @@ export class CosmosUI {
   private planckCount = 0;
   private desiCount = 0;
   private euclidCount = 0;
+  private romanCount = 0;
   private fermiCounts?: { agn: number; sources: number };
   private erositaCount = 0;
   private giantRadioCount = 0;
@@ -267,6 +274,7 @@ export class CosmosUI {
       (this.giantRadioCount ? ` LOFAR adds ${this.giantRadioCount.toLocaleString('en-US')} giant radio galaxies (coral), whose black holes have blown radio lobes millions of light-years end to end; Alcyoneus's span 16 million.` : '') +
       (this.fermiCounts ? ` Fermi's gamma-ray sky adds ${this.fermiCounts.agn.toLocaleString('en-US')} of its ${this.fermiCounts.sources.toLocaleString('en-US')} sources, the active galaxies with redshifts: almost all blazars, jets pointed right at us (pink and violet).` : '') +
       (this.euclidCount ? ` Euclid's own pictures of ${this.euclidCount} targets (IC 342, NGC 6744, NGC 2403, the Perseus Cluster, the lensing cluster Abell 2390, the Einstein ring in NGC 6505 and more) take over from the drawn galaxies when you fly up to them from Earth's side.` : '') +
+      (this.romanCount ? ` The Roman Space Telescope's first pictures add the giant galaxy Fornax A, wrapped in shells of stars from an old merger, and the galaxy cluster Abell 3128.` : '') +
       (this.jwstCount ? ` Webb's deep fields reach further: ${this.jwstCount.toLocaleString('en-US')} galaxies with JWST spectroscopic redshifts, from pale blue nearby to deep red beyond redshift 10.` : '') +
       (this.lrdCount ? ` In the same fields lie ${this.lrdCount} "little red dots" (larger red points): compact objects of the young universe, most seen as they were within 1.5 billion years of the Big Bang. Many are thought to be black holes growing inside dense gas, far more of them than anyone expected.` : '') +
       ' Up close, each galaxy is drawn at its measured tilt and position angle (HyperLEDA) with a bulge, disc, arms and dust to suit its type; the arm pattern and which edge is nearer are illustrative.';

@@ -27,10 +27,10 @@ export interface FlightFrame {
 
 /** Seconds at each stop. */
 export const DWELL = 10;
-/** Camera distance from a stop's centre, in its radii: arriving, and at the end of the push-in. */
-const FAR = 3.4, NEAR = 1.8;
+/** Camera distance from a stop's centre, in its radii: arriving, and at the end of the push-in (far enough that the cloud's depth reads as depth, not as streaks). */
+const FAR = 4.2, NEAR = 2.6;
 /** How far the camera swings around a stop (radians, each side of the Sun's direction). */
-const SWING = 0.35;
+const SWING = 0.5;
 
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

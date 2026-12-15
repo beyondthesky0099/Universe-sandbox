@@ -5,10 +5,12 @@
  * photographs), and on the Galaxy Map it becomes the nebula's volume up close. The Webb flight
  * (app/webbFlight.ts) flies through all five.
  *
- * A picture shows only how much light comes from each direction, so the depth of these volumes is a
- * model: the picture as a thin sheet, gently warped in depth, or for Cassiopeia A a hollow shell,
- * which Doppler maps of its gas show it to be (NebulaVolumeSpec.sheet).
+ * Up close each becomes a cloud of glowing points (render/nebulaPoints.ts). A picture shows only how
+ * much light comes from each direction, so their depth is a model (`depth`, render/photoPoints.ts):
+ * Cassiopeia A a hollow shell, which Doppler maps of its gas show it to be; the Crab gas filling
+ * its volume; Lynds 483 and the Red Spider two lobes.
  */
+import type { DepthModel } from '../render/photoPoints';
 import { nebulaKey } from './nebulaImages';
 
 export interface WebbView {
@@ -31,8 +33,8 @@ export interface WebbView {
   distanceNote?: string;
   /** Width of the square on the sky (degrees). */
   fieldDeg: number;
-  /** How its gas lies along the line of sight: 'shell' for a hollow shell; otherwise a thick sheet. */
-  depth?: 'shell';
+  /** The model for how its gas lies along the line of sight (render/photoPoints.ts). */
+  depth: DepthModel;
   /** The picture, a path under data/. */
   file: string;
   fact: string;

@@ -30,8 +30,9 @@ const LY_PER_KPC = 3261.56;
 
 /**
  * The views, in the order the flight visits them. `match`: the catalogue row it stands for ([kind,
- * id]); `kpc`: the distance when it has none there; `depth`: how its gas lies along the line of
- * sight ('shell': on a hollow shell, as Doppler maps of Cassiopeia A show; otherwise a thick sheet).
+ * id]); `kpc`: the distance when it has none there; `depth`: the model for how its gas lies along
+ * the line of sight (src/render/photoPoints.ts): 'shell' (Cassiopeia A, as Doppler maps of it
+ * show), 'filled' (the Crab, lit from inside by its pulsar) or 'bipolar' (two lobes).
  */
 const VIEWS = [
   {
@@ -43,6 +44,7 @@ const VIEWS = [
     instruments: 'NIRCam + MIRI',
     match: ['snr', 'Crab Nebula'],
     kind: 'snr',
+    depth: 'filled',
     distanceNote: 'NASA gives 6,500 light-years; the map uses Ranasinghe & Leahy (2023)',
     fact: 'A pulsar spinning 30 times a second powers its glow. Webb mapped the dust and the synchrotron light around it.',
   },
@@ -66,6 +68,7 @@ const VIEWS = [
     id: 'weic2503a',
     instruments: 'NIRCam',
     kind: 'yso',
+    depth: 'bipolar',
     kpc: 650 / LY_PER_KPC,
     fact: 'Jets from a pair of protostars at the centre have carved these lobes over tens of thousands of years.',
   },
@@ -78,6 +81,7 @@ const VIEWS = [
     instruments: 'NIRCam',
     match: ['pn', 'NGC 6537'],
     kind: 'pn',
+    depth: 'bipolar',
     distanceNote: 'Poorly known: estimates run from 3,000 to 12,000 light-years',
     fact: 'Each lobe, the spider’s legs, is a closed bubble of hydrogen molecules about 3 light-years long.',
   },
@@ -89,6 +93,7 @@ const VIEWS = [
     id: 'weic2605c',
     instruments: 'NIRCam',
     kind: 'pn',
+    depth: 'shell',
     kpc: 5000 / LY_PER_KPC,
     fact: 'An outer shell of hydrogen, and an inner cloud split down the middle by a dark lane, perhaps a jet from the star.',
   },

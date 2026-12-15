@@ -126,7 +126,9 @@ The Milky Way, built on its real structure: the Sun 26,700 light-years from the 
 spiral arms, the bar, and Sgr A*. On top of it sits real data:
 - **61,673 real stars** around the Sun (Gaia DR3) and 7,193 star clusters;
 - **5,676 nebulae**, drawn as glowing clouds at their real size, with real photographs for the
-  bright ones; up close they become 3D volumes;
+  bright ones. Up close the photographed ones become clouds of about a million glowing points in
+  3D, with the picture's stars in front and behind (the depth is a model); the rest become 3D
+  volumes;
 - **3,632 pulsars**, black holes, X-ray binaries, Wolf–Rayet stars, novae, cataclysmic
   variables, Cepheids and masers.
 

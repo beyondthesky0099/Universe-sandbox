@@ -22,6 +22,7 @@
    "distanceKpc": 3.37,
    "distanceNote": "NASA gives 6,500 light-years; the map uses Ranasinghe & Leahy (2023)",
    "fieldDeg": 0.08875,
+   "depth": "filled",
    "file": "webb-views/crab-nebula.jpg",
    "fact": "A pulsar spinning 30 times a second powers its glow. Webb mapped the dust and the synchrotron light around it.",
    "credit": "NASA, ESA, CSA, STScI, T. Temim (Princeton University)"
@@ -65,6 +66,7 @@
    "b": 5.37752,
    "distanceKpc": 0.1993,
    "fieldDeg": 0.0391,
+   "depth": "bipolar",
    "file": "webb-views/lynds-483.jpg",
    "fact": "Jets from a pair of protostars at the centre have carved these lobes over tens of thousands of years.",
    "credit": "NASA, ESA, CSA, STScI"
@@ -90,6 +92,7 @@
    "distanceKpc": 3.808,
    "distanceNote": "Poorly known: estimates run from 3,000 to 12,000 light-years",
    "fieldDeg": 0.04061,
+   "depth": "bipolar",
    "file": "webb-views/red-spider-nebula.jpg",
    "fact": "Each lobe, the spider’s legs, is a closed bubble of hydrogen molecules about 3 light-years long.",
    "credit": "ESA/Webb, NASA & CSA, J. H. Kastner (Rochester Institute of Technology)"
@@ -109,6 +112,7 @@
    "b": 1.03479,
    "distanceKpc": 1.533,
    "fieldDeg": 0.03894,
+   "depth": "shell",
    "file": "webb-views/exposed-cranium.jpg",
    "fact": "An outer shell of hydrogen, and an inner cloud split down the middle by a dark lane, perhaps a jet from the star.",
    "credit": "NASA, ESA, CSA, STScI, Image Processing: Joseph DePasquale (STScI)"

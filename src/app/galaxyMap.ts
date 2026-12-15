@@ -457,7 +457,7 @@ export class GalaxyMapUI {
       photo: { rect: [0, 0, 1, 1], hdUrl: url },
       axes: pictureAxes(v.l, v.b, v.distanceKpc),
       centralStar: v.kind === 'pn',
-      sheet: v.depth === 'shell' ? 'shell' : 'warped',
+      depth: v.depth,
       fade,
       credit: `${v.credit} (James Webb Space Telescope)`,
     };
@@ -519,6 +519,8 @@ export class GalaxyMapUI {
           photo: tiny ? undefined : { set: 2 + image.page, rect, hdUrl, inset: image.inset && image.photo ? { url: nebulaHdUrl(image.inset.file), rect: image.inset.rect, cover: image.inset.cover } : undefined },
           axes: pictureAxes(n.l, n.b, n.distanceKpc!),
           centralStar: n.kind === 'pn',
+          // With its own sharp picture, up close it becomes glowing points at modelled depths.
+          depth: tiny || !hdUrl ? undefined : n.kind === 'pn' || n.kind === 'snr' ? 'shell' : 'cloud',
           fade: [[2 + image.page, perPage[image.page].length], [1, glow.length]],
           credit: image.photo ? (image.inset ? `${image.photoCredit}; ${image.inset.name}: ${image.inset.credit}` : image.photoCredit) : undefined,
         });

@@ -513,8 +513,8 @@ export class GalaxyView {
   }
 
   /**
-   * Animate the camera to a point, stopping `distance` from it on the side it's looking from, or,
-   * for a photographed nebula, on the Sun's side: its volume reproduces the photograph as seen
+   * Animate the camera to a point, stopping `distance` from it (outside a point-cloud nebula) on the
+   * side it's looking from, or, for a photographed nebula, on the Sun's side: its volume reproduces the photograph as seen
    * from Earth, so that is where to arrive (orbit to see its modelled depth).
    */
   flyToPoint(to: THREE.Vector3, distance: number, speed = 0.9): void {
@@ -522,6 +522,11 @@ export class GalaxyView {
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
     const sun = new THREE.Vector3(...this.data.sol);
     const photographed = this.volumeItems.some((c) => c.spec.photo && Math.hypot(c.spec.center[0] - to.x, c.spec.center[1] - to.y, c.spec.center[2] - to.z) < c.spec.radius * 0.5);
+    // A nebula drawn as points: stop outside its cloud, where you see it whole (its picture can be
+    // much bigger than its catalogue size, which the name labels and search go by). Not for a point
+    // inside it off-centre (the Pillars of Creation in the Eagle).
+    const cloud = this.volumeItems.find((c) => c.spec.depth && Math.hypot(c.spec.center[0] - to.x, c.spec.center[1] - to.y, c.spec.center[2] - to.z) < c.spec.radius * 0.15);
+    if (cloud) distance = Math.max(distance, cloud.spec.radius * 2.8);
     if (photographed && sun.distanceTo(to) > distance) dir.copy(sun).sub(to).normalize();
     this.anim = {
       fromTarget: this.controls.target.clone(),

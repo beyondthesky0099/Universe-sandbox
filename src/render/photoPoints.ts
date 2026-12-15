@@ -65,7 +65,7 @@ export interface PointCloud {
   count: number;
   /** xyz per point, local coordinates. */
   positions: Float32Array;
-  /** rgba per point (a unused), scaled so 255 is colorScale. */
+  /** rgb per point, scaled so 255 is colorScale; a: how wide its light is spread, 1 + 7·a/255 pixels (see SPREAD). */
   colors: Uint8Array;
   colorScale: number;
   /** Width of one source pixel in local units: a point's light is spread over that much. */
@@ -78,6 +78,8 @@ export interface PointCloud {
   model: DepthModel;
 }
 
+/** A point carrying the light of more than one pixel spreads it that much wider (up to this many pixels across), so a sparse cloud (phones) is as smooth and no brighter than the picture. */
+export const SPREAD = 8;
 /** A shell longer than this (long axis over short) is drawn as two lobes. */
 export const BIPOLAR_ELONGATION = 1.45;
 /** Points per pixel go as brightness to this power: more, fainter points in faint gas. */
@@ -363,6 +365,7 @@ export function makePointCloud(pixels: Uint8ClampedArray, size: number, opts: Po
   }
   const positions = new Float32Array(count * 3);
   const rgb = new Float32Array(count * 3);
+  const widths = new Uint8Array(count);
   let maxC = 0;
   for (let p = 0, k = 0; p < P; p++) {
     const n = counts[p];
@@ -372,7 +375,10 @@ export function makePointCloud(pixels: Uint8ClampedArray, size: number, opts: Po
     const scale = (light[p] / Math.max(1e-6, lum[p])) / e / 255;
     const r = (gas[p * 4] * scale * tint[0]) / gain, g = (gas[p * 4 + 1] * scale * tint[1]) / gain, b = (gas[p * 4 + 2] * scale * tint[2]) / gain;
     maxC = Math.max(maxC, r, g, b);
+    // Fewer points than pixels here: each spreads its light over the 1/e pixels it stands for.
+    const wide = Math.round(((Math.min(SPREAD, Math.sqrt(Math.max(1, 1 / e))) - 1) / (SPREAD - 1)) * 255);
     for (let q = 0; q < n; q++, k++) {
+      widths[k] = wide;
       const x = xs[p] + (rand() - 0.5) * pixel, y = ys[p] + (rand() - 0.5) * pixel;
       positions[k * 3] = x;
       positions[k * 3 + 1] = y;
@@ -386,7 +392,7 @@ export function makePointCloud(pixels: Uint8ClampedArray, size: number, opts: Po
   const colors = new Uint8Array(count * 4);
   for (let k = 0; k < count; k++) {
     for (let c = 0; c < 3; c++) colors[k * 4 + c] = Math.round((rgb[k * 3 + c] / colorScale) * 255);
-    colors[k * 4 + 3] = 255;
+    colors[k * 4 + 3] = widths[k];
   }
   const stars = frame ? { count: 0, positions: new Float32Array(0), colors: new Float32Array(0) } : placeStars(found, fit, opts, rand);
   return { count, positions, colors, colorScale, pixel, stars, fit, maxLight, model };

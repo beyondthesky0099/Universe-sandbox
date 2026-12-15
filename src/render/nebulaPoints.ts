@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { NebulaVolumeSpec } from './nebulaRaymarch';
-import { makePointCloud, type DepthModel, type PointCloud, type PointOptions, type ShapeFit } from './photoPoints';
+import { makePointCloud, SPREAD, type DepthModel, type PointCloud, type PointOptions, type ShapeFit } from './photoPoints';
 
 /**
  * A photographed nebula up close, drawn as about a million glowing points (photoPoints.ts) where
@@ -11,8 +11,10 @@ import { makePointCloud, type DepthModel, type PointCloud, type PointOptions, ty
  * between the points.
  *
  * Each point is a soft Gaussian spot about two picture pixels wide, so the points' light adds up
- * to the picture's. Its size on screen follows its distance, between 2 and 16 pixels; when it
- * is drawn larger or smaller than its true size the colour is scaled to keep its light (up to 4×).
+ * to the picture's; a point standing for several pixels (in faint gas, and on phones, with fewer
+ * points) is that much wider and dimmer, so the cloud never looks grainier or brighter than the
+ * picture. Its size on screen follows its distance: below 2 pixels it is drawn at 2, dimmer;
+ * close by it stops at 24 pixels and fades out, so flying through it you pass soft points.
  *
  * The same interface as NebulaRaymarch: mesh, opacity, setPhoto, setInset, dispose; plus ready,
  * false until the first cloud is built (in a worker).
@@ -91,11 +93,12 @@ const VERTEX = /* glsl */ `
   #else
   attribute vec3 aColor;
   #endif
-  uniform float uPointWorld;  // the spot's true width, local units
+  uniform float uPointWorld;  // the width of one picture pixel's spot (world units)
   uniform float uScale;       // pixels per unit of size at unit distance
   uniform float uColorScale;
   uniform float uOpacity;
-  uniform float uK;           // the spot's width in picture pixels (energy spread over uK²)
+  uniform float uNear;        // points closer than this to the camera fade out (world units)
+  uniform float uK;           // the spot's width in picture pixels (energy spread over uK²); gas: per point, in aColor.a
   // A close-up inside the picture takes its place there (see NebulaRaymarch's insetWeight).
   uniform float uCut;
   uniform vec4 uInsetRect;
@@ -112,9 +115,19 @@ const VERTEX = /* glsl */ `
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
-    float s = uPointWorld * uScale / max(-mv.z, 1e-9);
-    float drawn = clamp(s, 2.0, 16.0);
-    vec3 c = aColor.rgb * uColorScale * uOpacity * min(s * s / (drawn * drawn), 4.0) / (uK * uK);
+    #ifdef GAS
+    float k = 1.0 + aColor.a * (SPREAD - 1.0);
+    #else
+    float k = uK;
+    #endif
+    float s = uPointWorld * k * uScale / max(-mv.z, 1e-9);
+    float drawn = clamp(s, 2.0, 24.0);
+    // Smaller than 2 pixels: drawn at 2, dimmer, to keep its light. Close to the camera it is not
+    // drawn bigger than 24 pixels, and fades out on the way to 96 (no blobs in your face).
+    vec3 c = aColor.rgb * uColorScale * uOpacity * min(s * s / (drawn * drawn), 1.0) * (1.0 - smoothstep(24.0, 96.0, s)) / (k * k);
+    // Inside the cloud: the gas right around the camera fades, so you see the nebula around you
+    // rather than a wall of the nearest points.
+    c *= smoothstep(0.2 * uNear, uNear, -mv.z);
     if (uCut > 0.5) c *= 1.0 - insetWeight(position.xy);
     if (mv.z > -1e-6 || max(c.r, max(c.g, c.b)) < 1e-4) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -154,10 +167,12 @@ export class NebulaPoints {
   private generation = 0;
   private disposed = false;
   private fade = 0;
+  private readonly centre: THREE.Vector3;
 
   constructor(spec: NebulaPointsSpec, budget: number) {
     this.spec = spec;
     this.budget = budget;
+    this.centre = new THREE.Vector3(...spec.center);
     const ax = spec.axes ?? { right: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1] };
     this.mesh.matrixAutoUpdate = false;
     this.mesh.matrix
@@ -261,13 +276,14 @@ export class NebulaPoints {
     const material = new THREE.ShaderMaterial({
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
-      defines: gas ? { GAS: '' } : {},
+      defines: gas ? { GAS: '', SPREAD: SPREAD.toFixed(1) } : {},
       uniforms: {
-        uPointWorld: { value: SPOT * pixel * k * this.spec.radius },
+        uPointWorld: { value: SPOT * pixel * this.spec.radius },
         uScale: { value: 1000 },
         uColorScale: { value: colorScale * BRIGHTNESS * (gas ? (this.spec.photo?.gain ?? 1) : 1) },
         uOpacity: { value: this.fade },
         uK: { value: k },
+        uNear: { value: 0.25 * this.spec.radius },
         uCut: { value: 0 },
         uInsetRect: { value: new THREE.Vector4(0, 0, 1, 1) },
         uInsetCover: { value: new THREE.Vector4(1, 0, 0, 1) },
@@ -287,6 +303,10 @@ export class NebulaPoints {
       const target = renderer.getRenderTarget();
       const height = target ? target.height : renderer.getDrawingBufferSize(size).y;
       material.uniforms.uScale.value = (camera.projectionMatrix.elements[5] * height) / 2;
+      // From inside, every line of sight runs along the gas instead of across it, and the light
+      // piles up (and a phone's fewer points show as grain): dim it from 1.6 radii in, to 30%.
+      const inside = camera.position.distanceTo(this.centre) / this.spec.radius;
+      material.uniforms.uOpacity.value = this.fade * (0.3 + 0.7 * THREE.MathUtils.smoothstep(inside, 0.3, 1.6));
     };
     return points;
   }

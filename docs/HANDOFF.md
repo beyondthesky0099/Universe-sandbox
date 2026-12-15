@@ -213,7 +213,7 @@ Plan, in priority order:
 The user sent a second video (the Helix, L483 and the Sombrero "in real 3D volume") and asked "Can
 we make nebula this realistic and 3d". Branch `claude/nebula-points`.
 - [x] `src/render/photoPoints.ts` (pure, tested in tests/photo-points.test.ts): a square picture →
-  about 1.5 million points (300,000 on phones), each with its pixel's colour, in local coordinates
+  about 1.5 million points (500,000 on phones), each with its pixel's colour, in local coordinates
   (x right, y up as seen from Earth, z away from Earth; the picture spans ±1).
   - Gas: the picture itself, star-free only around the stars found (so filaments keep their
     sharpness and light), minus the sky (10th percentile, at most 0.06), with a soft round edge
@@ -243,6 +243,14 @@ we make nebula this realistic and 3d". Branch `claude/nebula-points`.
   - The atlas tile first (a quarter of the points), then the sharp picture; the flat cloud stays
     until it is `ready`. Arrays are freed after upload (a fixed bounding sphere; no raycast).
   - The parent's points fade out inside the close-up's footprint in the vertex shader.
+  - Fix after the user's phone screenshots (white static over the Eagle, the Red Spider, the
+    Helix): with fewer points than pixels (phones, faint gas) each point carried several pixels'
+    light in a one-pixel spot, so it burnt out to white with gaps between. Now each point is
+    √(1/expected) pixels wide (`SPREAD`, up to 8, in the colour's alpha) and that much dimmer.
+    Close to the camera points stop at 24 px (no extra light) and fade out by 96 px and within a
+    quarter radius; from 1.6 radii in, the cloud dims to 30% at the centre (from inside every
+    sightline runs along the gas). `flyToPoint` stops at least 2.8 radii from a point cloud's
+    centre (labels and search went by the catalogue size, inside the picture's cloud).
 - [x] Used for every volume with its own sharp picture (`VolumeItem.depth`): the 33 observatory
   photographs, the named nebulae's 512-px pictures (when not "tiny") and the five Webb views
   (webb-views.json `depth`: Crab filled, Cas A shell, L483 and Red Spider bipolar, PMR 1 shell).

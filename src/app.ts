@@ -311,7 +311,7 @@ export class App {
     // file of 100–400 KB, only when flying up to it).
     if (LOW_POWER) {
       this.galaxy.volumeBudget = { max: 1, steps: 32 };
-      this.galaxy.pointBudget = 300_000;
+      this.galaxy.pointBudget = 500_000;
     }
     this.galaxy.onPhotoCredit = (credit) => {
       const el = $('nebula-credit');

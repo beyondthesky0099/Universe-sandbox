@@ -303,13 +303,21 @@ important ones stay and the rest fade out until you zoom in and there's room for
   approaches.
 
 ### Visuals
-- **Real surfaces:** zoom in close and 11 bodies show real spacecraft maps:
+- **Real surfaces:** zoom in close and 20 bodies show real spacecraft maps:
   - Earth (NASA Blue Marble, with real cloud cover), the Moon (LRO) and Jupiter (Cassini)
   - Mercury (MESSENGER) and Mars (Viking)
-  - Phobos, Europa, Ganymede, Rhea, Iapetus and Vesta (USGS global mosaics from Viking,
-    Voyager, Galileo, Cassini and Dawn)
+  - Phobos, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton,
+    Pluto, Charon, Vesta and Ceres (USGS global mosaics from Viking, Voyager, Galileo,
+    Cassini, Dawn and New Horizons)
 
-  Other bodies use procedural surfaces.
+  The big ones are 4096 × 2048 (2048 × 1024 on phones). Other bodies use procedural surfaces.
+- **Real relief:** the Moon, Mercury, Mars, Vesta, Ceres, Pluto and Charon carry their real
+  elevation maps (laser altimeters on LRO and Mars Global Surveyor; stereo models from MESSENGER,
+  Dawn and New Horizons). Craters, Valles Marineris and Olympus Mons catch the light and throw
+  shade along the day–night line.
+- **Regolith lighting:** airless worlds reflect light like dusty soil, not like matte paint
+  (McEwen's lunar–Lambert law), so a full Moon is a flat bright disc, as in photographs, and
+  night sides are dark.
 - **Black-hole gravitational lensing** in screen space, plus **bloom**.
 - Procedural planets with oceans, continents, ice, lava, storms, cloud layers, atmosphere glow
   and rings, all generated in more detail as you zoom in.
@@ -1219,7 +1227,10 @@ change; a test checks they are current.
 - Planet surface maps are NASA mission imagery: Visible Earth Blue Marble, the SVS CGI Moon
   Kit, Cassini PIA07782, and USGS Astrogeology global mosaics (public domain). Each source and
   processing step is listed in `public/textures/CREDITS.md`. Rebuild them with
-  `node scripts/build-planet-textures.mjs`.
+  `node scripts/build-planet-textures.mjs` (Earth, Jupiter and the 1024-wide maps) and
+  `python3 -I scripts/build-planet-relief.py` (the 4096-wide maps and the relief maps, from the
+  LRO LOLA, MGS MOLA, MESSENGER, Dawn and New Horizons elevation models; needs numpy, Pillow
+  and rasterio, and downloads about 8 GB).
 - Saturn's ring radii, optical depths and albedos come from the NASA Saturnian Rings Fact
   Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html). Rebuild them with
   `node scripts/build-saturn-rings.mjs`.

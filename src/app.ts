@@ -11,6 +11,7 @@ import { CLUSTER_COLORS, loadClusters } from './sim/clusters';
 import { galacticToEcliptic, loadNebulae, NEBULA_COLORS } from './sim/nebulae';
 import { loadNebulaImages, tileRect } from './sim/nebulaImages';
 import { QUALITY_PRESETS, SystemView } from './render/systemView';
+import { useSmallMaps } from './render/realMaps';
 import { createRealSky } from './render/starfield';
 import { type Body } from './sim/body';
 import { GAS_PALETTE, ROCKY_PALETTE } from './sim/color';
@@ -305,6 +306,8 @@ export class App {
     const params = new URLSearchParams(location.hash.slice(1));
     // #threads=0 turns multi-core particle forces off (they only run in the desktop app).
     this.host = new SimHost(params.get('worker') !== '0', params.has('threads') ? Number(params.get('threads')) : -1);
+    // Phones load the 2048-wide surface maps rather than the 4096-wide ones.
+    useSmallMaps(LOW_POWER);
     this.system = new SystemView(this.sim, this.canvas, QUALITY_PRESETS[this.quality]);
     this.galaxy = new GalaxyView(this.canvas);
     // Phones: one 3D nebula at a time, with fewer steps. Its sharp picture still loads (one

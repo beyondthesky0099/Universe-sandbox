@@ -13,6 +13,15 @@ import * as THREE from 'three';
  *   glint on the oceans only. The water mask is read from the day map itself (sea pixels are the
  *   blue ones).
  *
+ * - **Regolith.** Airless rock and ice (the Moon, Mercury, the icy moons) is not a matte Lambert
+ *   surface: its dusty, porous soil sends light back towards the Sun, so a full Moon is a flat
+ *   disc, as bright at the edge as in the middle, not a shaded ball. McEwen's lunar–Lambert law
+ *   (McEwen 1991, Icarus 92, 298) mixes Lommel–Seeliger scattering, 2·μ₀/(μ₀ + μ), with Lambert's
+ *   μ₀, the mix L(α) falling with phase angle α:
+ *     I ∝ L(α)·2μ₀/(μ₀ + μ) + (1 − L(α))·μ₀,  L(α) = 1 − 0.019α + 2.42·10⁻⁴α² − 1.46·10⁻⁶α³ (α in °).
+ *   μ₀ and μ are the cosines of the Sun and the viewer from the relief-mapped surface normal.
+ *   Past the day–night line, slopes facing the Sun stay dark: the Sun is below their horizon.
+ *
  * Shadows touch only the star's direct light, not the faint ambient fill.
  */
 
@@ -42,16 +51,21 @@ export function shadowUniforms(): ShadowUniforms {
 
 const VERTEX_DECL = /* glsl */ `
 varying vec3 vWorldPl;
+varying vec3 vUpW;
 `;
+// vUpW: the sphere's own normal in world space. Far from the origin (Pluto is ~35 AU out) world
+// positions in 32-bit floats are only good to ~10⁻⁶ AU, half of Charon's radius, so anything
+// that depends on the point's place on the globe uses this rather than vWorldPl − uCenter.
 const VERTEX_BODY = /* glsl */ `
 vWorldPl = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vUpW = normalize(mat3(modelMatrix) * objectNormal);
 `;
 
 /**
  * On the planet: the rings' shadow (if `rings`) and city lights on the night side (if the
  * material has an emissive map).
  */
-export function hookPlanet(material: THREE.MeshStandardMaterial, u: ShadowUniforms, opts: { rings: boolean; nightLights: boolean }): void {
+export function hookPlanet(material: THREE.MeshStandardMaterial, u: ShadowUniforms, opts: { rings: boolean; nightLights: boolean; regolith?: boolean }): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${VERTEX_DECL}`).replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_BODY}`);
@@ -59,6 +73,7 @@ export function hookPlanet(material: THREE.MeshStandardMaterial, u: ShadowUnifor
       '#include <common>',
       `#include <common>
       varying vec3 vWorldPl;
+      varying vec3 vUpW;
       uniform vec3 uStar, uCenter, uRingNormal;
       uniform float uRadius, uRingInner, uRingOuter, uNight;
       uniform sampler2D uRingTex;`,
@@ -88,12 +103,31 @@ export function hookPlanet(material: THREE.MeshStandardMaterial, u: ShadowUnifor
         }`,
       );
     }
+    if (opts.regolith) {
+      frag = frag.replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        {
+          vec3 Lw = ${toStar};
+          // Angles in view space, where positions near the camera are exact.
+          vec3 Lv = normalize((viewMatrix * vec4(Lw, 0.0)).xyz);
+          float mu0 = dot(normal, Lv);
+          float mu = max(dot(normal, geometryViewDir), 0.0);
+          float a = degrees(acos(clamp(dot(Lv, geometryViewDir), -1.0, 1.0)));
+          float Lph = clamp(1.0 - 0.019 * a + 2.42e-4 * a * a - 1.46e-6 * a * a * a, 0.0, 1.0);
+          float lunar = mu0 > 0.0 ? 2.0 * Lph / max(mu0 + mu, 0.05) + (1.0 - Lph) : 1.0;
+          float horizon = smoothstep(-0.02, 0.04, dot(normalize(vUpW), Lw));
+          reflectedLight.directDiffuse *= lunar * horizon;
+          reflectedLight.directSpecular *= horizon;
+        }`,
+      );
+    }
     if (opts.nightLights) {
       frag = frag.replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         {
-          vec3 Nw = normalize(vWorldPl - uCenter);
+          vec3 Nw = normalize(vUpW);
           float sunUp = dot(Nw, ${toStar});
           // Black Marble also shows moonlit land in blue: keep only the warm city lights.
           #ifdef USE_EMISSIVEMAP
@@ -107,7 +141,7 @@ export function hookPlanet(material: THREE.MeshStandardMaterial, u: ShadowUnifor
     }
     shader.fragmentShader = frag;
   };
-  material.customProgramCacheKey = () => `planet-${opts.rings}-${opts.nightLights}`;
+  material.customProgramCacheKey = () => `planet-${opts.rings}-${opts.nightLights}-${!!opts.regolith}`;
   material.needsUpdate = true;
 }
 

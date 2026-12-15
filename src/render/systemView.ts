@@ -142,7 +142,8 @@ export class SystemView {
     // (the renderer's clear colour is not converted when clearing linear render targets).
     this.scene.background = new THREE.Color(0x02030a);
     this.scene.add(this.starfield);
-    this.scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+    // Night sides are black in real pictures (bar planetshine); a faint fill keeps their outline.
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.04));
     for (let i = 0; i < MAX_LIGHTS; i++) {
       const light = new THREE.PointLight(0xffffff, 0, 0, 0);
       this.lights.push(light);

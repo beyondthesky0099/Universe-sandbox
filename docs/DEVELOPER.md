@@ -200,6 +200,7 @@ re-runs are fast. Run one with `node scripts/<name>.mjs`.
 | `build-stars-100pc.mjs` | 44,500 stars within 100 pc | Gaia DR3 |
 | `build-gaia-bright.mjs` | 62,000 bright stars (binary file) | Gaia DR3 |
 | `build-exoplanets.mjs` | 4,800+ planetary systems | NASA Exoplanet Archive |
+| `build-gaia-planets.mjs` | Gaia's planet and brown-dwarf candidates | Gaia DR4 |
 | `build-clusters.mjs` | open and globular clusters | Hunt & Reffert 2023, Harris (VizieR) |
 | `build-nebulae.mjs` | 5,676 nebulae, with distances | several catalogues (VizieR) |
 | `build-nebula-images.mjs` | nebula photographs | DSS2 via NASA SkyView |

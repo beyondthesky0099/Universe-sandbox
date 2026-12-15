@@ -21,6 +21,7 @@ import { BHANU_PRAKASH_STAR } from '../procgen/galaxy';
 import type { FamousMapObject, FamousSkyObject } from '../sim/famous';
 import type { CompactObject } from '../sim/compactObjects';
 import { viewWidthLy, LY_PER_KPC, type WebbView } from '../sim/webbViews';
+import { candidateName, KIND_LABEL, type GaiaCandidate } from '../sim/gaiaPlanets';
 import { lightYears, normalize, type SearchAction, type SearchEntry } from './search';
 
 const NEBULA_KIND: Record<Nebula['kind'], string> = { hii: 'HII region', pn: 'Planetary nebula', snr: 'Supernova remnant', dark: 'Dark nebula', refl: 'Reflection nebula' };
@@ -344,6 +345,24 @@ export function structureEntries(): SearchEntry[] {
     rank: s.size ? 85 : 70,
     action: { type: 'cosmos', l: s.l, b: s.b, dMpc: s.d, ...(s.viewMpc ? { viewMpc: s.viewMpc } : {}) },
   }));
+}
+
+/** Gaia DR4's planet candidates: by Gaia's ids, its confirmed name and the known system's name. */
+export function candidateEntries(list: GaiaCandidate[]): SearchEntry[] {
+  return list
+    .filter((c) => c.distancePc && c.distancePc > 0)
+    .map((c) => {
+      const [l, b] = equatorialToGalactic(c.ra, c.dec);
+      const name = candidateName(c);
+      return {
+        name,
+        aliases: [...c.ids.filter((id) => id !== name), ...(c.known ? [`${c.known} (Gaia)`] : []), `Gaia DR4 ${c.sourceId}`],
+        kind: c.confirmed ? 'Exoplanet' : 'Planet candidate',
+        detail: `${c.confirmed ? 'Gaia planet' : `Gaia ${KIND_LABEL[c.kind]} candidate`}${c.known ? ` around ${c.known}` : ''} · ${lightYears(c.distancePc! / 1000)} away`,
+        rank: c.confirmed ? 45 : c.kind === 'planet' ? 18 : 12,
+        action: { type: 'map', l, b, dKpc: c.distancePc! / 1000, candidate: c.sourceId },
+      };
+    });
 }
 
 export function compactEntries(list: CompactObject[]): SearchEntry[] {

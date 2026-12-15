@@ -121,7 +121,7 @@ function nebulaTexture(seed: number): THREE.CanvasTexture {
 }
 
 /** Selection target in the galaxy: a star index, the central black hole, or the Sun. */
-export type GalaxyTarget = number | 'core' | 'sol' | { exo: number } | { psr: number } | { bh: number } | { obj: number };
+export type GalaxyTarget = number | 'core' | 'sol' | { exo: number } | { psr: number } | { bh: number } | { obj: number } | { cand: number };
 
 /** A real exoplanet host drawn on the Milky Way map. */
 export interface ExoMarker {
@@ -255,6 +255,8 @@ export class GalaxyView {
   blackHolePositions: [number, number, number][] = [];
   /** Real X-ray binaries and Wolf–Rayet stars (App.galacticObjectList), with the layer each belongs to. */
   objectPositions: [number, number, number][] = [];
+  /** Gaia DR4's planet candidates (layer 'candidates'). */
+  candidatePositions: [number, number, number][] = [];
   objectLayers: string[] = [];
   private exoPoints?: THREE.Points;
   /** Layers of real catalogued objects (Milky Way only: nebulae, star clusters), with labels. */
@@ -465,7 +467,7 @@ export class GalaxyView {
   }
 
   targetPosition(target: GalaxyTarget): THREE.Vector3 {
-    if (typeof target === 'object') return new THREE.Vector3(...('exo' in target ? this.exoHosts[target.exo].pos : 'psr' in target ? this.pulsarPositions[target.psr] : 'obj' in target ? this.objectPositions[target.obj] : this.blackHolePositions[target.bh]));
+    if (typeof target === 'object') return new THREE.Vector3(...('exo' in target ? this.exoHosts[target.exo].pos : 'psr' in target ? this.pulsarPositions[target.psr] : 'obj' in target ? this.objectPositions[target.obj] : 'cand' in target ? this.candidatePositions[target.cand] : this.blackHolePositions[target.bh]));
     if (target === 'core') return new THREE.Vector3();
     if (target === 'sol') return new THREE.Vector3(...this.data.sol);
     const p = this.data.stars.positions;
@@ -897,6 +899,17 @@ export class GalaxyView {
       if (score < bestScore) {
         bestScore = score;
         best = { obj: i };
+      }
+    }
+    // Gaia's planet candidates, while their layer shows.
+    if (this.realLayers.get('candidates')?.points.visible) {
+      for (let i = 0; i < this.candidatePositions.length; i++) {
+        const [x, y, z] = this.candidatePositions[i];
+        const score = test(x, y, z, maxPx) - 1;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { cand: i };
+        }
       }
     }
     // The core and the Sun win when the click is right on them.

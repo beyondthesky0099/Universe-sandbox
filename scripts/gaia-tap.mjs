@@ -151,17 +151,34 @@ export function missingBinaries(bin, col, rows) {
 }
 
 /** Columns of gaia_source for a list of source_ids (300 at a time), cached as `name`. */
-export async function gaiaColumnsFor(ids, select, name) {
+export function gaiaColumnsFor(ids, select, name) {
+  return gaiaRowsFor('gaia_source', ids, `source_id, ${select}`, name);
+}
+
+/**
+ * Rows of any DR4 table (or `schema.table`) for a list of source_ids (300 at a time), cached as
+ * `name`. Looking rows up by id is fast; joining the same tables in one query times out.
+ */
+export async function gaiaRowsFor(table, ids, select, name) {
   mkdirSync(cacheDir, { recursive: true });
   const file = new URL(name, cacheDir);
   if (existsSync(file)) return parseCsv(readFileSync(file, 'utf8'));
   let header;
   const body = [];
   for (let i = 0; i < ids.length; i += 300) {
-    const text = await runSync(`SELECT source_id, ${select} FROM gaiadr4.gaia_source WHERE source_id IN (${ids.slice(i, i + 300).join(',')})`);
-    const lines = text.trim().split('\n');
-    header ??= lines[0];
-    body.push(...lines.slice(1));
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const text = await runSync(`SELECT ${select} FROM ${table.includes('.') ? table : `gaiadr4.${table}`} WHERE source_id IN (${ids.slice(i, i + 300).join(',')})`);
+        const lines = text.trim().split('\n');
+        header ??= lines[0];
+        body.push(...lines.slice(1));
+        break;
+      } catch (err) {
+        if (attempt >= 5) throw err;
+        console.warn(`Gaia archive: ${err.message.slice(0, 200)}, retrying…`);
+        await sleep(5000 * 2 ** attempt);
+      }
+    }
   }
   const text = [header, ...body].join('\n') + '\n';
   writeFileSync(file, text);

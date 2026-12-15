@@ -382,6 +382,17 @@ important ones stay and the rest fade out until you zoom in and there's room for
     Each opens in the Sandbox with the star where Gaia's orbit puts it today. Its card gives the
     mass range, the star's type, the orbit and its tilt. Search finds them as "Gaia BH21" or
     "Gaia-BH21", or by the star's Gaia DR4 source id.
+  - **Gaia DR4's planet candidates** (December 2026): 9,413 stars where Gaia saw a planet or
+    brown dwarf, from the wobble of the star on the sky, from a transit or from the star's
+    changing speed. Planets are green, brown dwarfs amber, heavier or unmeasured companions grey;
+    Gaia's 13 confirmed planets (Gaia-1b to Gaia-14b; Gaia-3b turned out spurious) and the nearest
+    candidate planets are named. (3,614 planets, 5,514 brown dwarfs and 285 heavier or unmeasured.)
+    - The card says how Gaia found it, its mass (for a wobble, the mass if it gives off no
+      light, with Gaia's range), its orbit and tilt, the star, and whether the system was
+      already known (TOI-…, HD …).
+    - Enter opens the star with its companion on Gaia's orbit. Search finds them by Gaia's ids
+      ("Gaia-ASOI-00788", "Gaia-4b") or the known system's name. Layers → "Planet candidates
+      (Gaia DR4)" turns them off.
   - **Zoom in to arrive.** Select a black hole or pulsar (click its name or dot), then zoom in or
     press Enter, and it opens in the Sandbox.
     - Each black hole comes with its companion star on the orbit from its paper or from Gaia DR4.
@@ -1278,6 +1289,13 @@ change; a test checks they are current.
   ones), from the Gaia archive TAP service (rebuild with `node scripts/build-gaia-black-holes.mjs`).
   © ESA/Gaia/DPAC, CC BY-SA 3.0 IGO. The star types come from the table's notes and its
   dereddened colours and magnitudes.
+- Gaia DR4 planet candidates: ESA **Gaia DR4**, table `gaiadr4.gaia_exoplanet_candidates` (minus
+  the rows Gaia marks rejected or spurious), with each star's orbit (`nss_two_body_orbit`),
+  masses (`nss_masses`), transit (`vari_planetary_transit`, a few from DR3's), position and
+  distance (`gaia_source`) and mass and radius (`ap_xp`), from the Gaia archive TAP service
+  (rebuild with `node scripts/build-gaia-planets.mjs`). © ESA/Gaia/DPAC, CC BY-SA 3.0 IGO. The
+  companions' masses for dark companions, minimum masses and transit radii are worked out from
+  Gaia's orbits and depths by the script.
 - Pulsars: the ATNF Pulsar Catalogue v2.6.1 (Manchester, Hobbs, Teoh & Hobbs 2005, AJ 129, 1993;
   https://www.atnf.csiro.au/research/pulsar/psrcat/), rebuilt with
   `node scripts/build-pulsars.mjs`. The PSR B1257+12 planets' orbits come from its timing

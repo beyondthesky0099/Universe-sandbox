@@ -283,6 +283,7 @@ Each takes a minute or two. Use 🔍 search to find the names.
 | Stars near the Sun | 319 within 33 ly; 44,500 within 326 ly; 61,673 bright | Real data; Galaxy Map | HYG, Gaia DR3 |
 | Star clusters | 7,193 | Galaxy Map, Sky | Hunt & Reffert 2023, Harris |
 | Nebulae | 5,676 | Galaxy Map, Sky | several catalogues; DSS photographs |
+| Planet candidates | 9,413 stars | Galaxy Map | ESA Gaia DR4 |
 | Pulsars | 3,632 | Galaxy Map | ATNF Pulsar Catalogue |
 | Black holes, X-ray binaries, Wolf–Rayet stars, novae, cataclysmic variables, Cepheids, masers | thousands | Galaxy Map | discovery papers and catalogues |
 | Gravitational-wave events | 11 | Events pane | LIGO/Virgo/KAGRA |

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { pulsarName } from '../sim/pulsars';
+import { candidateName } from '../sim/gaiaPlanets';
 import { type GalaxyTarget } from '../render/galaxyView';
 import { displayName } from '../sim/galaxies';
 import { UNITS_PER_KPC } from '../procgen/galaxy';
@@ -29,6 +30,7 @@ export class TravelUI {
     if (t === 'sol') return 'the Sun';
     if (typeof t === 'object' && 'bh' in t) return this.app.blackHoleList[t.bh]?.name ?? 'the black hole';
     if (typeof t === 'object' && 'obj' in t) return this.app.galacticObjectList[t.obj]?.name ?? 'the star';
+    if (typeof t === 'object' && 'cand' in t) return this.app.gaiaCandidateList[t.cand] ? candidateName(this.app.gaiaCandidateList[t.cand]) : 'the star';
     if (typeof t === 'object') return 'psr' in t ? (this.app.pulsarMapList[t.psr] ? pulsarName(this.app.pulsarMapList[t.psr]) : 'the pulsar') : (this.app.exoMapHosts[t.exo]?.name ?? 'the star');
     return this.app.galaxy.data.names[t];
   }

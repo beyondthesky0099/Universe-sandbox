@@ -248,6 +248,53 @@ Cassiopeia A, Lynds 483, the Red Spider, PMR 1) and asked "Can't we do this ??".
 - Ideas: PMR 1's MIRI picture as a second layer; more Webb views (Southern Ring, Butterfly, NGC
   1514, Ring); the measured 3D model of Cas A (Milisavljevic & Fesen 2013) in place of a sphere.
 
+### BZ. Gaia DR4's planet candidates
+Item 3 of the user's Gaia DR4 list. Branch `claude/gaia-planets`.
+- [x] `scripts/build-gaia-planets.mjs` → `public/data/gaia-planets.json` (compact rows: `fields` +
+  `rows`). Source: `gaiadr4.gaia_exoplanet_candidates` (9,595 rows; ids Gaia-ASOI = astrometry,
+  Gaia-TROI = transit, Gaia-RVOI = radial velocity), minus REJECTED/SPURIOUS, one entry per star
+  (9,482 stars, 9,413 with a distance: 3,614 planets, 5,514 brown dwarfs, 285 heavier or unmeasured;
+  14 stars list the same planet twice).
+  - Joins by source_id, 300 ids per query (`gaiaRowsFor` in gaia-tap.mjs). Joining the tables in one
+    ADQL query times out.
+  - Orbits come from `nss_two_body_orbit`, `nss_two_body_orbit_supp` and `nss_multiple_orbits` (two-orbit
+    fits and orbit + acceleration fits; Gaia-9 and Gaia-14 are there) and, for candidates whose row
+    names a DR3 solution ("DR3 Orbital", "DR3 SB1"; about 60, Gaia-5b among them), `gaiadr3.nss_two_body_orbit`.
+    DR3 gives Thiele–Innes constants: α and i come from k₁ = α(1 + cos i), k₂ = α(1 − cos i). The orbit
+    used is the solution type the candidate row names; of a two-orbit fit, the lighter companion.
+    (DR4's own two-orbit fit for Gaia-5 has 76- and 96-day orbits, not the published 359 days.)
+  - **`solution_id` is not unique per orbit in DR4**: it names a whole family of solutions (one value
+    for every Orbital solution). Masses (`nss_masses`) are matched to the orbit by
+    `combination_method` and by the mass nearest the one worked out from the orbit.
+  - Companion mass: Gaia's `m2` where given; otherwise the dark-companion mass from the photocentre
+    orbit (α / ϖ = the star's own orbit, with the star's mass and the period), which is the low end of
+    Gaia's range. SB1 orbits give m sin i. Transits give the radius from the depth and the star's
+    radius.
+  - The star's mass and radius are in `ap_xp` (`mass_flame`, `radius_flame`, else `radius_gspphot`),
+    not in gaia_source.
+  - Planet below 13 M_J, brown dwarf 13–80, "star" above, "unknown" without an orbit (most of the
+    acceleration and jerk solutions).
+  - Checked: Gaia-4b 581 days and 11.2 M_J (Stefansson et al. 2025: 571 days, 11.8 M_J); Gaia-5b
+    358 days, i 129.7°, 22.5 M_J (paper: 358.6 days, 129.7°, 20.9 M_J); Gaia-1b and Gaia-2b come out at
+    1.2–1.3 R_J from their transits. The dark-companion masses are typically 1.2× Gaia's m2_lower.
+- [x] `src/sim/gaiaPlanets.ts`: `loadGaiaPlanets`, `candidateFacts` (the card), `describeCandidate`,
+  `loadCandidateSystem` (the star and its companion on Gaia's period, eccentricity and tilt).
+- [x] Galaxy Map: layer `candidates` (`showGaiaPlanetsOnMap`; planets green, brown dwarfs amber, the
+  rest grey; confirmed planets and the 40 nearest candidate planets labelled), checkbox
+  `opt-real-candidates` (Layers → Stars), target `{ cand }` (pick, card, Enter, back from the Sandbox,
+  travel names). Hidden in the non-visible wavelengths.
+- [x] Search: `candidateEntries` (Gaia's ids, the confirmed name, "<known system> (Gaia)",
+  "Gaia DR4 <source id>"); action `candidate` selects the card.
+- Tests: tests/gaia-planets.test.ts.
+- Gotcha: `npm ci` deletes `node_modules/.cache/gaia/`. Don't run it while a build script is using
+  the cache.
+- Next on the user's Gaia DR4 list: RR Lyrae and Miras (`vari_rrlyrae`, `vari_long_period_variable`),
+  then binaries, flares and alerts, M31/M33/LMC/SMC members (`m31_m33_members`, `lmc_smc_members`),
+  quasars (`qso_candidates`, `gaia_crf4`), lenses (`grav_lens_*`) and microlensing
+  (`vari_microlensing`).
+- Asked next (2026-12-15): a "Webb flight" through JWST pictures of the Crab, Cassiopeia A, Lynds 483,
+  the Red Spider (NGC 6537) and PMR 1. Done: see CA.
+
 ### BY. The sky in other wavelengths (Sky tab)
 The user asked "Can we see everything in diff em spectra". First step: the Sky tab.
 - [x] `scripts/build-sky-bands.mjs` builds 10 maps of 2048 × 1024 into `public/data/sky-bands/`

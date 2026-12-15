@@ -28,6 +28,7 @@ import { isMillisecond, loadPulsars, pulsarName } from '../sim/pulsars';
 import { loadGalacticObjects, objectFacts, objectKindLabel, type GalacticObject } from '../sim/galacticObjects';
 import type { SearchEntry } from '../ui/search';
 import { blackHoleFacts, loadCompactObjects, type CompactObject } from '../sim/compactObjects';
+import { candidateFacts, candidateName, GAIA_PLANET_CREDIT, KIND_LABEL, loadGaiaPlanets, type GaiaCandidate } from '../sim/gaiaPlanets';
 import { characteristicAge, dipoleField, formatYears, sci } from '../sim/neutronStar';
 import { fmt } from '../sim/units';
 import { $, escapeHtml, setFacts, toast } from '../ui/dom';
@@ -213,6 +214,43 @@ export class GalaxyMapUI {
     const count = (kind: GalacticObject['kind'] | GalacticObject['kind'][]) => all.filter((o) => (Array.isArray(kind) ? kind.includes(o.kind) : o.kind === kind)).length;
     const bh = all.filter((o) => (o.kind === 'hmxb' || o.kind === 'lmxb') && o.compact === 'BH').length;
     $('galaxy-info').textContent += ` ${count(['hmxb', 'lmxb'])} X-ray binaries with measured distances (${bh} with black holes, in violet; neutron stars in cyan) and ${count('wr')} Wolf–Rayet stars (white-blue). All ${count('nova')} known Galactic novae (orange-red, Schaefer 2022) and ${count('cv').toLocaleString('en-US')} other cataclysmic variables with Gaia distances (rose). ${count('cep').toLocaleString('en-US')} classical Cepheids (yellow) at their period–luminosity distances, and ${count('maser')} maser sources (green) with radio parallaxes, the most precise distances across the disc.`;
+  }
+
+  /**
+   * Gaia DR4's exoplanet candidates at their stars' distances: planets green, brown dwarfs amber,
+   * heavier or unmeasured companions grey. Gaia's confirmed planets and the 40 nearest candidate
+   * planets are named.
+   */
+  async showGaiaPlanetsOnMap(seed: number): Promise<void> {
+    const all = await loadGaiaPlanets().catch(() => undefined);
+    if (!all || this.app.galaxySeed !== seed) return;
+    const placed = all.filter((c) => c.distancePc && c.distancePc > 0);
+    this.app.gaiaCandidateList = placed;
+    this.app.galaxy.candidatePositions = placed.map((c) => {
+      const [l, b] = equatorialToGalactic(c.ra, c.dec);
+      return galacticToMap(l, b, c.distancePc! / 1000);
+    });
+    const nearestPlanets = new Set(placed.filter((c) => c.kind === 'planet').slice(0, 40));
+    const colour = (c: GaiaCandidate): [number, number, number] => (c.kind === 'planet' ? [0.45, 1, 0.55] : c.kind === 'browndwarf' ? [1, 0.7, 0.3] : [0.65, 0.65, 0.7]);
+    this.app.galaxy.setRealLayer(
+      'candidates',
+      placed.map((c, i) => {
+        const ly = Math.round(c.distancePc! * 3.2616).toLocaleString('en-US');
+        return {
+          pos: this.app.galaxy.candidatePositions[i],
+          color: colour(c),
+          size: c.confirmed ? 0.08 : 0.05,
+          label: c.confirmed || nearestPlanets.has(c) ? `${candidateName(c)} · ${c.confirmed ? 'Gaia planet' : `${KIND_LABEL[c.kind]} candidate`} · ${ly} ly` : undefined,
+          labelColor: c.kind === 'planet' ? '#9dffb0' : '#ffd29a',
+          // Stop a little way off, like the pulsars; zooming in from there (or Enter) opens it.
+          distance: 1,
+          target: { cand: i } as GalaxyTarget,
+        };
+      }),
+    );
+    this.app.galaxy.setRealLayerVisible('candidates', $<HTMLInputElement>('opt-real-candidates').checked);
+    const count = (k: GaiaCandidate['kind']) => placed.filter((c) => c.kind === k).length.toLocaleString('en-US');
+    $('galaxy-info').textContent += ` Gaia DR4's ${placed.length.toLocaleString('en-US')} exoplanet candidates: ${count('planet')} planets (green), ${count('browndwarf')} brown dwarfs (amber) and ${(placed.length - placed.filter((c) => c.kind === 'planet' || c.kind === 'browndwarf').length).toLocaleString('en-US')} heavier or unmeasured companions (grey), from the wobble of their stars, transits and radial velocities. Most are still to be confirmed. ${GAIA_PLANET_CREDIT}`;
   }
 
   /** Real stars from Gaia DR4 around the Sun, at their measured distances (Milky Way only). */
@@ -610,6 +648,7 @@ export class GalaxyMapUI {
       void this.showGalacticObjectsOnMap(seed);
       void this.showFamousOnMap(seed);
       void this.showGaiaOnMap(seed);
+      void this.showGaiaPlanetsOnMap(seed);
       void this.showNamedStarsOnMap(seed);
       void loadGalacticExtras().then((d) => this.app.galaxy.extras.setData(d)).catch(() => undefined);
       // The pulsars Fermi sees in gamma rays (sim/fermi.ts).
@@ -677,6 +716,14 @@ export class GalaxyMapUI {
       $('star-name').textContent = o.name;
       setFacts($('star-facts'), blackHoleFacts(o));
       $('btn-star-bookmark').classList.add('hidden');
+      panel.classList.remove('hidden');
+      return;
+    }
+    if (typeof target === 'object' && 'cand' in target) {
+      const c = this.app.gaiaCandidateList[target.cand];
+      $('star-name').textContent = candidateName(c);
+      setFacts($('star-facts'), candidateFacts(c));
+      bookmarkBtn.classList.add('hidden');
       panel.classList.remove('hidden');
       return;
     }

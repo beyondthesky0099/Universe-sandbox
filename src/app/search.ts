@@ -21,7 +21,8 @@ import { CHALLENGES } from '../game/challenges';
 import { LESSONS } from '../game/lessons';
 import { SearchIndex, type SearchEntry } from '../ui/search';
 import { loadCompactObjects } from '../sim/compactObjects';
-import { activityEntries, clusterEntries, moonEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, euclidEntries, romanEntries, webbEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
+import { loadGaiaPlanets } from '../sim/gaiaPlanets';
+import { activityEntries, candidateEntries, clusterEntries, moonEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, euclidEntries, romanEntries, webbEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
 import { kindLabel } from './shared';
 import type { App } from '../app';
 
@@ -33,7 +34,7 @@ export class SearchUI {
   buildSearchIndex(): Promise<SearchIndex> {
     this.app.searchIndex ??= (async () => {
       const safe = <T>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
-      const [nebulae, clusters, catalog, bright, near, local, named, deep, universeRaw, compact, gw, flybys, voyager, eclipses, pulsars, objects] = await Promise.all([
+      const [nebulae, clusters, catalog, bright, near, local, named, deep, universeRaw, compact, gw, flybys, voyager, eclipses, pulsars, objects, candidates] = await Promise.all([
         safe(loadNebulae(), []),
         safe(loadClusters(), []),
         safe(this.app.realDataUI.getCatalog(), undefined),
@@ -50,6 +51,7 @@ export class SearchUI {
         safe(loadEclipses(), []),
         safe(loadPulsars(), []),
         safe(loadGalacticObjects(), []),
+        safe(loadGaiaPlanets(), []),
       ]);
       const famous = await loadFamous();
       const euclid = await safe(loadEuclidPhotos(), { credit: '', photos: [] });
@@ -63,6 +65,7 @@ export class SearchUI {
       index.add(compactEntries(compact));
       index.add(pulsarEntries(pulsars));
       index.add(galacticObjectEntries(objects));
+      index.add(candidateEntries(candidates));
       if (catalog) index.add(exoplanetEntries(catalog));
       markActiveHosts([...local, ...named], universeRaw);
       index.add(galaxyEntries([...local, ...named, ...deep, ...famousGalaxies(famous.cosmos)]));
@@ -148,7 +151,7 @@ export class SearchUI {
         const size = ((a.sizePc ?? 0) / 1000) * UNITS_PER_KPC;
         // Pulsars and black holes: stop a little way off; zooming in (or Enter) opens them.
         const at = new THREE.Vector3(...galacticToMap(a.l, a.b, a.dKpc));
-        this.app.travelUI.goGalaxyPoint(at, a.pulsar || a.blackHole || a.object ? 1 : Math.max(0.003, size * 3), r.name);
+        this.app.travelUI.goGalaxyPoint(at, a.pulsar || a.blackHole || a.object || a.candidate ? 1 : Math.max(0.003, size * 3), r.name);
         // A star: ring it and name it, among all the real stars around it.
         if (r.kind === 'Star') this.app.galaxy.pin(at, r.name);
         // The hidden star: open its card, with the button to enter its system.
@@ -165,6 +168,8 @@ export class SearchUI {
         if (psr >= 0) this.app.galaxyMapUI.selectTarget({ psr });
         const bh = a.blackHole ? this.app.blackHoleList.findIndex((o) => o.name === a.blackHole) : -1;
         if (bh >= 0) this.app.galaxyMapUI.selectTarget({ bh });
+        const cand = a.candidate ? this.app.gaiaCandidateList.findIndex((c) => c.sourceId === a.candidate) : -1;
+        if (cand >= 0) this.app.galaxyMapUI.selectTarget({ cand });
         const obj = a.object ? this.app.galacticObjectList.findIndex((o) => o.name === a.object) : -1;
         if (obj >= 0) this.app.galaxyMapUI.selectTarget({ obj });
         break;

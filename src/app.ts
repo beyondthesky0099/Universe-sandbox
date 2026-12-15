@@ -67,6 +67,7 @@ import { CosmosUI } from './app/cosmos';
 import { WormholeUI } from './app/wormhole';
 import { LegalUI } from './app/legal';
 import { GalaxyMapUI } from './app/galaxyMap';
+import { WebbFlightUI } from './app/webbFlight';
 import { ShipUI } from './app/ship';
 import { BodyPanelUI } from './app/bodyPanel';
 import { NudgeUI } from './app/nudge';
@@ -104,6 +105,7 @@ export class App {
   readonly wormholeUI = new WormholeUI(this);
   readonly legalUI = new LegalUI();
   readonly galaxyMapUI = new GalaxyMapUI(this);
+  readonly webbFlightUI = new WebbFlightUI(this);
   readonly shipUI = new ShipUI(this);
   readonly bodyPanelUI = new BodyPanelUI(this);
   readonly nudgeUI = new NudgeUI(this);
@@ -579,6 +581,7 @@ export class App {
       this.wavelengthUI.tick(dt);
       this.galaxy.update(dt);
       this.renderView(this.galaxy.scene, this.galaxy.camera, []);
+      this.webbFlightUI.afterRender();
       if (!this.transitioning && !this.trip && !this.galaxy.animating && this.galaxy.cameraDistance > GALAXY_EXIT_DISTANCE) void this.cosmosUI.openCosmos(true);
       if (this.frames % 15 === 0) $('stats').textContent = `${Math.round(this.fps)} fps${this.autoResolution && this.adaptiveRes.scale < 1 ? ` · ${Math.round(this.adaptiveRes.scale * 100)}% res` : ''}`;
       const sel = this.galaxy.selected;

@@ -33,7 +33,9 @@ export type SearchAction =
   | { type: 'gw'; index: number }
   | { type: 'flyby'; index: number }
   | { type: 'voyager'; index: number }
-  | { type: 'eclipse'; index: number };
+  | { type: 'eclipse'; index: number }
+  /** The Webb flight through Webb's nebula views (app/webbFlight.ts). */
+  | { type: 'webbFlight' };
 
 export interface SearchEntry {
   name: string;

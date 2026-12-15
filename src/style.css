@@ -2331,3 +2331,60 @@ a {
     font-size: 10px;
   }
 }
+
+/* The Webb flight: a name card in the lower left, and a Stop button. The panels step aside. */
+.webb-card {
+  position: fixed;
+  left: calc(48px + env(safe-area-inset-left));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  max-width: min(560px, 84vw);
+  padding-left: 14px;
+  border-left: 4px solid #ffd27a;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 6;
+}
+.webb-card-title {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.webb-card-subtitle {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #e8ecf6;
+}
+.webb-card-meta {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #ffd27a;
+}
+.webb-card-fact {
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(232, 236, 246, 0.85);
+}
+.webb-flight-stop {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  right: calc(14px + env(safe-area-inset-right));
+  z-index: 7;
+}
+body.webb-flight .panel,
+body.webb-flight #galaxy-tip {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  .webb-card {
+    left: 16px;
+    bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .webb-card-title {
+    font-size: 26px;
+  }
+  .webb-card-subtitle {
+    font-size: 15px;
+  }
+}

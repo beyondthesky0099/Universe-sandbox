@@ -145,11 +145,13 @@ export interface VolumeItem {
   shape: NebulaShape;
   seed: number;
   /** Photographed: the index of the cloud set whose atlas holds the picture, its rectangle, and a sharper picture of it alone to load up close. */
-  photo?: { set: number; rect: [number, number, number, number]; hdUrl?: string; inset?: { url: string; rect: [number, number, number, number]; cover: [number, number, number, number, number, number] } };
+  photo?: { set?: number; rect: [number, number, number, number]; hdUrl?: string; inset?: { url: string; rect: [number, number, number, number]; cover: [number, number, number, number, number, number] } };
   /** Dark clouds: use the picture only when glowing gas lies behind (NebulaRaymarch). */
   backlitOnly?: boolean;
   /** Planetary nebulae: draw the central star. */
   centralStar?: boolean;
+  /** A Webb view (sim/webbViews.ts): its picture as a thin sheet, or a hollow shell (NebulaVolumeSpec.sheet). */
+  sheet?: 'warped' | 'shell';
   /** Who took the photograph it is drawn from up close (shown while it fills the view). */
   credit?: string;
   axes?: { right: [number, number, number]; up: [number, number, number]; forward: [number, number, number] };
@@ -542,7 +544,44 @@ export class GalaxyView {
   }
 
   get animating(): boolean {
-    return !!this.anim;
+    return !!this.anim || !!this.driver;
+  }
+
+  /**
+   * A scripted camera (the Webb flight): called every frame with the time step; it places the
+   * camera and the point it looks at, and returns false when done. The mouse controls are off
+   * meanwhile.
+   */
+  private driver?: (dt: number, camera: THREE.PerspectiveCamera, target: THREE.Vector3) => boolean;
+  drive(driver: ((dt: number, camera: THREE.PerspectiveCamera, target: THREE.Vector3) => boolean) | undefined): void {
+    this.driver = driver;
+    this.anim = undefined;
+    this.controls.enabled = !driver;
+  }
+
+  /**
+   * A clean shot (the Webb flight): no names, and none of the catalogue points and marks (pulsars,
+   * planet candidates, exoplanet rings, arrows, ...), which crowd in front of a small nebula up
+   * close. The real stars stay.
+   */
+  get cinematic(): boolean {
+    return this.shotHidden !== undefined;
+  }
+  set cinematic(on: boolean) {
+    if (on === this.cinematic) return;
+    if (on) {
+      this.shotHidden = [...[...this.realLayers.values()].map((l) => l.points), ...(this.exoPoints ? [this.exoPoints] : [])].filter((p) => p.visible);
+      for (const p of this.shotHidden) p.visible = false;
+    } else {
+      for (const p of this.shotHidden ?? []) p.visible = true;
+      this.shotHidden = undefined;
+    }
+  }
+  private shotHidden?: THREE.Points[];
+
+  /** Start loading a nebula's sharp picture before the camera gets there (the Webb flight). */
+  prefetchPhoto(url: string): void {
+    if (this.hdPhotos && !this.hdTextures.has(url)) this.hdTextures.set(url, new THREE.TextureLoader().loadAsync(url));
   }
 
   /** Dim stars that don't match a filter (null clears it). */
@@ -744,10 +783,10 @@ export class GalaxyView {
     let k = 0;
     for (const set of sets) layerOf.push(set.clouds.length ? layers[k++] : undefined);
     volumes.forEach((v, i) => {
-      const atlas = v.photo ? sets[v.photo.set]?.atlas : undefined;
+      const atlas = v.photo?.set !== undefined ? sets[v.photo.set]?.atlas : undefined;
       this.volumeItems.push({
         key: `${key}:${i}`,
-        spec: { center: v.center, radius: v.radius, shape: v.shape, seed: v.seed, axes: v.axes, photo: v.photo && atlas ? { atlas, rect: v.photo.rect, hdUrl: v.photo.hdUrl, inset: v.photo.inset, gain: v.credit ? OBSERVATORY_PHOTO_GAIN : 1 } : undefined, backlitOnly: v.backlitOnly, centralStar: v.centralStar },
+        spec: { center: v.center, radius: v.radius, shape: v.shape, seed: v.seed, axes: v.axes, photo: v.photo && (atlas || v.photo.hdUrl) ? { atlas, rect: v.photo.rect, hdUrl: v.photo.hdUrl, inset: v.photo.inset, gain: v.credit ? OBSERVATORY_PHOTO_GAIN : 1 } : undefined, backlitOnly: v.backlitOnly, centralStar: v.centralStar, sheet: v.sheet },
         fade: v.fade.flatMap(([si, ci]): [NebulaClouds, number][] => (layerOf[si] ? [[layerOf[si]!, ci]] : [])),
         credit: v.credit,
       });
@@ -1005,6 +1044,13 @@ export class GalaxyView {
     this.updateVolumes(dt);
     // Overlapping names: keep the important ones, fade the rest until there's room.
     this.declutter.update(this.scene, this.camera, dt);
+    // A clean shot (the Webb flight): no names; they fade back in afterwards.
+    if (this.cinematic) {
+      this.scene.traverse((o) => {
+        if (o instanceof THREE.Sprite && o.userData.labelText !== undefined) o.material.opacity = 0;
+      });
+    }
+    if (this.driver && !this.driver(dt, this.camera, this.controls.target)) this.drive(undefined);
     if (this.anim) {
       const a = this.anim;
       a.t = Math.min(1, a.t + dt * a.speed);
@@ -1029,6 +1075,6 @@ export class GalaxyView {
     this.starfield.position.copy(this.camera.position);
     this.starfield.scale.setScalar(this.camera.far * 0.5);
     this.bubbles.update(this.camera, this.isMilkyWay && this.bubblesOn);
-    this.extras.group.visible = this.isMilkyWay;
+    this.extras.group.visible = this.isMilkyWay && !this.cinematic;
   }
 }

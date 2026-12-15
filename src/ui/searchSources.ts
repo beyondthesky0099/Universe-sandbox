@@ -20,6 +20,7 @@ import type { VoyagerEncounter } from '../sim/voyager';
 import { BHANU_PRAKASH_STAR } from '../procgen/galaxy';
 import type { FamousMapObject, FamousSkyObject } from '../sim/famous';
 import type { CompactObject } from '../sim/compactObjects';
+import { viewWidthLy, LY_PER_KPC, type WebbView } from '../sim/webbViews';
 import { candidateName, KIND_LABEL, type GaiaCandidate } from '../sim/gaiaPlanets';
 import { lightYears, normalize, type SearchAction, type SearchEntry } from './search';
 
@@ -311,6 +312,25 @@ export function romanEntries(photos: RomanPhoto[]): SearchEntry[] {
       rank: 70,
       action: { type: 'sky' as const, v: romanSkyFrame(p).v, radiusDeg: Math.max(p.w, p.h) / 2 },
     })),
+  ];
+}
+
+/**
+ * Webb's nebula views (sim/webbViews.ts): each flies to its picture on the Galaxy Map, close enough
+ * that it fills the view; and the Webb flight through all of them.
+ */
+export function webbEntries(views: WebbView[]): SearchEntry[] {
+  return [
+    ...views.map((v): SearchEntry => ({
+      name: `${v.name} (Webb)`,
+      aliases: [v.name, ...(v.aliases ?? [])],
+      kind: 'Webb picture',
+      detail: `${v.subtitle}, ${lightYears(v.distanceKpc)} away`,
+      rank: 72,
+      // The traveller stops three of these away: about a picture-width and a half.
+      action: { type: 'map', l: v.l, b: v.b, dKpc: v.distanceKpc, sizePc: (viewWidthLy(v) / LY_PER_KPC) * 1000 * 0.5 },
+    })),
+    { name: 'Webb flight', aliases: ['Webb tour', 'JWST flight', 'James Webb flight'], kind: 'Tour', detail: `fly through ${views.length} nebulae Webb photographed, in one shot`, rank: 60, action: { type: 'webbFlight' } },
   ];
 }
 

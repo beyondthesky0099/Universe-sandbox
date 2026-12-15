@@ -200,6 +200,8 @@ const FRAGMENT = /* glsl */ `
   uniform float uSteps;
   uniform float uStar;      // 1: draw a central star (planetary nebulae, photographed or modelled)
   uniform float uGain;      // brightness of a photographed nebula's gas (NebulaVolumeSpec.photo.gain)
+  uniform float uSheet;     // 1: the photograph drawn as a thin warped sheet (NebulaVolumeSpec.sheet)
+  uniform float uShell;     // 1: that sheet a hollow shell, front and back (NebulaVolumeSpec.sheet = 'shell')
   varying vec3 vWorld;
 
   const vec3 OIII = vec3(0.30, 0.95, 0.82);
@@ -240,6 +242,26 @@ const FRAGMENT = /* glsl */ `
   }
 
   // Emission (light per unit length) and extinction at local point q (|q| < 1 inside).
+  // A Webb view's sheet: its depth at a point of the picture (local units, +z away from Earth).
+  float sheetDepth(vec2 xy, float side) {
+    if (uShell > 0.5) return side * sqrt(max(0.0, 0.72 - dot(xy, xy)));
+    return (n3(vec3(xy * 0.35, 0.5) + uSeed) - 0.5) * 0.8;
+  }
+  // Where the ray crosses it (the same t as the ray march), found by a few fixed-point steps; or −1.
+  float sheetHit(vec3 qo, vec3 qd, float side) {
+    if (abs(qd.z) < 1e-6) return -1.0;
+    float t = (side * 0.5 - qo.z) / qd.z;
+    for (int i = 0; i < 6; i++) t = (sheetDepth((qo + qd * t).xy, side) - qo.z) / qd.z;
+    return t;
+  }
+  void sheetLight(vec2 xy, out vec3 emit, out float tau) {
+    vec3 ph = texture2D(uPhoto, xy * 0.5 + 0.5).rgb;
+    float lum = dot(ph, vec3(0.3, 0.5, 0.2));
+    float gas = max(0.0, lum - 0.04) * (1.0 - smoothstep(0.85, 1.0, length(xy))) * (uShell > 0.5 ? 0.5 : 1.0);
+    emit = ph / max(lum, 0.03) * 2.0 * gas * uGain;
+    tau = 1.4 * gas;
+  }
+
   void field(vec3 q, out vec3 emit, out float sigma) {
     emit = vec3(0.0);
     sigma = 0.0;
@@ -344,7 +366,20 @@ const FRAGMENT = /* glsl */ `
     }
     float tSheet = gInsetFade > 0.0 && abs(qd.z) > 1e-6 ? -qo.z / qd.z : -1.0;
     if (tSheet < t0 || tSheet > t1) tSheet = -1.0;
-    for (int i = 0; i < 128; i++) {
+    if (uSheet > 0.5 && uHasPhoto > 0.5) {
+      // A Webb view: one sheet (or a shell's front and back, nearer first), no ray march.
+      float ta = sheetHit(qo, qd, -1.0), tb = uShell > 0.5 ? sheetHit(qo, qd, 1.0) : -1.0;
+      vec2 hits = vec2(min(ta, tb) < 0.0 ? max(ta, tb) : min(ta, tb), min(ta, tb) < 0.0 ? -1.0 : max(ta, tb));
+      for (int k = 0; k < 2; k++) {
+        float th = k == 0 ? hits.x : hits.y;
+        vec3 se;
+        float tau;
+        sheetLight((qo + qd * th).xy, se, tau);
+        if (th < t0 || th > t1) continue;
+        L += T * se * (tau > 1e-4 ? (1.0 - exp(-tau)) / tau : 1.0);
+        T *= exp(-tau);
+      }
+    } else for (int i = 0; i < 128; i++) {
       if (float(i) >= uSteps) break;
       if (tSheet >= 0.0 && tSheet < t + dt) {
         vec3 se;
@@ -392,12 +427,19 @@ export interface NebulaVolumeSpec {
   /** Photographed nebulae: the atlas, the picture's rectangle in it (texture space), and its axes
    * (right, up as seen from Earth; forward away from Earth). The picture spans the volume's width;
    * its stars are removed before use (starlessGas). */
-  photo?: { atlas: THREE.Texture; rect: [number, number, number, number]; hdUrl?: string; gain?: number; inset?: { url: string; rect: [number, number, number, number]; cover: [number, number, number, number, number, number] } };
+  photo?: { atlas?: THREE.Texture; rect: [number, number, number, number]; hdUrl?: string; gain?: number; inset?: { url: string; rect: [number, number, number, number]; cover: [number, number, number, number, number, number] } };
   axes?: { right: [number, number, number]; up: [number, number, number]; forward: [number, number, number] };
   /** A dark cloud with a picture: drawn from the picture only when glowing gas lies behind it (the Horsehead). */
   backlitOnly?: boolean;
   /** Draw the central star (planetary nebulae). */
   centralStar?: boolean;
+  /**
+   * Draw the photograph as a thin sheet, gently warped in depth, instead of gas spread through the
+   * volume: a sharp picture (Webb's) stays sharp from any side, where a ray through a thick layer
+   * would blur it. 'shell': a hollow shell instead, its front and back each giving half the light
+   * (Cassiopeia A). Its black sky is empty space, not dust.
+   */
+  sheet?: 'warped' | 'shell';
 }
 
 /** Gas brighter than this on average in the central disc of a dark cloud's picture: it is backlit. */
@@ -412,7 +454,8 @@ export class NebulaRaymarch {
 
   constructor(spec: NebulaVolumeSpec, steps: number) {
     this.spec = spec;
-    const picture = spec.photo ? gasTexture(spec.photo.atlas, spec.photo.rect) : undefined;
+    // (A picture with no atlas tile, a Webb view, arrives only with the sharp one: setPhoto.)
+    const picture = spec.photo?.atlas ? gasTexture(spec.photo.atlas, spec.photo.rect) : undefined;
     this.gas = picture && (!spec.backlitOnly || picture.glow >= BACKLIT_GLOW) ? picture.tex : (picture?.tex.dispose(), undefined);
     const rand = mulberry32(spec.seed);
     const ax = spec.axes ?? { right: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1] };
@@ -438,6 +481,8 @@ export class NebulaRaymarch {
         uSteps: { value: steps },
         uStar: { value: spec.centralStar ? 1 : 0 },
         uGain: { value: spec.photo?.gain ?? 1 },
+        uSheet: { value: spec.sheet ? 1 : 0 },
+        uShell: { value: spec.sheet === 'shell' ? 1 : 0 },
       },
       side: THREE.BackSide,
       transparent: true,

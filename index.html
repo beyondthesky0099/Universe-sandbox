@@ -197,6 +197,13 @@
         <div class="aim-card"><b id="sky-aim-name"></b><span id="sky-aim-info"></span></div>
       </div>
       <p id="nebula-credit" class="nebula-credit hidden" data-view="galaxy"></p>
+      <div id="webb-card" class="webb-card hidden" aria-live="polite">
+        <div id="webb-card-title" class="webb-card-title"></div>
+        <div id="webb-card-subtitle" class="webb-card-subtitle"></div>
+        <div id="webb-card-meta" class="webb-card-meta"></div>
+        <div id="webb-card-fact" class="webb-card-fact"></div>
+      </div>
+      <button id="webb-flight-stop" class="webb-flight-stop hidden" title="Stop the flight (Esc)">⏹ Stop flight</button>
       <button id="btn-sky-point" class="sky-point hidden" data-view="sky" title="The sky follows your phone: hold it up and see what is there">📱 Point at the sky</button>
 
       <aside id="cosmos-galaxy-panel" class="panel right hidden" data-view="cosmos">
@@ -245,6 +252,12 @@
           <div class="row buttons">
             <button id="btn-galaxy-go">Generate</button>
             <button id="btn-galaxy-random">Random galaxy</button>
+          </div>
+          <h4>Webb flight</h4>
+          <p class="muted small">One unbroken flight through five nebulae the James Webb Space Telescope photographed: the Crab Nebula, Cassiopeia A, Lynds 483, the Red Spider Nebula and the Exposed Cranium. Each is Webb's real picture at its real place in the Milky Way. Its depth is a model, because a picture can't show depth; Cassiopeia A is drawn as the hollow shell its gas is measured to be. Esc stops it.</p>
+          <div class="row buttons">
+            <button id="btn-webb-flight" title="Fly through Webb's five nebulae in one shot, with a name card at each">🔭 Webb flight</button>
+            <button id="btn-webb-flight-record" title="Fly it and save the flight as a video, name cards included">⏺ Record it</button>
           </div>
         </section>
         <section data-pane="layers" data-icon="🧩" data-title="Layers">

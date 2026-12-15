@@ -7,7 +7,9 @@ import { generateGalaxy, type GalaxyData, type GalaxyOptions } from '../procgen/
 import { mulberry32 } from '../procgen/rng';
 import { Noise3D } from './noise';
 import { NebulaClouds, type Cloud } from './nebulaClouds';
+import { NebulaPoints } from './nebulaPoints';
 import { NebulaRaymarch, type NebulaShape, type NebulaVolumeSpec } from './nebulaRaymarch';
+import type { DepthModel } from './photoPoints';
 import { createStarfield } from './starfield';
 import { relativisticSprite, relativity, RELATIVITY_PARS } from './relativity';
 import { accretionTexture, glowTexture, ringTexture } from './textures';
@@ -150,8 +152,8 @@ export interface VolumeItem {
   backlitOnly?: boolean;
   /** Planetary nebulae: draw the central star. */
   centralStar?: boolean;
-  /** A Webb view (sim/webbViews.ts): its picture as a thin sheet, or a hollow shell (NebulaVolumeSpec.sheet). */
-  sheet?: 'warped' | 'shell';
+  /** With its own sharp picture: drawn up close as glowing points in 3D (nebulaPoints.ts), at depths from this model. */
+  depth?: DepthModel;
   /** Who took the photograph it is drawn from up close (shown while it fills the view). */
   credit?: string;
   axes?: { right: [number, number, number]; up: [number, number, number]; forward: [number, number, number] };
@@ -268,10 +270,12 @@ export class GalaxyView {
   /** Called with the photo credit of the nebula filling the view (undefined when none does). */
   onPhotoCredit?: (credit: string | undefined) => void;
   private shownCredit?: string;
-  private readonly volumes = new Map<string, NebulaRaymarch>();
+  private readonly volumes = new Map<string, NebulaRaymarch | NebulaPoints>();
   private volumeTimer = 0;
   /** How many volumes at once, and ray-march steps per pixel. */
   volumeBudget = { max: 2, steps: 72 };
+  /** Points in a photographed nebula's cloud (nebulaPoints.ts). */
+  pointBudget = 1_500_000;
   /** Load each named nebula's own sharp picture when its volume appears (off on phones). */
   hdPhotos = true;
   private readonly hdTextures = new Map<string, Promise<THREE.Texture>>();
@@ -786,7 +790,7 @@ export class GalaxyView {
       const atlas = v.photo?.set !== undefined ? sets[v.photo.set]?.atlas : undefined;
       this.volumeItems.push({
         key: `${key}:${i}`,
-        spec: { center: v.center, radius: v.radius, shape: v.shape, seed: v.seed, axes: v.axes, photo: v.photo && (atlas || v.photo.hdUrl) ? { atlas, rect: v.photo.rect, hdUrl: v.photo.hdUrl, inset: v.photo.inset, gain: v.credit ? OBSERVATORY_PHOTO_GAIN : 1 } : undefined, backlitOnly: v.backlitOnly, centralStar: v.centralStar, sheet: v.sheet },
+        spec: { center: v.center, radius: v.radius, shape: v.shape, seed: v.seed, axes: v.axes, photo: v.photo && (atlas || v.photo.hdUrl) ? { atlas, rect: v.photo.rect, hdUrl: v.photo.hdUrl, inset: v.photo.inset, gain: v.credit ? OBSERVATORY_PHOTO_GAIN : 1 } : undefined, backlitOnly: v.backlitOnly, centralStar: v.centralStar, depth: v.photo?.hdUrl && !v.backlitOnly ? v.depth : undefined },
         fade: v.fade.flatMap(([si, ci]): [NebulaClouds, number][] => (layerOf[si] ? [[layerOf[si]!, ci]] : [])),
         credit: v.credit,
       });
@@ -995,7 +999,8 @@ export class GalaxyView {
     for (const { c, d } of near) {
       let v = this.volumes.get(c.key);
       if (!v) {
-        v = new NebulaRaymarch(c.spec, this.volumeBudget.steps);
+        const depth = c.spec.depth;
+        v = depth && this.hdPhotos ? new NebulaPoints({ ...c.spec, depth }, this.pointBudget) : new NebulaRaymarch(c.spec, this.volumeBudget.steps);
         this.volumes.set(c.key, v);
         this.scene.add(v.mesh);
         // The sharp picture, once it arrives (shared if the volume is rebuilt).
@@ -1031,7 +1036,9 @@ export class GalaxyView {
       }
       const fade = THREE.MathUtils.smoothstep(10 - d, 0, 5);
       v.opacity = fade;
-      for (const [layer, i] of c.fade) layer.setFade(i, 1 - fade);
+      // The flat picture stays until the points are built (in a worker).
+      const shown = v instanceof NebulaPoints && !v.ready ? 0 : fade;
+      for (const [layer, i] of c.fade) layer.setFade(i, 1 - shown);
     }
     const credit = near.find(({ c, d }) => c.credit && d < 7)?.c.credit;
     if (credit !== this.shownCredit) {

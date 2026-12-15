@@ -309,7 +309,10 @@ export class App {
     this.galaxy = new GalaxyView(this.canvas);
     // Phones: one 3D nebula at a time, with fewer steps. Its sharp picture still loads (one
     // file of 100–400 KB, only when flying up to it).
-    if (LOW_POWER) this.galaxy.volumeBudget = { max: 1, steps: 32 };
+    if (LOW_POWER) {
+      this.galaxy.volumeBudget = { max: 1, steps: 32 };
+      this.galaxy.pointBudget = 300_000;
+    }
     this.galaxy.onPhotoCredit = (credit) => {
       const el = $('nebula-credit');
       el.textContent = credit ? `Photo: ${credit} (CC BY 4.0)` : '';

@@ -108,13 +108,13 @@ describe('The Webb flight path', () => {
         const f = path.at(t + u * DWELL);
         expect(f.stop).toBe(i);
         const d = dist(f.position, s.center) / s.radius;
-        expect(d).toBeGreaterThan(1.7);
-        expect(d).toBeLessThan(3.5);
-        // Within 25° of the direction to the Sun, where the volume looks like Webb's picture.
+        expect(d).toBeGreaterThan(2.5);
+        expect(d).toBeLessThan(4.3);
+        // Within 35° of the direction to the Sun: close to Webb's picture, turning enough to show depth.
         const toSun = sun.map((x, k) => x - s.center[k]);
         const toCam = f.position.map((x, k) => x - s.center[k]);
         const cos = (toSun[0] * toCam[0] + toSun[1] * toCam[1] + toSun[2] * toCam[2]) / (Math.hypot(...toSun) * Math.hypot(...toCam));
-        expect(cos).toBeGreaterThan(Math.cos((25 * Math.PI) / 180));
+        expect(cos).toBeGreaterThan(Math.cos((35 * Math.PI) / 180));
       }
       t += DWELL;
     });

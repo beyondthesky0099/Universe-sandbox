@@ -209,6 +209,51 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### CB. Point-cloud nebulae
+The user sent a second video (the Helix, L483 and the Sombrero "in real 3D volume") and asked "Can
+we make nebula this realistic and 3d". Branch `claude/nebula-points`.
+- [x] `src/render/photoPoints.ts` (pure, tested in tests/photo-points.test.ts): a square picture →
+  about 1.5 million points (300,000 on phones), each with its pixel's colour, in local coordinates
+  (x right, y up as seen from Earth, z away from Earth; the picture spans ±1).
+  - Gas: the picture itself, star-free only around the stars found (so filaments keep their
+    sharpness and light), minus the sky (10th percentile, at most 0.06), with a soft round edge
+    (r 0.8–1). Points per pixel ∝ light^0.75, rounded with error diffusion plus a random offset
+    (no grain, no pattern); each carries light/expected, so their sum is the picture.
+  - Shape: brightness moments (`fitShape`): centre, long axis, half-lengths holding 95% of the light.
+  - Depth by `DepthModel`:
+    - `shell` (PNe, SNRs): onion peeling (`peel`) of the mean brightness in elliptical rings gives
+      the light of nested shells; each point takes the median shell of its line of sight ±0.175 in
+      quantile, front or back at random. A shell longer than 1.45× its width becomes `bipolar`.
+    - `bipolar`: the same about the long axis, per slice along it (48 slices, dithered).
+    - `filled` (the Crab): inside the ellipsoid, brighter gas in front; no front/back copies.
+    - `cloud` (HII, reflection): a noise-warped layer, brighter gas nearer Earth (a blister), with
+      a small spread.
+    - Tried and dropped: depth drawn afresh per point (filaments smear into haze off-axis); depth
+      from smooth noise (its contour lines show as a cellular web); coherent front/back (holes).
+  - Stars: compact residual peaks (over half the light within 3×3 of the 7×7), up to 4,000,
+    20% in front, 35% among the gas, the rest behind; a PN's central star at z = 0.
+  - A close-up (`frame`, the Pillars in the Eagle): points in the parent's coordinates, weighted by
+    the footprint, the parent's fit and depth scale, colours scaled per channel to the photograph's
+    mean over the same square.
+- [x] `src/render/photoPointsWorker.ts` builds them off the main thread (about 1–1.7 s each).
+- [x] `src/render/nebulaPoints.ts` `NebulaPoints`: THREE.Points (additive, no depth test, render
+  order 3.5), the same interface as NebulaRaymarch plus `ready`.
+  - Each point is a Gaussian spot 4/√π picture pixels wide (so it spreads one pixel's light),
+    drawn 2–16 px with the colour scaled to keep its light (up to 4×); ×1.3 brightness.
+  - The atlas tile first (a quarter of the points), then the sharp picture; the flat cloud stays
+    until it is `ready`. Arrays are freed after upload (a fixed bounding sphere; no raycast).
+  - The parent's points fade out inside the close-up's footprint in the vertex shader.
+- [x] Used for every volume with its own sharp picture (`VolumeItem.depth`): the 33 observatory
+  photographs, the named nebulae's 512-px pictures (when not "tiny") and the five Webb views
+  (webb-views.json `depth`: Crab filled, Cas A shell, L483 and Red Spider bipolar, PMR 1 shell).
+  Dark clouds (the Horsehead) and the modelled ones stay ray-marched. `sheet` mode is gone.
+- [x] Webb flight: stops now 4.2 → 2.6 radii with a ±29° swing (closer, the depth streaks).
+- `starlessGas`/`centralGlow` moved to `src/render/photoGas.ts` (re-exported by nebulaRaymarch).
+- Checked headless (SwiftShader): the five Webb stops and the Helix, Ring, Orion, Eagle (with the
+  Pillars), Carina and the Veil, face-on and 35° round; no console errors.
+- Ideas: the Helix and other showpieces as a second flight; real 3D models where they exist (Cas A,
+  Milisavljevic & Fesen 2013; the Crab, Martin et al. 2021); dust absorption for points.
+
 ### CA. The Webb flight
 The user sent an Instagram video that flies one shot through five Webb pictures (the Crab,
 Cassiopeia A, Lynds 483, the Red Spider, PMR 1) and asked "Can't we do this ??".
@@ -227,14 +272,16 @@ Cassiopeia A, Lynds 483, the Red Spider, PMR 1) and asked "Can't we do this ??".
   - L483 (650 ly) and PMR 1 (5,000 ly, NASA) are not in the catalogue and take the release's distance.
 - [x] Map: `showNebulaeOnMap` swaps the matched nebula's volume for the Webb one, and adds the other
   two with a glow puff and a label. `GalaxyMapUI.webbStops` lists them in flight order.
-- [x] `NebulaVolumeSpec.sheet`: the picture as one thin sheet, crossed once per ray (fixed-point
-  hit on a noise-warped surface), instead of the ray-marched thick layer.
+- [x] `NebulaVolumeSpec.sheet` (since replaced by point clouds, CB): the picture as one thin sheet,
+  crossed once per ray (fixed-point hit on a noise-warped surface), instead of the ray-marched
+  thick layer.
   - The thick layer smeared sharp pictures radially, since every step samples the picture at its
     own xy.
   - `'shell'`: front and back of a sphere (r 0.85), half the light each (Cas A).
   - The photo's atlas tile is optional: a Webb view arrives only with its sharp picture (setPhoto).
 - [x] `sim/flightPath.ts`: the shot. Legs use van Wijk & Nuij's zoom-and-pan (`zoomPan`), then 10 s
-  at each stop from the Sun's side, pushing in 3.4 → 1.8 radii and swinging ±20°.
+  at each stop from the Sun's side, pushing in 3.4 → 1.8 radii and swinging ±20° (now 4.2 → 2.6
+  and ±29°: CB).
   - The first version, a log-distance bump, spent about a second zoomed out and lurched.
 - [x] `app/webbFlight.ts`: drives the camera with `GalaxyView.drive()` (the controls are off).
   - `galaxy.cinematic` hides the labels, catalogue points, exoplanet rings and extras.

@@ -580,7 +580,7 @@ named `gum_*` and `gaia_source_simulation` are simulations: don't use them.)
 - [x] ⋯ → ⚖️ Legal (`app/legal.ts`): copyright, disclaimer, privacy (what stays on the device,
   what the optional online features send), credits, and the full licence and notices on demand.
 - [x] package.json files: author Bhanu Prakash, license UNLICENSED; the desktop build sets the
-  copyright. The website has a matching legal page (stargazinghyderabad.com/legal/).
+  copyright. The website has a matching legal page (bhanuastro.in/legal/).
 
 ### BO. Fly through a wormhole
 - [x] `sim/wormhole.ts`: the Interstellar ("Dneg") wormhole of James, von Tunzelmann, Franklin & Thorne

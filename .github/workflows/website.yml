@@ -1,7 +1,7 @@
-name: Publish to stargazinghyderabad.com
+name: Publish to bhanuastro.in
 
 # After every change to main, build the app and copy it into the website repository
-# (prime-27/bhanu-Prakash-) at astrarium/app/, so stargazinghyderabad.com/astrarium/app/ stays
+# (prime-27/bhanu-Prakash-) at astrarium/app/, so bhanuastro.in/astrarium/app/ stays
 # up to date. The website publishes from its `website` branch and keeps `main` matching it, so
 # the same commit is pushed to both.
 #

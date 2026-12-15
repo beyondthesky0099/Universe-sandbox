@@ -175,6 +175,9 @@ Each takes a minute or two. Use 🔍 search to find the names.
   it's moving: rising red, sinking blue), **hypervelocity stars** leaving the Galaxy (S5-HVS1
   traced back to the black hole), and the **NANOGrav pulsars** that revealed the gravitational-
   wave background. Search "Pillars of Creation" for the Eagle Nebula.
+- **The Webb flight** (Galaxy pane, or search "Webb flight"): one unbroken flight through five
+  nebulae Webb photographed (the Crab, Cassiopeia A, Lynds 483, the Red Spider and the Exposed
+  Cranium), with a name card at each. "⏺ Record it" saves it as a video. Esc stops it.
 
 **Solar System extras**
 - Zoom out past the planets for **Planet Nine's** predicted orbit (hypothetical); zoom in for the

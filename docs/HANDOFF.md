@@ -209,6 +209,45 @@ Plan, in priority order:
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
 
+### CA. The Webb flight
+The user sent an Instagram video that flies one shot through five Webb pictures (the Crab,
+Cassiopeia A, Lynds 483, the Red Spider, PMR 1) and asked "Can't we do this ??".
+- [x] `scripts/build-webb-views.mjs` → `public/data/webb-views.json` + `public/data/webb-views/*.jpg`.
+  - ESA/Webb pictures with AVM coordinates (the WWT link on each image page): weic2417a (Crab,
+    NIRCam + MIRI), weic2624a (Cas A, MIRI, Nov 2026), weic2503a (L483), potm2510a (Red Spider),
+    weic2605c (PMR 1, NIRCam; weic2605d is its MIRI picture).
+  - Avoid weic2326a, weic2330a and weic2605a: they have no coordinates.
+  - Each is reprojected into a 2048-px galactic square (lib/sky-photo.mjs `mapping`), black outside
+    the picture. The Crab is checked against its Hubble photo (r 0.60, as given). Cas A's match is
+    flat (0.15), so the archive placement is kept.
+  - Views in the catalogue (Crab, Cas A, NGC 6537) take its position key and distance.
+    - The Crab's catalogue distance is 3.37 kpc (Ranasinghe & Leahy 2023, from the pulsar's Gaia
+      parallax). NASA says 6,500 ly; the card says both.
+    - The Red Spider's is 3.8 kpc (statistical); the card flags that it is poorly known.
+  - L483 (650 ly) and PMR 1 (5,000 ly, NASA) are not in the catalogue and take the release's distance.
+- [x] Map: `showNebulaeOnMap` swaps the matched nebula's volume for the Webb one, and adds the other
+  two with a glow puff and a label. `GalaxyMapUI.webbStops` lists them in flight order.
+- [x] `NebulaVolumeSpec.sheet`: the picture as one thin sheet, crossed once per ray (fixed-point
+  hit on a noise-warped surface), instead of the ray-marched thick layer.
+  - The thick layer smeared sharp pictures radially, since every step samples the picture at its
+    own xy.
+  - `'shell'`: front and back of a sphere (r 0.85), half the light each (Cas A).
+  - The photo's atlas tile is optional: a Webb view arrives only with its sharp picture (setPhoto).
+- [x] `sim/flightPath.ts`: the shot. Legs use van Wijk & Nuij's zoom-and-pan (`zoomPan`), then 10 s
+  at each stop from the Sun's side, pushing in 3.4 → 1.8 radii and swinging ±20°.
+  - The first version, a log-distance bump, spent about a second zoomed out and lurched.
+- [x] `app/webbFlight.ts`: drives the camera with `GalaxyView.drive()` (the controls are off).
+  - `galaxy.cinematic` hides the labels, catalogue points, exoplanet rings and extras.
+  - It shows name cards (`webbCard`); Esc, a click or Stop ends it; `seek(t)` exists for checks.
+  - Record: each frame is drawn after render into a fixed-size 2D canvas with the card and credit,
+    captured with `VideoRecorder`, and saved as astrarium-webb-flight.webm.
+- [x] Search: "<name> (Webb)" with aliases (PMR 1, Green Monster, L483, NGC 6537), and "Webb flight"
+  (action `webbFlight`). Tests: tests/webb-flight.test.ts.
+- Checked headless: every stop shows its picture, card and credit; recording saves a video; no
+  console errors.
+- Ideas: PMR 1's MIRI picture as a second layer; more Webb views (Southern Ring, Butterfly, NGC
+  1514, Ring); the measured 3D model of Cas A (Milisavljevic & Fesen 2013) in place of a sphere.
+
 ### BY. The sky in other wavelengths (Sky tab)
 The user asked "Can we see everything in diff em spectra". First step: the Sky tab.
 - [x] `scripts/build-sky-bands.mjs` builds 10 maps of 2048 × 1024 into `public/data/sky-bands/`

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadEuclidPhotos } from '../sim/euclidPhotos';
 import { loadRomanPhotos } from '../sim/romanPhotos';
+import { loadWebbViews } from '../sim/webbViews';
 import { loadEclipses } from '../sim/eclipse';
 import { galacticToCosmos, loadLocalGalaxies, loadNamedGalaxies, loadUniverseObjects, loadUniverseRaw, markActiveHosts } from '../sim/galaxies';
 import { galacticToMap, MILKY_WAY_SEED, UNITS_PER_KPC } from '../procgen/galaxy';
@@ -20,7 +21,7 @@ import { CHALLENGES } from '../game/challenges';
 import { LESSONS } from '../game/lessons';
 import { SearchIndex, type SearchEntry } from '../ui/search';
 import { loadCompactObjects } from '../sim/compactObjects';
-import { activityEntries, clusterEntries, moonEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, euclidEntries, romanEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
+import { activityEntries, clusterEntries, moonEntries, compactEntries, galacticObjectEntries, pulsarEntries, exoplanetEntries, famousMapEntries, famousSkyEntries, galaxyEntries, euclidEntries, romanEntries, webbEntries, smallBodyEntries, inSkyAction, nebulaEntries, secretStarEntry, skyBodyEntries, wormholeEntry, starEntries, structureEntries } from '../ui/searchSources';
 import { kindLabel } from './shared';
 import type { App } from '../app';
 
@@ -53,6 +54,7 @@ export class SearchUI {
       const famous = await loadFamous();
       const euclid = await safe(loadEuclidPhotos(), { credit: '', photos: [] });
       const roman = await safe(loadRomanPhotos(), { source: '', photos: [] });
+      const webb = await safe(loadWebbViews(), { source: '', views: [] });
       const index = new SearchIndex();
       index.add(skyBodyEntries());
       index.add(starEntries(bright, near));
@@ -79,6 +81,7 @@ export class SearchUI {
       index.add(structureEntries());
       index.add(euclidEntries(euclid.photos));
       index.add(romanEntries(roman.photos));
+      if (webb.views.length) index.add(webbEntries(webb.views));
       index.add([wormholeEntry()]);
       index.add(activityEntries({ presets: PRESETS, lessons: LESSONS, challenges: CHALLENGES, gw, flybys, voyager, eclipses }));
       return index;
@@ -224,6 +227,9 @@ export class SearchUI {
         }
         break;
       }
+      case 'webbFlight':
+        void this.app.webbFlightUI.start();
+        break;
       case 'lesson': {
         const def = LESSONS.find((l) => l.id === a.id);
         if (def) this.app.learningUI.startLesson(def);

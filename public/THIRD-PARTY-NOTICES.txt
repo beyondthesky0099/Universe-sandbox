@@ -476,6 +476,13 @@ SOFTWARE.
   - Lobster Nebula: NASA, ESA and Jesús Maíz Apellániz (Instituto de Astrofísica de Andalucía, Spain). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Horsehead Nebula (B33): ESO.
   - M78: ESO/Igor Chekalin.
+- Webb's nebula views for the Webb flight (CC BY 4.0, ESA/Webb, esawebb.org), reprojected with the
+  coordinates the archive gives (rebuild with `node scripts/build-webb-views.mjs`). Credits:
+  - Crab Nebula: NASA, ESA, CSA, STScI, T. Temim (Princeton University).
+  - Cassiopeia A: NASA, ESA, CSA, T. Temim (Columbia University), R. Arendt (UMBC), D. Milisavljevic (Purdue University). Image Processing: J. DePasquale (STScI).
+  - Lynds 483: NASA, ESA, CSA, STScI.
+  - Red Spider Nebula (NGC 6537): ESA/Webb, NASA & CSA, J. H. Kastner (Rochester Institute of Technology).
+  - Exposed Cranium (PMR 1): NASA, ESA, CSA, STScI, Image Processing: Joseph DePasquale (STScI).
 - Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
   with names and the brightest stars from HYG v4.1.
 - Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,033

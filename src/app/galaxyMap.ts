@@ -22,6 +22,7 @@ function sizeText(r: number): string {
 import { kelvinToRgb } from '../sim/color';
 import { loadNebulaImages, NEBULA_IMAGE_CREDIT, nebulaAtlasUrl, nebulaHdUrl, nebulaKey, tileRect, type NebulaImageAtlas } from '../sim/nebulaImages';
 import type { Cloud } from '../render/nebulaClouds';
+import { lightYearsText, loadWebbViews, webbViewKey, type WebbView } from '../sim/webbViews';
 import { gaiaPoints, loadGaiaBright } from '../sim/gaiaBright';
 import { isMillisecond, loadPulsars, pulsarName } from '../sim/pulsars';
 import { loadGalacticObjects, objectFacts, objectKindLabel, type GalacticObject } from '../sim/galacticObjects';
@@ -401,8 +402,31 @@ export class GalaxyMapUI {
    * desktops); the rest glow in their emission-line colours; dark nebulae dim the light
    * behind them.
    */
+  /** Webb's views on the map (sim/webbViews.ts), where the Webb flight goes: centre and volume radius. */
+  webbStops: { view: WebbView; center: [number, number, number]; radius: number; url: string }[] = [];
+
+  /** A Webb view's volume: its picture as the nebula's gas up close (the depth a model, see webbViews.ts). */
+  private webbVolume(v: WebbView, k: number, fade: [number, number][]): VolumeItem {
+    const center = galacticToMap(v.l, v.b, v.distanceKpc);
+    const radius = ((v.distanceKpc * Math.tan((v.fieldDeg * Math.PI) / 180)) * UNITS_PER_KPC) / 2;
+    const url = nebulaHdUrl(v.file);
+    this.webbStops.push({ view: v, center, radius, url });
+    return {
+      center,
+      radius,
+      shape: v.kind === 'yso' ? 'refl' : v.kind,
+      seed: k,
+      photo: { rect: [0, 0, 1, 1], hdUrl: url },
+      axes: pictureAxes(v.l, v.b, v.distanceKpc),
+      centralStar: v.kind === 'pn',
+      sheet: v.depth === 'shell' ? 'shell' : 'warped',
+      fade,
+      credit: `${v.credit} (James Webb Space Telescope)`,
+    };
+  }
+
   async showNebulaeOnMap(seed: number): Promise<void> {
-    const [all, images] = await Promise.all([loadNebulae().catch(() => undefined), loadNebulaImages().catch(() => undefined)]);
+    const [all, images, webb] = await Promise.all([loadNebulae().catch(() => undefined), loadNebulaImages().catch(() => undefined), loadWebbViews().catch(() => undefined)]);
     if (!all || this.app.galaxySeed !== seed) return;
     // Phones load only the named nebulae's page (1 MB); desktops all of them.
     const pageCount = images ? (LOW_POWER ? 1 : images.pages.length) : 0;
@@ -416,6 +440,9 @@ export class GalaxyMapUI {
     const labels: { pos: [number, number, number]; label: string; color: string; size: number }[] = [];
     // Each nebula also becomes a ray-marched volume up close; the sets are [dust, glow, ...pages].
     const volumes: VolumeItem[] = [];
+    // Webb's views take the place of their nebula's volume up close; the others are added after.
+    this.webbStops = [];
+    const webbOf = new Map((webb?.views ?? []).map((v) => [webbViewKey(v) ?? `webb:${v.name}`, v]));
     let k = 0;
     for (const n of placed) {
       const pc = diameterPc(n) ?? (n.kind === 'pn' ? 0.5 : n.kind === 'snr' ? 20 : n.kind === 'refl' ? 1 : 5);
@@ -498,11 +525,26 @@ export class GalaxyMapUI {
           });
         }
       }
+      const view = webbOf.get(nebulaKey(n));
+      if (view) {
+        volumes[volumes.length - 1] = this.webbVolume(view, k, volumes[volumes.length - 1].fade);
+        webbOf.delete(nebulaKey(n));
+      }
       if (n.name) {
         const ly = Math.round((n.distanceKpc! * 3261.6) / 10) * 10;
         labels.push({ pos, label: `${n.name} · ${ly.toLocaleString('en-US')} ly`, color: n.kind === 'dark' ? '#d9b99a' : '#ffb3c8', size });
       }
     }
+    for (const view of webbOf.values()) {
+      k++;
+      const vol = this.webbVolume(view, k, [[1, glow.length]]);
+      glow.push({ pos: vol.center, size: vol.radius * 1.6, color: view.kind === 'yso' ? [1, 0.7, 0.48] : NEBULA_COLORS[view.kind], minPx: 4, brightness: 0.8, rotation: k, puff: k });
+      volumes.push(vol);
+      labels.push({ pos: vol.center, label: `${view.name} · ${lightYearsText(view.distanceKpc)} ly`, color: '#ffb3c8', size: vol.radius * 2 });
+    }
+    // In the order the Webb flight visits them.
+    const order = (webb?.views ?? []).map((v) => v.name);
+    this.webbStops.sort((a, b) => order.indexOf(a.view.name) - order.indexOf(b.view.name));
     this.app.galaxy.setCloudLayer(
       'nebulae',
       [{ clouds: dust, absorb: true }, { clouds: glow }, ...perPage.map((clouds, p) => ({ clouds, atlas: atlases[p] }))],

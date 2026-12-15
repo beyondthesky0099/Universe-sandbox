@@ -205,6 +205,11 @@ export class InputUI {
         return;
       }
       if (isTyping(e) || this.app.tutorial.isOpen) return;
+      if (this.app.webbFlightUI.active && e.key === 'Escape') {
+        e.preventDefault();
+        void this.app.webbFlightUI.stop();
+        return;
+      }
       // Walking on a planet's surface.
       if (this.app.view === 'system' && this.app.system.lander.active && !e.ctrlKey && !e.metaKey) {
         if (this.app.system.lander.key(e.code, true)) {
@@ -499,6 +504,11 @@ export class InputUI {
     $('btn-galaxy-go').addEventListener('click', goSeed);
     $<HTMLInputElement>('galaxy-seed').addEventListener('keydown', (e) => e.key === 'Enter' && goSeed());
     $('btn-galaxy-random').addEventListener('click', () => this.app.galaxyMapUI.buildGalaxy(Math.floor(Math.random() * 1e9)));
+    $('btn-webb-flight').addEventListener('click', () => void this.app.webbFlightUI.start());
+    $('btn-webb-flight-record').addEventListener('click', () => void this.app.webbFlightUI.start(true));
+    $('webb-flight-stop').addEventListener('click', () => void this.app.webbFlightUI.stop());
+    // Taking hold of the map ends the flight.
+    this.app.canvas.addEventListener('pointerdown', () => void this.app.webbFlightUI.stop());
     $('btn-star-fly').addEventListener('click', () => this.app.galaxy.selected !== -1 && this.app.travelUI.goGalaxyTarget(this.app.galaxy.selected));
     $('btn-star-enter').addEventListener('click', () => {
       if (this.app.galaxyMapUI.cardAction) void this.app.galaxyMapUI.cardAction();

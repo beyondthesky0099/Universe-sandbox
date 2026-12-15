@@ -531,6 +531,11 @@ Famous nebulae are labelled: Orion, Lagoon, Eagle, Helix, Ring, Cat's Eye, the C
 - **Exoplanet atmospheres:** 18 planets' cards (WASP-39 b, K2-18 b, TRAPPIST-1 b, 55 Cancri e, ...) say what Webb found in their atmospheres, what it means, and the paper.
 - **The Pillars of Creation up close:** search for "Pillars of Creation" and you fly right up to them, inside the Eagle Nebula, where Webb's picture of the pillars (2022) is laid in. It's drawn as a sheet across the nebula's middle, so it stays sharp up close. It shows when you face it roughly from Earth's side and fades out when seen edge-on or from far away (zooming in on the Eagle, it appears below the centre).
   - `node scripts/build-webb-insets.mjs` builds it, after `build-nebula-photos.mjs`. The Carina "Cosmic Cliffs" (NGC 3324) and the Tarantula Nebula (in the Large Magellanic Cloud) have no nebula volume on the map yet to lay a Webb picture into.
+- **The Webb flight:** one unbroken flight through five nebulae Webb photographed: the Crab Nebula, Cassiopeia A, Lynds 483, the Red Spider Nebula and the Exposed Cranium (PMR 1). Start it from the Galaxy pane ("🔭 Webb flight") or search "Webb flight". "⏺ Record it" saves the flight as a video with the name cards drawn in.
+  - Each nebula is Webb's real picture at its real place in the Milky Way, and it becomes that nebula's 3D volume on the map (search "PMR 1" or "Red Spider (Webb)" to fly to one).
+  - A picture can't show depth, so the depth is a model: the picture is a thin sheet, gently warped, which stays sharp from any side. Cassiopeia A is drawn as the hollow shell that Doppler maps of its gas show it to be.
+  - The camera arrives on Earth's side, pushes in and swings a little to show the depth, then pulls back, crosses the Galaxy and dives into the next nebula (the smooth zoom-and-pan of van Wijk & Nuij 2003).
+  - `node scripts/build-webb-views.mjs` builds the pictures.
 - Toggles: "Webb deep fields (JWST)" and "Little red dots (JWST)" on the Universe tab.
 
 ### The cosmic web out to billions of light-years (DESI) and Planck's clusters
@@ -1359,6 +1364,13 @@ change; a test checks they are current.
   - Lobster Nebula: NASA, ESA and Jesús Maíz Apellániz (Instituto de Astrofísica de Andalucía, Spain). Acknowledgement: Davide De Martin (ESA/Hubble).
   - Horsehead Nebula (B33): ESO.
   - M78: ESO/Igor Chekalin.
+- Webb's nebula views for the Webb flight (CC BY 4.0, ESA/Webb, esawebb.org), reprojected with the
+  coordinates the archive gives (rebuild with `node scripts/build-webb-views.mjs`). Credits:
+  - Crab Nebula: NASA, ESA, CSA, STScI, T. Temim (Princeton University).
+  - Cassiopeia A: NASA, ESA, CSA, T. Temim (Columbia University), R. Arendt (UMBC), D. Milisavljevic (Purdue University). Image Processing: J. DePasquale (STScI).
+  - Lynds 483: NASA, ESA, CSA, STScI.
+  - Red Spider Nebula (NGC 6537): ESA/Webb, NASA & CSA, J. H. Kastner (Rochester Institute of Technology).
+  - Exposed Cranium (PMR 1): NASA, ESA, CSA, STScI, Image Processing: Joseph DePasquale (STScI).
 - Stars within 100 pc: ESA Gaia DR4 via the Gaia archive (rebuild with `node scripts/build-stars-100pc.mjs`),
   with names and the brightest stars from HYG v4.1.
 - Real stars on the Galaxy Map: every star brighter than G = 8 with a parallax good to 20% (61,033

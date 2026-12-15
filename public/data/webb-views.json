@@ -1,0 +1,117 @@
+{
+ "source": "NASA/ESA/CSA James Webb Space Telescope pictures from ESA/Webb (esawebb.org, CC BY 4.0), placed with their AVM coordinates and reprojected into galactic squares (scripts/build-webb-views.mjs). Their depth is a model: a picture shows only how much light comes from each direction.",
+ "views": [
+  {
+   "name": "Crab Nebula",
+   "aliases": [
+    "M1",
+    "Crab"
+   ],
+   "subtitle": "The wreck of a star seen exploding in 1054",
+   "image": "weic2417a",
+   "instruments": "NIRCam + MIRI",
+   "kind": "snr",
+   "match": {
+    "kind": "snr",
+    "id": "Crab Nebula",
+    "l": 184.554,
+    "b": -5.786
+   },
+   "l": 184.55719,
+   "b": -5.78134,
+   "distanceKpc": 3.37,
+   "distanceNote": "NASA gives 6,500 light-years; the map uses Ranasinghe & Leahy (2023)",
+   "fieldDeg": 0.08875,
+   "file": "webb-views/crab-nebula.jpg",
+   "fact": "A pulsar spinning 30 times a second powers its glow. Webb mapped the dust and the synchrotron light around it.",
+   "credit": "NASA, ESA, CSA, STScI, T. Temim (Princeton University)"
+  },
+  {
+   "name": "Cassiopeia A",
+   "aliases": [
+    "Cas A",
+    "Green Monster"
+   ],
+   "subtitle": "The youngest known supernova remnant in the Milky Way",
+   "image": "weic2624a",
+   "instruments": "MIRI",
+   "kind": "snr",
+   "match": {
+    "kind": "snr",
+    "id": "Cassiopeia A",
+    "l": 111.734,
+    "b": -2.145
+   },
+   "l": 111.73961,
+   "b": -2.1286,
+   "distanceKpc": 3.3,
+   "fieldDeg": 0.08967,
+   "depth": "shell",
+   "file": "webb-views/cassiopeia-a.jpg",
+   "fact": "Light from the explosion reached Earth about 340 years ago. The green bubble inside, nicknamed the “Green Monster”, is gas the shock wave swept up.",
+   "credit": "NASA, ESA, CSA, T. Temim (Columbia University), R. Arendt (UMBC), D. Milisavljevic (Purdue University). Image Processing: J. DePasquale (STScI)"
+  },
+  {
+   "name": "Lynds 483",
+   "aliases": [
+    "L483",
+    "LDN 483"
+   ],
+   "subtitle": "Two newborn stars blowing out the gas they were born in",
+   "image": "weic2503a",
+   "instruments": "NIRCam",
+   "kind": "yso",
+   "l": 24.88711,
+   "b": 5.37752,
+   "distanceKpc": 0.1993,
+   "fieldDeg": 0.0391,
+   "file": "webb-views/lynds-483.jpg",
+   "fact": "Jets from a pair of protostars at the centre have carved these lobes over tens of thousands of years.",
+   "credit": "NASA, ESA, CSA, STScI"
+  },
+  {
+   "name": "Red Spider Nebula",
+   "aliases": [
+    "NGC 6537",
+    "Red Spider"
+   ],
+   "subtitle": "NGC 6537: a dying star’s hourglass of gas",
+   "image": "potm2510a",
+   "instruments": "NIRCam",
+   "kind": "pn",
+   "match": {
+    "kind": "pn",
+    "id": "NGC 6537",
+    "l": 10.105,
+    "b": 0.741
+   },
+   "l": 10.10062,
+   "b": 0.73884,
+   "distanceKpc": 3.808,
+   "distanceNote": "Poorly known: estimates run from 3,000 to 12,000 light-years",
+   "fieldDeg": 0.04061,
+   "file": "webb-views/red-spider-nebula.jpg",
+   "fact": "Each lobe, the spider’s legs, is a closed bubble of hydrogen molecules about 3 light-years long.",
+   "credit": "ESA/Webb, NASA & CSA, J. H. Kastner (Rochester Institute of Technology)"
+  },
+  {
+   "name": "Exposed Cranium",
+   "aliases": [
+    "PMR 1",
+    "Cranium Nebula",
+    "Exposed Cranium Nebula"
+   ],
+   "subtitle": "PMR 1: a star shedding its outer layers",
+   "image": "weic2605c",
+   "instruments": "NIRCam",
+   "kind": "pn",
+   "l": 272.83771,
+   "b": 1.03479,
+   "distanceKpc": 1.533,
+   "fieldDeg": 0.03894,
+   "file": "webb-views/exposed-cranium.jpg",
+   "fact": "An outer shell of hydrogen, and an inner cloud split down the middle by a dark lane, perhaps a jet from the star.",
+   "credit": "NASA, ESA, CSA, STScI, Image Processing: Joseph DePasquale (STScI)"
+  }
+ ]
+}

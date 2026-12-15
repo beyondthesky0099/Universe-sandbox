@@ -17,11 +17,13 @@ import { MassTransferVisual, rocheEllipsoid } from './massTransfer';
 import { transferForAccretor, transferForDonor } from '../sim/massTransfer';
 import { agnFor, DISC_TILT } from '../sim/agn';
 import { coronaMesh, StarSurface, starLook } from './starSurface';
+import { REAL_MAPS, sized } from './realMaps';
 import { hookPlanet, hookRings, oceanRoughness, shadowUniforms, type ShadowUniforms } from './planetLighting';
 import { starTemperature } from '../sim/color';
 import { getSolarData, poleScene, REAL_COLORS, realBaseName } from '../sim/solarSystemData';
 
-const SPHERE = new THREE.SphereGeometry(1, 64, 32);
+// Fine enough that a world filling the screen keeps a round outline.
+const SPHERE = new THREE.SphereGeometry(1, 128, 64);
 const SPHERE_LOW = new THREE.SphereGeometry(1, 24, 12);
 const RINGS = new THREE.RingGeometry(1.35, 2.5, 128, 1);
 const PROBE = new THREE.OctahedronGeometry(1, 0);
@@ -68,22 +70,6 @@ export function atmosphereMaterial(color: number, intensity: number): THREE.Shad
   });
 }
 
-/** Real NASA surface maps (public/textures, built by scripts/build-planet-textures.mjs). */
-const REAL_MAPS: Record<string, { map: string; clouds?: string; grey?: boolean; night?: string }> = {
-  Mercury: { map: 'mercury.jpg' },
-  Earth: { map: 'earth.jpg', clouds: 'earth-clouds.jpg', night: 'earth-night.jpg' },
-  Moon: { map: 'moon.jpg' },
-  Mars: { map: 'mars.jpg' },
-  Phobos: { map: 'phobos.jpg', grey: true },
-  Jupiter: { map: 'jupiter.jpg' },
-  Io: { map: 'io.jpg' },
-  Europa: { map: 'europa.jpg', grey: true },
-  Ganymede: { map: 'ganymede.jpg', grey: true },
-  Rhea: { map: 'rhea.jpg', grey: true },
-  Iapetus: { map: 'iapetus.jpg', grey: true },
-  Vesta: { map: 'vesta.jpg', grey: true },
-};
-
 /** A body's real colour scaled so its brightest channel is 1: tints greyscale maps without darkening them. */
 function lightTint(hex: number | undefined): THREE.Color {
   const c = new THREE.Color(hex ?? 0xffffff);
@@ -93,11 +79,12 @@ function lightTint(hex: number | undefined): THREE.Color {
 const realTextureCache = new Map<string, THREE.Texture>();
 
 /** Load (once) and share a real map. Shared textures are never disposed with a body. */
-function realTexture(file: string): THREE.Texture {
+function realTexture(file: string, data = false): THREE.Texture {
   let tex = realTextureCache.get(file);
   if (!tex) {
     tex = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/${file}`);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    // Normal maps hold directions, not colours: read them as they are.
+    tex.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     realTextureCache.set(file, tex);
   }
@@ -493,9 +480,11 @@ export class BodyVisual {
     }
     this.applyRealMaps(mat);
     const night = REAL_MAPS[this.lookName]?.night && this.climate !== 'molten';
-    if (this.shadowU || night) {
+    // Airless rock and ice is lit like regolith (planetLighting.ts): the full Moon is a flat disc.
+    const regolith = body.kind === 'rocky' && !air && this.climate !== 'molten';
+    if (this.shadowU || night || regolith) {
       this.shadowU ??= shadowUniforms();
-      hookPlanet(mat, this.shadowU, { rings: !!this.rings, nightLights: !!night });
+      hookPlanet(mat, this.shadowU, { rings: !!this.rings, nightLights: !!night, regolith });
     }
     this.detailKey = key;
   }
@@ -506,8 +495,14 @@ export class BodyVisual {
    */
   private applyRealMaps(mat: THREE.MeshStandardMaterial): void {
     const real = REAL_MAPS[this.lookName];
+    mat.normalMap = null;
     if (!real || this.climate === 'molten') return;
-    mat.map = realTexture(real.map);
+    mat.map = realTexture(sized(real.map, real.hd));
+    if (real.normal) {
+      // Relief from real elevation data: craters, canyons and volcanoes catch the light.
+      mat.normalMap = realTexture(sized(real.normal, real.hd), true);
+      mat.normalScale.set(1, 1);
+    }
     // Greyscale mosaics take a light tint of the body's real colour; colour maps stay as they are.
     mat.color.copy(real.grey ? lightTint(REAL_COLORS[this.lookName]) : new THREE.Color(0xffffff));
     mat.emissiveMap = null;

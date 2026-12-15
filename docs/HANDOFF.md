@@ -113,8 +113,8 @@ Plan, in priority order:
       `bodyVisual.ts`; retrograde spin for Venus, Uranus and Pluto. Visual spin *rate* is still
       cosmetic, because real rates strobe at yr/s speeds.) Real planet colours, axial tilts and rotation periods from A1's data in
       `bodyVisual.ts`.
-- [~] D2. Real maps for 11 bodies (`scripts/build-planet-textures.mjs`, `REAL_MAPS` in
-      `bodyVisual.ts`):
+- [~] D2. Real maps for 20 bodies (`scripts/build-planet-textures.mjs` and
+      `scripts/build-planet-relief.py`, section CC; `REAL_MAPS` in `realMaps.ts`):
       - Earth with clouds, the Moon and Jupiter come from NASA.
       - Mercury (desaturated: the USGS "colour" mosaic is tinted), Mars, Phobos, Europa,
         Ganymede, Rhea, Iapetus and Vesta come from USGS Astrogeology browse JPEGs, found by
@@ -122,7 +122,8 @@ Plan, in priority order:
       Rejected after viewing: Callisto (missing-data stripe), Io (polar gores, not
       cylindrical), Enceladus and Triton (printed map sheets), the Venus radar maps (not what
       the eye sees) and Titan (near-infrared). Io now uses the USGS colour-merged mosaic, which is
-      simple cylindrical (section AG). Still procedural: Venus, Saturn, Uranus,
+      simple cylindrical (section AG). Callisto, Enceladus and Triton now come from the full USGS
+      GeoTIFF global mosaics instead (section CC). Still procedural: Venus, Saturn, Uranus,
       Neptune, Callisto, Titan and the smaller moons. Solar System Scope serves an HTML
       page to scripted downloads, so don't automate it.
 
@@ -208,6 +209,49 @@ Plan, in priority order:
     test.
 - BodyVisual adds it in applyDetail and updates it only when the planet is more than 14 px across
   and a star is present. Tests: tests/aurora.test.ts.
+
+### CC. Real planets: relief, sharper maps, regolith light
+The user asked "Let's work on making everything that we build to realistic as possible using
+what ever library or what ever is required?" and later "Don't worry about the size". A survey
+found the weakest spots: small (1024-wide) flat planet maps with no relief, no tone mapping
+(the lens pass clamps at 1.0 before the bloom), and Lambert shading on airless worlds. This
+section does the planets; HDR tone mapping is next.
+- `scripts/build-planet-relief.py` (numpy, Pillow, rasterio; ~8 GB of sources cached in
+  `node_modules/.cache/planets`) writes `<body>.jpg` 4096 × 2048 and `<body>-2k.jpg`, and for
+  bodies with an elevation model `<body>-normal.jpg` (+ `-2k`): Moon (SVS CGI Moon Kit LROC colour,
+  LOLA `ldem_16.tif` in km), Mars (Viking colour, MOLA 463 m), Mercury (MESSENGER colour at 30%
+  saturation, USGS DEM 665 m), Vesta, Ceres (Dawn), Pluto, Charon (New Horizons), and surfaces only
+  for Callisto, Enceladus, Tethys, Dione, Triton (Voyager colour in grey: its filters give a green
+  cast).
+  - USGS files sit in the `asc-pds-services` S3 bucket (`mosaic/`, list with `?list-type=2`).
+    The ckan "browse" JPEGs are 1024 wide; the full GeoTIFFs are read with average resampling.
+  - Maps are rolled to longitude −180° at the left from the GeoTIFF bounds (Enceladus is 0–360°);
+    the SVS files have no georeference and are already −180–180.
+  - Normals: slopes east = ∂h/∂λ/(R cos φ) over k ≈ 1/cos φ pixels (no streaks at the poles), north
+    = ∂h/∂φ/R; (east, north, up) as RGB. three.js's derivative-based tangent frame on
+    SphereGeometry is east = +u, north = +v, so they need no tangents. Relief is exaggerated 1–2×
+    (`relief`) on small bodies, whose averaged slopes are gentle. Quality 95 (small slopes are a
+    few levels from flat). Unmapped ground (Pluto's, Charon's south) is flat, feathered in.
+  - Greyscale maps are stretched so the 99.5th percentile is ~240 (Callisto's source is dark) and
+    tinted in the app with `REAL_COLORS`.
+  - It writes its own section of `public/textures/CREDITS.md` between `<!-- RELIEF -->` markers;
+    `build-planet-textures.mjs` keeps that section and no longer builds Moon, Mercury, Mars, Vesta.
+- `src/render/realMaps.ts`: the `REAL_MAPS` table (moved out of bodyVisual.ts so tests can read
+  it). `hd` maps load their `-2k` copies when `useSmallMaps(LOW_POWER)` (app.ts) is on.
+- `planetLighting.ts` `hookPlanet(…, { regolith })`, for rocky bodies without air: McEwen's
+  lunar–Lambert law on the direct light, and a horizon cut from the sphere's own normal so
+  normal-mapped slopes past the terminator stay dark.
+  - Gotcha: at Pluto (35 AU) 32-bit world positions are good to ~10⁻⁶ AU, half of Charon's
+    radius; `vWorldPl − uCenter` gave black speckles. The shader now uses `vUpW`, the mesh normal in
+    world space, and view-space angles. Night lights use it too.
+- The sandbox's ambient fill went from 0.12 to 0.04: night sides were grey.
+- `SPHERE` is 128 × 64 segments, so a world filling the screen stays round.
+- Tests: `tests/real-maps.test.ts` (files exist at 4096/2048, credited, normals point out and
+  carry relief, phone copies). Headless check: `check-planets.cjs` in the scratchpad (PHASE, DIST,
+  PHONE env).
+- Not done: Earth. eoimages.gsfc.nasa.gov dropped every connection from the session, so Earth
+  keeps its 2048 Blue Marble with shading baked in. Next: Blue Marble Next Generation (no
+  shading) + a GEBCO/ETOPO relief map and an ocean mask from the elevation.
 
 ### CB. Point-cloud nebulae
 The user sent a second video (the Helix, L483 and the Sombrero "in real 3D volume") and asked "Can

@@ -196,6 +196,7 @@ re-runs are fast. Run one with `node scripts/<name>.mjs`.
 | `build-eclipses.mjs` | solar eclipses 2024–2035 | NASA Five Millennium Canon + Horizons |
 | `build-saturn-rings.mjs` | ring radii and optical depths | NASA ring fact sheet |
 | `build-planet-textures.mjs` | surface maps | NASA, USGS |
+| `build-planet-relief.py` | 4096-wide surface maps and relief (normal) maps | NASA SVS, USGS Astrogeology |
 | `build-stars.mjs` | nearby and naked-eye stars | HYG v4.1 |
 | `build-stars-100pc.mjs` | 44,500 stars within 100 pc | Gaia DR3 |
 | `build-gaia-bright.mjs` | 62,000 bright stars (binary file) | Gaia DR3 |

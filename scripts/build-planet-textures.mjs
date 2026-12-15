@@ -3,13 +3,15 @@
  * Download real surface maps from NASA (public domain) and shrink them for the web into
  * public/textures/*.jpg, plus public/textures/CREDITS.md. Each map is an equirectangular
  * (cylindrical) projection. Bodies without a suitable NASA map keep their procedural look.
+ * The Moon, Mercury, Mars, Vesta and the other worlds with relief maps are built at 4096 wide by
+ * scripts/build-planet-relief.py, which writes its own section of CREDITS.md.
  *
  * Needs ImageMagick (`convert`).
  *
  *   node scripts/build-planet-textures.mjs
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** [output name, URL, output width, credit, extra ImageMagick options] */
@@ -33,12 +35,6 @@ const MAPS = [
     'NASA Earth Observatory, "Black Marble 2016" night lights (Suomi NPP VIIRS; NASA Goddard / Miguel Román)',
   ],
   [
-    'moon',
-    'https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_1k.jpg',
-    1024,
-    'NASA Scientific Visualization Studio, CGI Moon Kit (Lunar Reconnaissance Orbiter Camera colour map)',
-  ],
-  [
     'jupiter',
     'https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.jpg',
     1024,
@@ -46,19 +42,6 @@ const MAPS = [
   ],
   // USGS Astrogeology global mosaics (browse versions). USGS-produced data are in the U.S.
   // public domain: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
-  [
-    'mercury',
-    'https://astrogeology.usgs.gov/ckan/dataset/b8ad92a0-5cb2-4db9-ae66-d0ef3a747bb7/resource/4f5968f1-cae7-4b6a-9967-d576c10f9475/download/mercury_messenger_clrmosaic_global_1024.jpg',
-    1024,
-    'NASA/JHUAPL/Carnegie Institution, MESSENGER MDIS global colour mosaic, via USGS Astrogeology (saturation reduced here: the mosaic is tinted, Mercury looks grey)',
-    ['-modulate', '100,30'],
-  ],
-  [
-    'mars',
-    'https://astrogeology.usgs.gov/ckan/dataset/dfdc2242-52dc-4126-bc89-03af8253ae79/resource/0d7b31dc-0b2e-4ca6-89dc-e3c1404c0232/download/mars_viking_clrmosaic_global_1024.jpg',
-    1024,
-    'NASA Viking Orbiter global colour mosaic, via USGS Astrogeology',
-  ],
   [
     'phobos',
     'https://astrogeology.usgs.gov/ckan/dataset/85290c2c-7524-44ba-9251-61ea69fcd9dd/resource/876ae3aa-ac7b-434c-86f4-a2e50cc9826d/download/phobos_viking_mosaic_dlrcontrol_1024.jpg',
@@ -103,13 +86,6 @@ const MAPS = [
     'NASA Galileo SSI / Voyager colour-merged global mosaic of Io, via USGS Astrogeology (saturation reduced here: the true colours are more muted)',
     ['-modulate', '100,60'],
   ],
-  [
-    'vesta',
-    'https://astrogeology.usgs.gov/ckan/dataset/ec63e420-a8bd-4a90-9341-a5754b551574/resource/9306febf-0c7a-49ee-b7b0-a1f043297bf7/download/vesta_dawn_fc_hamo_mosaic_global_1024.jpg',
-    1024,
-    'NASA Dawn Framing Camera HAMO global mosaic of Vesta, via USGS Astrogeology',
-    ['-colorspace', 'Gray'],
-  ],
 ];
 
 const outDir = new URL('../public/textures/', import.meta.url);
@@ -143,8 +119,11 @@ for (const [name, url, width, , extra = []] of MAPS) {
   console.log(`${name}.jpg (${width}×${width / 2}) ← ${url}`);
 }
 
+// Keep the section that scripts/build-planet-relief.py writes.
+const creditsUrl = new URL('CREDITS.md', outDir);
+const relief = existsSync(creditsUrl) ? (readFileSync(creditsUrl, 'utf8').match(/<!-- RELIEF -->[\s\S]*<!-- \/RELIEF -->\n/)?.[0] ?? '') : '';
 writeFileSync(
-  new URL('CREDITS.md', outDir),
+  creditsUrl,
   `# Planet texture credits
 
 All maps here are NASA mission imagery, some processed into global mosaics by the USGS
@@ -159,5 +138,5 @@ resized and recompressed (and, where noted, converted to greyscale or desaturate
 | --- | --- | --- |
 ${MAPS.map(([name, url, , credit]) => `| ${name}.jpg | ${credit} | ${url} |`).join('\n')}
 | cmb.jpg | NASA/WMAP Science Team, WMAP 9-year Internal Linear Combination map, reprojected from HEALPix by \`scripts/build-cmb.py\` (public domain) | https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/ilc/wmap_ilc_9yr_v5.fits |
-`,
+${relief ? `\n${relief}` : ''}`,
 );

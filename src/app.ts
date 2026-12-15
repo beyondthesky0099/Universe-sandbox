@@ -19,6 +19,7 @@ import { SimHost } from './sim/host';
 import type { CompactObject } from './sim/compactObjects';
 import { sgrAStars, hulseTaylor, loadActiveNucleus, loadBlackHoleSystem, loadGalacticObject, loadPulsarSystem, loadSolarSystemOnDate, loadStarSystem, PRESETS, pulsarPlanets } from './sim/presets';
 import { describeObject, type GalacticObject } from './sim/galacticObjects';
+import { candidateName, describeCandidate, loadCandidateSystem, type GaiaCandidate } from './sim/gaiaPlanets';
 import { describePulsar, pulsarName, type PulsarRecord } from './sim/pulsars';
 import { hulseTaylorChart } from './ui/hulseTaylorChart';
 import { PARTICLE_CULL_DISTANCE, type SimEvent } from './sim/simulation';
@@ -769,6 +770,9 @@ export class App {
       } else if (typeof target === 'object' && 'bh' in target) {
         const object = this.blackHoleList[target.bh];
         scenario = { name: object.name, description: object.about, load: () => loadBlackHoleSystem(this.sim, object), origin: { kind: 'blackhole', index: target.bh, object } };
+      } else if (typeof target === 'object' && 'cand' in target) {
+        const candidate = this.gaiaCandidateList[target.cand];
+        scenario = { name: candidateName(candidate), description: describeCandidate(candidate), load: () => loadCandidateSystem(this.sim, candidate), origin: { kind: 'candidate', index: target.cand, candidate } };
       } else if (typeof target === 'object' && 'obj' in target) {
         const object = this.galacticObjectList[target.obj];
         scenario = {
@@ -840,6 +844,8 @@ export class App {
                 ? { bh: origin.index }
               : origin?.kind === 'object'
                 ? { obj: origin.index }
+              : origin?.kind === 'candidate'
+                ? { cand: origin.index }
               : exoIndex >= 0
                 ? { exo: exoIndex }
                 : origin
@@ -953,6 +959,8 @@ export class App {
             ? pulsarName(sc.origin.record)
             : sc.origin.kind === 'blackhole' || sc.origin.kind === 'object'
               ? sc.origin.object.name
+              : sc.origin.kind === 'candidate'
+                ? candidateName(sc.origin.candidate)
               : sc.origin.kind === 'sol'
                 ? 'home'
                 : 'the solar neighbourhood';
@@ -975,6 +983,8 @@ export class App {
   pulsarMapList: PulsarRecord[] = [];
   /** Real black holes on the Galaxy Map, in the order of GalaxyView.blackHolePositions. */
   blackHoleList: CompactObject[] = [];
+  /** Gaia DR4's planet candidates on the Galaxy Map ({ cand } targets). */
+  gaiaCandidateList: GaiaCandidate[] = [];
   /** Real X-ray binaries, Wolf–Rayet stars, novae, cataclysmic variables, Cepheids and masers, in the order of GalaxyView.objectPositions. */
   galacticObjectList: GalacticObject[] = [];
 

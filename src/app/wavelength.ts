@@ -19,6 +19,7 @@ const GALAXY_CHECKS: [GalaxyLayer, string][] = [
   ['cepheids', 'opt-real-cepheids'],
   ['masers', 'opt-real-masers'],
   ['gaia', 'opt-gaia-stars'],
+  ['candidates', 'opt-real-candidates'],
 ];
 
 /** Each Universe map layer and its checkbox. */

@@ -20,7 +20,8 @@ export type GalaxyLayer =
   | 'novae'
   | 'cepheids'
   | 'masers'
-  | 'gaia';
+  | 'gaia'
+  | 'candidates';
 
 /** Universe map layers. */
 export type CosmosLayer =

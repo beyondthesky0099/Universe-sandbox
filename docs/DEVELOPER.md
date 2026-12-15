@@ -312,7 +312,7 @@ and the API together.
 - **`website.yml`:** after every push to `main`, tests and builds the app and copies `dist/`
   into the website repository (`prime-27/bhanu-Prakash-`) at `astrarium/app/`, pushing the
   commit to its `main` and `website` branches together, so
-  stargazinghyderabad.com/astrarium/app/ stays current. It needs a repository secret
+  bhanuastro.in/astrarium/app/ stays current. It needs a repository secret
   `WEBSITE_TOKEN` (a fine-grained token with Contents: Read and write on that repository only);
   without it the job skips the publish step.
 - **`desktop.yml`:** builds the Windows `.exe` files on `windows-latest`. Pushing a tag such as
